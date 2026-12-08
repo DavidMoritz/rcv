@@ -72,6 +72,9 @@
     <!-- Load timezone-picker as regular script (needs moment to be available) -->
     <script src="/inc/timezone-picker.js"></script>
 
+    <!-- Client branding (404s silently on main site; loaded on client subdomains) -->
+    <script src="/client-config.js"></script>
+
     <!-- Now load our bundled app code (deferred until all sync scripts finish) -->
     <script type="module" src="/main-entry.js"></script>
 
@@ -182,5 +185,7 @@
 <!-- include: modals/withdraw-modal.html -->
 <!-- include: modals/delete-ballot-modal.html -->
 <!-- include: modals/reset-votes-modal.html -->
+    <!-- Client CSS loaded last to override theme (Vite injects main CSS at end of head) -->
+    <link rel="stylesheet" href="/client-custom.css">
   </body>
 </html>
