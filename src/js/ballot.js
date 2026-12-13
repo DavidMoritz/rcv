@@ -245,6 +245,12 @@ export function initBallot(scope, http, sce, timeout) {
       // Fetch user badges
       $http.post('/api/get-badges.php', $s.user).then(function (resp) {
         $s.badgeCounts = (resp.data && resp.data.badges) || {};
+        Object.keys($s.badgeCounts).forEach(function (key) {
+          var ea = $s.badgeCounts[key].earned_at;
+          if (ea) {
+            $s.badgeCounts[key].earned_display = moment.utc(ea).local().format('M/D/YY');
+          }
+        });
         $s.userBadges = Object.keys($s.badgeCounts);
 
         // Sort for badges page: earned (recent first), progress unearned (most progress first), tier-1 unearned
