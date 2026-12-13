@@ -117,6 +117,7 @@ class SchemaDriftTest extends TestCase
         'random_codes',
         'ballot_codes',
         'ballot_management_tokens',
+        'user_badges',
         'users',
         'votes',
         'voter_group_fields',
