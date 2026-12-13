@@ -54,7 +54,7 @@ var BADGE_META = {
     icon: 'fa-line-chart',
     perBallot: true,
     desc: 'Graph the results',
-    color: '#3498db'
+    color: '#2bc05a'
   },
   timekeeper: {
     name: 'Timekeeper',

@@ -12,7 +12,9 @@
            ng-class="badgeIcons[key]"
            ng-style="{'color': badgeColors[key]}"
            uib-tooltip="{{badgeNames[key]}}"
-           tooltip-placement="top"></i>
+           tooltip-placement="top"
+           tooltip-append-to-body="true"
+           tooltip-trigger="'mouseenter'"></i>
       </span>
     </h3>
     <div ng-if="profileBanner" class="profile-trophy-banner">

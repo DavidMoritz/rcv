@@ -507,8 +507,8 @@ hr {
 }
 .badge-icon-sm {
   display: inline-block;
-  font-size: 0.7em;
-  margin-left: 4px;
+  font-size: 0.9em;
+  margin-left: 8px;
   opacity: 0.85;
 }
 .badge-h3-link {
