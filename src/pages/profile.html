@@ -4,7 +4,17 @@
     <a href="#" ng-click="signOut()" class="pull-right btn btn-info" style="margin-top: -40px" data-testid="sign-out"
       >Sign out</a
     >
-    <h3 ng-show="user.name" data-testid="profile-name">Name: {{user.name}}</h3>
+    <h3 ng-show="user.name" data-testid="profile-name" ng-click="userBadges.length && navigate('badges')" ng-class="{'badge-h3-link': userBadges.length}">
+      Name: {{user.name}}
+      <span ng-if="userBadges.length" class="badge-icons-inline">
+        <i ng-repeat="key in userBadges"
+           class="fa badge-icon-sm"
+           ng-class="badgeIcons[key]"
+           ng-style="{'color': badgeColors[key]}"
+           uib-tooltip="{{badgeNames[key]}}"
+           tooltip-placement="top"></i>
+      </span>
+    </h3>
     <div ng-if="profileBanner" class="profile-trophy-banner">
       <div class="trophy-icon">
         <i class="fa fa-trophy"></i>

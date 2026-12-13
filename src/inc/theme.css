@@ -507,12 +507,13 @@ hr {
 }
 .badge-icon-sm {
   font-size: 0.7em;
-  color: var(--brand, #1a43bf);
   margin-left: 4px;
-  cursor: pointer;
   opacity: 0.85;
 }
-.badge-icon-sm:hover {
+.badge-h3-link {
+  cursor: pointer;
+}
+.badge-h3-link:hover .badge-icon-sm {
   opacity: 1;
 }
 
