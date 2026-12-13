@@ -101,7 +101,7 @@
                 Create Account
               </li>
             </ul>
-            <div ng-show="registerTab !== 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px">
+            <div ng-show="registerTab !== 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
               <form class="reg-login col-md-7" ng-submit="loginForm()" data-testid="login-form">
                 <div class="form-group">
                   <label for="login-username">Username</label>
@@ -135,7 +135,7 @@
                 <button type="submit" class="btn btn-primary" data-testid="login-submit">Login</button>
               </form>
             </div>
-            <div ng-show="registerTab === 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px">
+            <div ng-show="registerTab === 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
               <div class="reg-login col-md-7" data-testid="register-form">
                 <div class="form-group">
                   <label for="create-username">Username</label>
