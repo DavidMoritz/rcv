@@ -12,8 +12,7 @@ profileBannerList.forEach(function (entry) {
 
 var BADGE_META = {
   // Tier 1: Ballot badges (one per qualifying ballot)
-  first_host:          { name: 'First Host',          icon: 'fa-home',         perBallot: true, desc: 'Created a ballot',                     color: '#4a90d9' },
-  first_election:      { name: 'First Election',      icon: 'fa-check-circle', perBallot: true, desc: '5+ votes from 5+ unique voters',      color: '#5cb85c' },
+  first_host:          { name: 'First Host',          icon: 'fa-home',         perBallot: true, desc: '5+ votes from 5+ unique voters',         color: '#4a90d9' },
   packed_house:        { name: 'Packed House',         icon: 'fa-users',        perBallot: true, desc: '50+ votes from 25+ unique voters',    color: '#e67e22' },
   full_house:          { name: 'Full House',           icon: 'fa-building',     perBallot: true, desc: '100+ votes from 50+ unique voters',   color: '#e74c3c' },
   crowd_favorite:      { name: 'Crowd Favorite',      icon: 'fa-star',         perBallot: true, desc: '250+ votes from 125+ unique voters',  color: '#f1c40f' },
@@ -31,8 +30,8 @@ var BADGE_META = {
   foody:               { name: 'Foody',                icon: 'fa-cutlery',      perBallot: true, desc: 'Ballot title includes a food word',   color: '#e91e63' },
   so_many_choices:     { name: 'So Many Choices',      icon: 'fa-list',         perBallot: true, desc: '20+ candidates on a ballot',          color: '#00bcd4' },
   // Tier 2: Progress badges (derived from tier-1 counts)
-  serial_crafter:      { name: 'Serial Crafter',       icon: 'fa-scissors',     requires: 'first_election', target: 10, desc: 'Earned First Election 10 times', color: '#ff9800' },
-  pollster:            { name: 'Pollster',              icon: 'fa-list-alt',     requires: 'first_election', target: 25, desc: 'Earned First Election 25 times', color: '#607d8b' },
+  serial_crafter:      { name: 'Serial Crafter',       icon: 'fa-scissors',     requires: 'first_host', target: 10, desc: 'Earned First Host 10 times', color: '#ff9800' },
+  pollster:            { name: 'Pollster',              icon: 'fa-list-alt',     requires: 'first_host', target: 25, desc: 'Earned First Host 25 times', color: '#607d8b' },
   big_time_gamer:      { name: 'Big Time Gamer',       icon: 'fa-gamepad',      requires: 'gamer',          target: 15, desc: 'Earned Gamer 15 times',         color: '#673ab7' },
   big_time_movie_lover:{ name: 'Big Time Movie Lover', icon: 'fa-film',         requires: 'movie_lover',    target: 15, desc: 'Earned Movie Lover 15 times',   color: '#f44336' }
 };

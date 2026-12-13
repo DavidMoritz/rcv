@@ -54,35 +54,6 @@ if ($lastChecked) {
 $sth->execute();
 $ballotStats = $sth->fetchAll(PDO::FETCH_ASSOC);
 
-// Also get all ballots (even without votes) for first_host badge
-$hostQuery = "SELECT id FROM ballots WHERE createdBy = :userId";
-if ($lastChecked) {
-    $hostQuery .= " AND timeCreated > :lastChecked";
-}
-$sth = $dbh->prepare($hostQuery);
-$sth->bindValue(':userId', $userId, PDO::PARAM_STR);
-if ($lastChecked) {
-    $sth->bindValue(':lastChecked', $lastChecked, PDO::PARAM_STR);
-}
-$sth->execute();
-$hostBallots = $sth->fetchAll(PDO::FETCH_ASSOC);
-
-// Award first_host for each ballot created
-foreach ($hostBallots as $hb) {
-    $ballotId = (int)$hb['id'];
-    $sth = $dbh->prepare("SELECT 1 FROM user_badges WHERE user_id = :userId AND badge_key = 'first_host' AND ballot_id = :ballotId");
-    $sth->bindValue(':userId', $userId, PDO::PARAM_STR);
-    $sth->bindValue(':ballotId', $ballotId, PDO::PARAM_INT);
-    $sth->execute();
-    if (!$sth->fetch()) {
-        $sth = $dbh->prepare("INSERT INTO user_badges (user_id, badge_key, ballot_id, earned_at) VALUES (:userId, 'first_host', :ballotId, :earnedAt)");
-        $sth->bindValue(':userId', $userId, PDO::PARAM_STR);
-        $sth->bindValue(':ballotId', $ballotId, PDO::PARAM_INT);
-        $sth->bindValue(':earnedAt', $now, PDO::PARAM_STR);
-        $sth->execute();
-    }
-}
-
 // Keyword patterns for title-based badges
 $titleKeywords = [
     'gamer'       => ['game'],
@@ -103,7 +74,7 @@ foreach ($ballotStats as $b) {
     $badgesForBallot = [];
 
     if ($qualified) {
-        $badgesForBallot[] = 'first_election';
+        $badgesForBallot[] = 'first_host';
     }
     if ($votes >= 50 && $ips >= 25) {
         $badgesForBallot[] = 'packed_house';
@@ -175,8 +146,8 @@ foreach ($ballotStats as $b) {
 // --- Tier 2: Progress badges (derived from tier-1 counts) ---
 
 $progressBadges = [
-    'serial_crafter'      => ['requires' => 'first_election', 'target' => 10],
-    'pollster'            => ['requires' => 'first_election', 'target' => 25],
+    'serial_crafter'      => ['requires' => 'first_host', 'target' => 10],
+    'pollster'            => ['requires' => 'first_host', 'target' => 25],
     'big_time_gamer'      => ['requires' => 'gamer',          'target' => 15],
     'big_time_movie_lover'=> ['requires' => 'movie_lover',    'target' => 15]
 ];
