@@ -163,6 +163,10 @@ export default defineConfig({
         {
           src: 'proposal',
           dest: '.'
+        },
+        {
+          src: 'branding',
+          dest: '.'
         }
       ]
     })

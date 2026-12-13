@@ -218,6 +218,11 @@ mainApp.controller('MainCtrl', [
           hide: true
         },
         {
+          link: 'badges',
+          text: 'Badges',
+          hide: true
+        },
+        {
           link: 'code',
           text: 'Code',
           hide: true
@@ -304,6 +309,9 @@ mainApp.controller('MainCtrl', [
           $s.codeKey = $loc.$$search.key;
           $s.ballot.voterName = $loc.$$search.hash;
           shortcode = $loc.$$search.hash ? $s.codeKey : '';
+          break;
+        case 'badges':
+          if (!$s.badgeCounts) $s.getBallots();
           break;
         case 'manage':
           break;
@@ -861,7 +869,7 @@ mainApp.controller('MainCtrl', [
           });
         }
 
-        if ($s.showGraph && !$s.bordaActive) {
+        if ($s.showGraph && !$s.bordaActive && $s.votes.length >= 3) {
           var evaluateGraph = function () {
             var isCreator = $s.user.id == createdBy || $s.user.clearance >= 1;
             var creatorWithKey = isCreator && $s.user.rcvisInfo && $s.user.rcvisInfo.apiKey;

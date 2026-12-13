@@ -185,7 +185,7 @@ export default function VoteFactory() {
       });
 
       _.each(this.ids, function (id, idx) {
-        var name = $s.entryMap[id] ? $s.entryMap[id].name : id;
+        var name = $s.entryMap[id] ? $s.entryMap[id].name : String(id);
         displaySet.push({
           id: id,
           name: name,
@@ -261,7 +261,7 @@ export default function VoteFactory() {
       }).length;
       var chosen = this.votenum.indexOf(apex);
       var chosenEntry = $s.entryMap[this.ids[chosen]] || {};
-      var chosenName = chosenEntry.name || this.ids[chosen];
+      var chosenName = chosenEntry.name || String(this.ids[chosen]);
 
       this.outputstring +=
         '<br>' + data.text.count + ' by a candidate = ' + _.round(apex, 4) + '.';
@@ -274,7 +274,7 @@ export default function VoteFactory() {
             ? this.breakTieRandom(apex)
             : this.breakTieWeighted(apex, data.text.tie);
         chosenEntry = $s.entryMap[this.ids[chosen]] || {};
-        chosenName = chosenEntry.name || this.ids[chosen];
+        chosenName = chosenEntry.name || String(this.ids[chosen]);
         this.outputstring +=
           '<br>' +
           jsUcfirst(this.tieBreak) +
@@ -314,7 +314,7 @@ export default function VoteFactory() {
     removeChosen: function (chosen, className, elect, newRound) {
       var chosenId = this.ids[chosen];
       var chosenEntry = $s.entryMap[chosenId] || {};
-      var chosenName = chosenEntry.name || chosenId;
+      var chosenName = chosenEntry.name || String(chosenId);
       if (elect) {
         this.elected[this.wincount++] = {
           id: chosenId,

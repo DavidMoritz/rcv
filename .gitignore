@@ -1,6 +1,7 @@
 # Folders to ignore
 node_modules/
 dist/
+dist-clients/
 lib
 !src/lib
 .ai-workspace
@@ -17,10 +18,12 @@ lib
 
 # Runtime cache
 **/.popular-cache.json
+**/branding/submissions/
 
 # Deploy config
 .deploy-config
 .paypal-last-check
+.submissions-last-check
 
 # Composer
 /vendor/
