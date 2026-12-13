@@ -92,9 +92,16 @@
               <div id="status"></div>
             </div>
           </div>
-          <div class="row" ng-hide="user.id">
-            <div class="col-sm-6">
-              <h2>Login</h2>
+          <div ng-hide="user.id">
+            <ul class="ballot-tabs">
+              <li ng-class="{active: registerTab !== 'create'}" ng-click="registerTab = 'login'">
+                Log In
+              </li>
+              <li ng-class="{active: registerTab === 'create'}" ng-click="registerTab = 'create'">
+                Create Account
+              </li>
+            </ul>
+            <div ng-show="registerTab !== 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px">
               <form class="reg-login col-md-7" ng-submit="loginForm()" data-testid="login-form">
                 <div class="form-group">
                   <label for="login-username">Username</label>
@@ -128,8 +135,7 @@
                 <button type="submit" class="btn btn-primary" data-testid="login-submit">Login</button>
               </form>
             </div>
-            <div class="col-sm-6">
-              <h2>Create New Account</h2>
+            <div ng-show="registerTab === 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px">
               <div class="reg-login col-md-7" data-testid="register-form">
                 <div class="form-group">
                   <label for="create-username">Username</label>

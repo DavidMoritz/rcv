@@ -139,5 +139,9 @@ if (!empty($errors)) {
 		$sth->bindValue(':name', $sanitizedName, PDO::PARAM_STR);
 	}
 	$sth->execute();
+
+	// Update ballot's updatedAt timestamp for badge filtering
+	$dbh->prepare("UPDATE ballots SET updatedAt = UTC_TIMESTAMP() WHERE id = :id")
+		->execute([':id' => $id]);
 }
 ?>

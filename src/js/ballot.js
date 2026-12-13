@@ -10,6 +10,33 @@ profileBannerList.forEach(function (entry) {
   PROFILE_BANNERS[entry.id] = { title: entry.title, message: entry.message, responded: entry.responded };
 });
 
+var BADGE_META = {
+  // Tier 1: Ballot badges (one per qualifying ballot)
+  first_host:          { name: 'First Host',          icon: 'fa-home',         perBallot: true },
+  first_election:      { name: 'First Election',      icon: 'fa-check-circle', perBallot: true },
+  packed_house:        { name: 'Packed House',         icon: 'fa-users',        perBallot: true },
+  full_house:          { name: 'Full House',           icon: 'fa-building',     perBallot: true },
+  crowd_favorite:      { name: 'Crowd Favorite',      icon: 'fa-star',         perBallot: true },
+  locksmith:           { name: 'Locksmith',            icon: 'fa-lock',         perBallot: true },
+  multi_seat:          { name: 'Multi-Seat',           icon: 'fa-th-large',     perBallot: true },
+  borda_explorer:      { name: 'Borda Explorer',       icon: 'fa-bar-chart',    perBallot: true },
+  graph_enthusiast:    { name: 'Graph Enthusiast',     icon: 'fa-line-chart',   perBallot: true },
+  timekeeper:          { name: 'Timekeeper',           icon: 'fa-clock-o',      perBallot: true },
+  prompt_master:       { name: 'Prompt Master',        icon: 'fa-comments',     perBallot: true },
+  open_door:           { name: 'Open Door',            icon: 'fa-sign-in',      perBallot: true },
+  incognito:           { name: 'Incognito',            icon: 'fa-user-secret',  perBallot: true },
+  gamer:               { name: 'Gamer',                icon: 'fa-gamepad',      perBallot: true },
+  movie_lover:         { name: 'Movie Lover',          icon: 'fa-film',         perBallot: true },
+  book_worm:           { name: 'Book Worm',            icon: 'fa-book',         perBallot: true },
+  foody:               { name: 'Foody',                icon: 'fa-cutlery',      perBallot: true },
+  so_many_choices:     { name: 'So Many Choices',      icon: 'fa-list',         perBallot: true },
+  // Tier 2: Progress badges (derived from tier-1 counts)
+  serial_crafter:      { name: 'Serial Crafter',       icon: 'fa-scissors',     requires: 'first_election', target: 10 },
+  pollster:            { name: 'Pollster',              icon: 'fa-list-alt',     requires: 'first_election', target: 25 },
+  big_time_gamer:      { name: 'Big Time Gamer',       icon: 'fa-gamepad',      requires: 'gamer',          target: 15 },
+  big_time_movie_lover:{ name: 'Big Time Movie Lover', icon: 'fa-film',         requires: 'movie_lover',    target: 15 }
+};
+
 /**
  * Convert Quill editor HTML to portable HTML with inline styles,
  * then sanitize with DOMPurify to strip scripts and dangerous content.
@@ -178,6 +205,16 @@ export function initBallot(scope, http, sce, timeout) {
     };
   };
 
+  // Badge display metadata
+  $s.allBadgeKeys = Object.keys(BADGE_META);
+  $s.badgeMeta = BADGE_META;
+  $s.badgeNames = {};
+  $s.badgeIcons = {};
+  Object.keys(BADGE_META).forEach(function (key) {
+    $s.badgeNames[key] = BADGE_META[key].name;
+    $s.badgeIcons[key] = BADGE_META[key].icon;
+  });
+
   $s.getBallots = function () {
     // we need to get ballots based on user signin
     if ($s.user.id) {
@@ -202,6 +239,35 @@ export function initBallot(scope, http, sce, timeout) {
         if (banner) {
           $s.profileBanner = banner;
         }
+      });
+
+      // Fetch user badges
+      $http.post('/api/get-badges.php', $s.user).then(function (resp) {
+        $s.badgeCounts = (resp.data && resp.data.badges) || {};
+        $s.userBadges = Object.keys($s.badgeCounts);
+
+        // Sort for badges page: earned (recent first), progress unearned (most progress first), tier-1 unearned
+        var earned = [];
+        var progressUnearned = [];
+        var tier1Unearned = [];
+        $s.allBadgeKeys.forEach(function (key) {
+          if ($s.badgeCounts[key]) {
+            earned.push(key);
+          } else if (BADGE_META[key].requires) {
+            progressUnearned.push(key);
+          } else {
+            tier1Unearned.push(key);
+          }
+        });
+        earned.sort(function (a, b) {
+          return ($s.badgeCounts[b].earned_at || '').localeCompare($s.badgeCounts[a].earned_at || '');
+        });
+        progressUnearned.sort(function (a, b) {
+          var progA = ($s.badgeCounts[BADGE_META[a].requires] || {}).count || 0;
+          var progB = ($s.badgeCounts[BADGE_META[b].requires] || {}).count || 0;
+          return (progB / BADGE_META[b].target) - (progA / BADGE_META[a].target);
+        });
+        $s.sortedBadgeKeys = earned.concat(progressUnearned).concat(tier1Unearned);
       });
     } else {
       setTimeout($s.getBallots, 750);

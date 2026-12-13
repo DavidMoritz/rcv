@@ -40,6 +40,7 @@ CREATE TABLE `ballots` (
   `voteCutoff` datetime DEFAULT NULL,
   `resultsRelease` datetime DEFAULT NULL,
   `timeCreated` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  `updatedAt` timestamp DEFAULT CURRENT_TIMESTAMP,
   `register` int DEFAULT '0',
   `allowCustom` tinyint(1) NOT NULL DEFAULT '0',
   `showGraph` tinyint(1) NOT NULL DEFAULT '0',
@@ -145,10 +146,24 @@ CREATE TABLE `users` (
   `clearance` smallint NOT NULL DEFAULT '0',
   `password` varchar(64) NOT NULL DEFAULT '',
   `rcvisInfo` text DEFAULT NULL,
+  `badgesChecked` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+
+
+
+# Dump of table user_badges
+# ------------------------------------------------------------
+
+CREATE TABLE `user_badges` (
+  `user_id` bigint NOT NULL,
+  `badge_key` varchar(32) NOT NULL,
+  `ballot_id` int NOT NULL DEFAULT 0,
+  `earned_at` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  PRIMARY KEY (`user_id`, `badge_key`, `ballot_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 

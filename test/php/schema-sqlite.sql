@@ -16,6 +16,7 @@ CREATE TABLE ballots (
   voteCutoff datetime DEFAULT NULL,
   resultsRelease datetime DEFAULT NULL,
   timeCreated datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updatedAt datetime DEFAULT CURRENT_TIMESTAMP,
   register int DEFAULT 0,
   allowCustom tinyint NOT NULL DEFAULT 0,
   showGraph tinyint NOT NULL DEFAULT 0,
@@ -86,8 +87,17 @@ CREATE TABLE users (
   clearance smallint NOT NULL DEFAULT 0,
   password varchar(64) NOT NULL DEFAULT '',
   rcvisInfo text DEFAULT NULL,
+  badgesChecked datetime DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE (username)
+);
+
+CREATE TABLE user_badges (
+  user_id bigint NOT NULL,
+  badge_key varchar(32) NOT NULL,
+  ballot_id int NOT NULL DEFAULT 0,
+  earned_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, badge_key, ballot_id)
 );
 
 CREATE TABLE votes (
