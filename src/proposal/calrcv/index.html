@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Proposal: Ranked Choice Voting Platform for Cal RCV</title>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0F3HB0010L"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-0F3HB0010L');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --sm-blue: #5a48f5;
+        --sm-blue-light: #eeecfe;
+        --sm-blue-dark: #3A0868;
+        --accent: #735FA8;
+        --accent-light: #f1e5fe;
+        --text: #2d3748;
+        --text-light: #718096;
+        --text-dark: #1a202c;
+        --bg: #fafbfc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
+        --border-light: #edf2f7;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family:
+          'Manrope',
+          -apple-system,
+          sans-serif;
+        line-height: 1.75;
+        color: var(--text);
+        background: var(--bg);
+        margin: 0;
+        padding: 0;
+        font-size: 16px;
+      }
+
+      [hide] {
+        display: none !important;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        background: linear-gradient(135deg, var(--sm-blue) 0%, var(--sm-blue-dark) 100%);
+        color: #fff;
+        padding: 80px 24px 60px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--sm-blue), var(--accent));
+      }
+      .hero-label {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 16px;
+      }
+      .hero h1 {
+        font-family: 'Noto Serif', serif;
+        font-size: clamp(28px, 5vw, 44px);
+        font-weight: 700;
+        margin: 0 0 16px;
+        line-height: 1.2;
+      }
+      .hero .subtitle {
+        font-size: 18px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.85);
+        max-width: 600px;
+        margin: 0 auto 24px;
+      }
+      .hero-meta {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 32px;
+      }
+
+      /* ── Layout ── */
+      .wrapper {
+        display: flex;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+        gap: 48px;
+      }
+
+      /* ── Sidebar / TOC ── */
+      .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+        padding-top: 48px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      .toc {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .toc-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--text-light);
+        margin-bottom: 12px;
+      }
+      .toc li {
+        margin-bottom: 2px;
+      }
+      .toc a {
+        display: block;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: 6px;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      .toc a:hover {
+        color: var(--sm-blue);
+        background: var(--sm-blue-light);
+      }
+      .toc a.active {
+        color: var(--sm-blue);
+        border-left-color: var(--sm-blue);
+        background: var(--sm-blue-light);
+        font-weight: 600;
+      }
+      .toc ul {
+        list-style: none;
+        padding-left: 12px;
+        margin: 2px 0 0 0;
+      }
+      .toc ul a {
+        font-size: 12px;
+      }
+
+      /* ── Highlights & Notes ── */
+      .content .highlighted {
+        background: #fff9c4;
+        border-radius: 3px;
+        box-shadow:
+          -4px 0 0 #fff9c4,
+          4px 0 0 #fff9c4;
+      }
+      .content p:hover,
+      .content li:hover,
+      .content td:hover,
+      .content h2:hover,
+      .content h3:hover,
+      .content h4:hover {
+        cursor: pointer;
+      }
+      .section-note-btn {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        background: #ffe4e8;
+        border: 1px solid #f5b0bb;
+        border-radius: 50%;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+        color: #c06;
+        cursor: pointer;
+        margin-left: 8px;
+        vertical-align: middle;
+        transition: all 0.2s;
+      }
+      .section-note-btn:hover {
+        background: #c06;
+        color: #fff;
+        border-color: #c06;
+      }
+      .sticky-note {
+        background: #ffe4e8;
+        border: 1px solid #f5b0bb;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin: 8px 0 12px;
+        font-size: 13px;
+        font-family: 'Manrope', sans-serif;
+        position: relative;
+      }
+      .sticky-note textarea {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        font-family: 'Manrope', sans-serif;
+        resize: vertical;
+        min-height: 40px;
+        outline: none;
+      }
+      .sticky-note .note-delete {
+        position: absolute;
+        top: 4px;
+        right: 8px;
+        cursor: pointer;
+        color: #999;
+        font-size: 14px;
+        line-height: 1;
+      }
+      .sticky-note .note-delete:hover {
+        color: #c00;
+      }
+
+      /* ── Main Content ── */
+      .content {
+        flex: 1;
+        min-width: 0;
+        padding: 48px 0 120px;
+      }
+
+      /* ── Sections ── */
+      section {
+        margin-bottom: 64px;
+        scroll-margin-top: 24px;
+      }
+
+      h2 {
+        font-family: 'Noto Serif', serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 8px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border);
+      }
+
+      h3 {
+        font-family: 'Noto Serif', serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 32px 0 12px;
+      }
+
+      h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 24px 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      p {
+        margin: 0 0 16px;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 16px;
+        padding-left: 24px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+
+      strong {
+        color: var(--text-dark);
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px;
+        margin: 20px 0;
+      }
+      .card h3 {
+        margin-top: 0;
+      }
+
+      .card.highlight {
+        border-color: var(--sm-blue);
+        border-width: 2px;
+        background: var(--sm-blue-light);
+      }
+      .card.highlight h3 {
+        color: var(--sm-blue);
+      }
+
+      .card.accent {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-light);
+      }
+
+      /* ── Phase Cards ── */
+      .phase {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 32px;
+        margin: 24px 0;
+        position: relative;
+      }
+      .phase-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: var(--sm-blue);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        border-radius: 50%;
+        margin-bottom: 12px;
+      }
+      .phase-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .phase h3 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .phase-meta {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .phase-tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+      .tag-time {
+        background: #ebf8ff;
+        color: #2b6cb0;
+      }
+      .tag-cost {
+        background: #f0fff4;
+        color: #276749;
+      }
+      .tag-hours {
+        background: #faf5ff;
+        color: #6b46c1;
+      }
+
+      /* ── Tables ── */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 14px;
+      }
+      thead th {
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--text-light);
+        padding: 10px 16px;
+        border-bottom: 2px solid var(--border);
+      }
+      tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-light);
+        vertical-align: top;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover {
+        background: var(--bg);
+      }
+      .total-row td {
+        font-weight: 700;
+        border-top: 2px solid var(--border);
+        color: var(--text-dark);
+      }
+      td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+      }
+
+      /* ── Callout ── */
+      .callout {
+        background: var(--sm-blue-light);
+        border-radius: 10px;
+        padding: 24px 28px;
+        margin: 24px 0;
+        border: 1px solid rgba(90, 72, 245, 0.15);
+      }
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+      .callout strong {
+        color: var(--sm-blue-dark);
+      }
+
+      .callout.blue {
+        background: var(--accent-light);
+        border-color: rgba(115, 95, 168, 0.2);
+      }
+      .callout.blue strong {
+        color: #4D3F70;
+      }
+
+      /* ── Comparison ── */
+      .vs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0;
+      }
+      .vs-card {
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .vs-card.theirs {
+        background: #fff5f5;
+        border: 1px solid #fed7d7;
+      }
+      .vs-card.ours {
+        background: var(--sm-blue-light);
+        border: 1px solid rgba(90, 72, 245, 0.2);
+      }
+      .vs-card h4 {
+        margin-top: 0;
+      }
+      .vs-card ul {
+        margin-bottom: 0;
+      }
+
+      /* ── Footer ── */
+      .footer {
+        background: var(--text-dark);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 48px 24px;
+        text-align: center;
+        font-size: 14px;
+      }
+      .footer a {
+        color: #fff;
+        text-decoration: none;
+      }
+      .footer-links {
+        margin-top: 16px;
+      }
+      .footer-links a {
+        margin: 0 16px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .footer-links a:hover {
+        color: #fff;
+      }
+
+      /* ── Utilities ── */
+      .muted {
+        color: var(--text-light);
+      }
+      .small {
+        font-size: 13px;
+      }
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      /* ── Mobile ── */
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .wrapper {
+          padding: 0 16px;
+        }
+        .content {
+          padding: 24px 0 80px;
+        }
+        .hero {
+          padding: 48px 16px 40px;
+        }
+        .hero h1 {
+          font-size: 28px;
+        }
+        h2 {
+          font-size: 22px;
+        }
+        h3 {
+          font-size: 17px;
+        }
+        .vs {
+          grid-template-columns: 1fr;
+        }
+        .phase-header {
+          flex-direction: column;
+        }
+        .card {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        table {
+          font-size: 13px;
+        }
+        thead th,
+        tbody td {
+          padding: 8px 10px;
+        }
+        .sticky-note textarea {
+          font-size: 16px; /* prevents iOS zoom on focus */
+        }
+        section {
+          margin-bottom: 48px;
+        }
+      }
+
+      /* ── Password Gate ── */
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: linear-gradient(135deg, var(--sm-blue) 0%, var(--sm-blue-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #fff;
+        font-family:
+          'Manrope',
+          -apple-system,
+          sans-serif;
+      }
+      .gate.hidden {
+        display: none;
+      }
+      .gate-box {
+        text-align: center;
+        max-width: 360px;
+        padding: 0 24px;
+      }
+      .gate-box h1 {
+        font-family: 'Noto Serif', serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+      .gate-box p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0 0 24px;
+      }
+      .gate-input-wrap {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+      .gate-input {
+        width: 100%;
+        padding: 12px 40px 12px 16px;
+        font-size: 16px;
+        font-family: inherit;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        text-align: center;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .gate-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .gate-input:focus {
+        border-color: var(--accent);
+      }
+      .gate-input.error {
+        border-color: #e53e3e;
+        animation: shake 0.4s ease-in-out;
+      }
+      .gate-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        font-size: 18px;
+        padding: 4px;
+        line-height: 1;
+      }
+      .gate-toggle:hover {
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .gate-enter {
+        width: 100%;
+        padding: 10px 16px;
+        font-size: 15px;
+        font-family: inherit;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .gate-enter:hover {
+        background: #4D3F70;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-8px);
+        }
+        75% {
+          transform: translateX(8px);
+        }
+      }
+      body.gated .hero,
+      body.gated .wrapper,
+      body.gated .footer {
+        display: none;
+      }
+
+      /* ── Collapsible Sections ── */
+      .content details {
+        margin: 20px 0;
+        border-left: 3px solid var(--sm-blue-light);
+        padding-left: 16px;
+      }
+      .content summary {
+        cursor: pointer;
+        font-family: 'Noto Serif', serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--sm-blue);
+        list-style: none;
+        padding: 4px 0;
+        margin: 0;
+      }
+      .content summary::-webkit-details-marker {
+        display: none;
+      }
+      .content summary::marker {
+        content: '';
+      }
+      .content summary::before {
+        content: '\25B6';
+        display: inline-block;
+        font-size: 12px;
+        margin-right: 8px;
+        transition: transform 0.2s;
+      }
+      .content details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .content details[open] > summary {
+        color: var(--sm-blue-dark);
+        margin-bottom: 4px;
+      }
+
+      @media print {
+        .gate {
+          display: none !important;
+        }
+        body.gated .hero,
+        body.gated .wrapper,
+        body.gated .footer {
+          display: block !important;
+        }
+        .sidebar {
+          display: none;
+        }
+        .hero {
+          padding: 32px;
+          background: #fff;
+          color: #000;
+        }
+        .hero h1 {
+          color: #000;
+        }
+        .hero .subtitle,
+        .hero-label {
+          color: #666;
+        }
+        .hero::after {
+          display: none;
+        }
+        section {
+          break-inside: avoid;
+        }
+        .phase {
+          break-inside: avoid;
+        }
+        .content details {
+          border-left: none;
+          padding-left: 0;
+        }
+        .content summary::before {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="gated">
+    <!-- ── Password Gate ── -->
+    <div class="gate" id="gate">
+      <div class="gate-box">
+        <h1>This document is private</h1>
+        <p>Enter the access code to continue</p>
+        <div class="gate-input-wrap">
+          <input
+            type="password"
+            class="gate-input"
+            id="gate-input"
+            placeholder="Access code"
+            autocomplete="off"
+            autofocus
+          />
+          <button type="button" class="gate-toggle" id="gate-toggle" aria-label="Show password">&#128065;</button>
+        </div>
+        <button type="button" class="gate-enter" id="gate-enter">Enter</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var CODE = 'calrcv';
+        var KEY = 'calrcv-proposal-auth';
+        var gate = document.getElementById('gate');
+        var input = document.getElementById('gate-input');
+        var toggle = document.getElementById('gate-toggle');
+        var enterBtn = document.getElementById('gate-enter');
+
+        function unlock() {
+          document.body.classList.remove('gated');
+          gate.classList.add('hidden');
+          sessionStorage.setItem(KEY, '1');
+        }
+
+        function tryUnlock() {
+          if (input.value.toLowerCase().trim() === CODE) {
+            unlock();
+          } else {
+            input.classList.add('error');
+            input.value = '';
+            setTimeout(function () {
+              input.classList.remove('error');
+            }, 400);
+          }
+        }
+
+        if (sessionStorage.getItem(KEY) === '1') {
+          unlock();
+        }
+
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') tryUnlock();
+        });
+
+        enterBtn.addEventListener('click', tryUnlock);
+
+        toggle.addEventListener('click', function () {
+          var showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+          input.focus();
+        });
+      })();
+    </script>
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+      <div class="hero-label">Proposal</div>
+      <h1>Ranked Choice Voting Platform<br />for Cal RCV</h1>
+      <p class="subtitle">
+        A branded advocacy platform for live demos, educational polls,
+        and campaign support across California.
+      </p>
+      <div class="hero-meta">
+        Prepared by David Moritz &middot; November 2026 &middot; Draft for Discussion
+      </div>
+    </div>
+
+    <!-- ── BODY ── -->
+    <div class="wrapper">
+      <!-- ── TOC Sidebar ── -->
+      <nav class="sidebar">
+        <div class="toc-label">Contents</div>
+        <ul class="toc" id="toc">
+          <li><a href="#summary">Executive Summary</a></li>
+          <li><a href="#today">What Exists Today</a></li>
+          <li><a href="#phase1">Phase 1: Branded Platform</a></li>
+          <li><a href="#phase2">Phase 2: City Deployments</a></li>
+          <li><a href="#team">Team &amp; Resources</a></li>
+          <li><a href="#costs">Cost Estimates</a></li>
+          <li><a href="#open-source">Open-Source Commitment</a></li>
+          <li><a href="#next">Next Steps</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- ── Content ── -->
+      <main class="content">
+        <!-- Executive Summary -->
+        <section id="summary">
+          <h2>Executive Summary</h2>
+          <p>
+            Cal RCV has built 27 consecutive wins for ranked choice voting across California &mdash;
+            but every demo, training session, and mock election still depends on generic tools.
+            This proposal gives Cal RCV its own branded platform at
+            <strong>vote.calrcv.org</strong> &mdash; purpose-built for advocacy, education, and
+            supporting the city campaigns that drive your mission.
+          </p>
+
+          <div class="card highlight">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Scope</th>
+                  <th style="text-align: right">Estimated Cost</th>
+                  <th style="text-align: right">Timeline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1</strong></td>
+                  <td>Branded advocacy platform</td>
+                  <td class="num">$6,000 &ndash; $9,000</td>
+                  <td class="num">2&ndash;4 weeks</td>
+                </tr>
+                <tr>
+                  <td><strong>2</strong></td>
+                  <td>City-specific deployments (future expansion)</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">&mdash;</td>
+                </tr>
+                <tr class="total-row">
+                  <td></td>
+                  <td><strong>Total</strong></td>
+                  <td class="num">$6,000 &ndash; $9,000</td>
+                  <td class="num">2&ndash;4 weeks</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            All software produced will be <strong>open source</strong>. Cal RCV pays for
+            development time, not licenses. You own the result.
+          </p>
+        </section>
+
+        <!-- What Exists Today -->
+        <section id="today">
+          <h2>What Exists Today</h2>
+          <p>
+            Ranked Choices is a production web application with
+            <strong>5,000+ registered accounts</strong> and <strong>350,000+ votes</strong> cast
+            over the past decade. In 2026 alone: <strong>11,000+ ballots</strong> and
+            <strong>1,800+ new accounts</strong>. The platform is already used by
+            government agencies, schools, and workplaces across the country.
+          </p>
+
+          <div class="card">
+            <h4>Current Capabilities</h4>
+            <ul>
+              <li>Ranked choice voting with instant-runoff and multi-seat (STV) algorithms</li>
+              <li>Secure ballots with unique voter codes (6-character alphanumeric)</li>
+              <li>QR code generation for voter code distribution</li>
+              <li>Auto-fill voter code from QR scan</li>
+              <li>Real-time animated results visualization</li>
+              <li>Borda count scoring as an alternative method</li>
+              <li>
+                Drag-and-drop voting optimized for mobile (55% of traffic is mobile, 44% desktop)
+              </li>
+              <li>Open-source codebase (PHP/MySQL backend, JavaScript frontend)</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Organic Adoption &mdash; Zero Marketing, Real Usage</h4>
+            <p>
+              Ranked Choices has never spent a dollar on advertising. Every user found it because
+              someone shared a ballot link &mdash; via text message, email, or a classroom assignment. In
+              2026, over <strong>15,000 referral visits</strong> came from schools, workplaces, and
+              government agencies.
+            </p>
+            <p>
+              <strong>68% of all traffic is direct links</strong> &mdash; the same share-and-vote model
+              that Cal RCV can use for event demos and campaign outreach. Someone sends a link, the
+              recipient opens it and votes. The analytics prove this flow works at scale.
+            </p>
+            <p>The top organic referral sources tell the story:</p>
+            <ul>
+              <li>
+                <strong>Google Classroom</strong> &mdash; teachers running mock elections and civic
+                education exercises (avg. <strong>4 minutes</strong> on site)
+              </li>
+              <li>
+                <strong>Microsoft Teams</strong> &mdash; organizations making workplace decisions (avg.
+                <strong>2 minutes</strong>)
+              </li>
+              <li>
+                <strong>Government Teams (.gov)</strong> &mdash; federal and state employees sharing
+                ballots through official infrastructure
+              </li>
+              <li>
+                <strong>University platforms</strong> &mdash; Schoology, Blackboard, and college portals
+              </li>
+              <li>
+                <strong>AI assistants</strong> &mdash; ChatGPT actively recommends Ranked Choices to
+                people searching for RCV tools
+              </li>
+            </ul>
+            <p>
+              Every one of these referral sessions is organic &mdash; someone chose to share a specific
+              ballot. No resource pages, no paid placements, no SEO campaigns. The platform grows
+              because people use it and pass it along.
+            </p>
+          </div>
+        </section>
+
+        <!-- Phase 1 -->
+        <section id="phase1">
+          <div class="phase">
+            <div class="phase-number">1</div>
+            <div class="phase-header">
+              <h3>Branded Advocacy Platform</h3>
+              <div class="phase-meta">
+                <span class="phase-tag tag-time">2&ndash;4 weeks</span>
+                <span class="phase-tag tag-hours">40&ndash;60 hours</span>
+                <span class="phase-tag tag-cost">$6,000&ndash;$9,000</span>
+              </div>
+            </div>
+            <p>
+              A Cal RCV-branded instance at <strong>vote.calrcv.org</strong> &mdash; your own
+              platform for live demos, educational mock elections, and supporting city campaigns
+              across California.
+            </p>
+
+            <details open>
+              <summary>Use Cases</summary>
+              <div class="card">
+                <h4>Live Event Demos</h4>
+                <p>
+                  Run interactive ranked choice voting demos at conferences, city council meetings,
+                  and community events. Attendees vote on their phones in real time, see instant
+                  results on screen &mdash; the most compelling way to show people how RCV works.
+                </p>
+
+                <h4>Educational Mock Elections</h4>
+                <p>
+                  Create mock elections for schools, civic groups, and voter education workshops.
+                  Cal RCV staff set up the ballot, share a link or QR code, and participants
+                  experience RCV firsthand &mdash; no signup required, works on any device.
+                </p>
+
+                <h4>City Campaign Support</h4>
+                <p>
+                  When Cal RCV is supporting an RCV campaign in Irvine, LA, San Diego, or any
+                  California city, the platform becomes a hands-on tool for that campaign.
+                  Residents can try ranked choice voting before it appears on their actual ballot
+                  &mdash; reducing confusion and building support.
+                </p>
+
+                <h4>Embeddable on calrcv.org</h4>
+                <p>
+                  Embed live ballots and results directly on the Cal RCV website. Visitors can
+                  try RCV without leaving your site &mdash; turning passive readers into active
+                  participants.
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Deliverables &amp; Infrastructure</summary>
+              <h4>Deliverables</h4>
+              <ul>
+                <li>Dedicated deployment at <code>vote.calrcv.org</code></li>
+                <li>Separate database and server infrastructure</li>
+                <li>Cal RCV branding &mdash; logo, colors, custom landing page</li>
+                <li>Admin dashboard for Cal RCV staff to create and manage ballots</li>
+                <li>Staff accounts with organization-level permissions</li>
+                <li>Embeddable ballot widget for calrcv.org</li>
+                <li>SSL/HTTPS, documented operations guide</li>
+              </ul>
+              <h4>Infrastructure Options</h4>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                    <th style="text-align: right">Monthly Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Cal RCV subdomain</td>
+                    <td><code>vote.calrcv.org</code> &rarr; managed cloud</td>
+                    <td class="num">$20&ndash;$40</td>
+                  </tr>
+                  <tr>
+                    <td>AWS serverless</td>
+                    <td>Aurora Serverless + Fargate, scales to zero when idle</td>
+                    <td class="num">$5&ndash;$50</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="small muted">
+                The system is used periodically around events and campaigns. Pay-per-use
+                infrastructure means no expensive year-round servers for something that runs
+                intermittently.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <!-- Phase 2 -->
+        <section id="phase2">
+          <div class="phase">
+            <div class="phase-number">2</div>
+            <div class="phase-header">
+              <h3>City-Specific Deployments</h3>
+              <div class="phase-meta">
+                <span class="phase-tag tag-time">Future Expansion</span>
+              </div>
+            </div>
+            <p>
+              As Cal RCV's city campaigns mature, partner cities may want their own branded
+              instances &mdash; <code>vote.cityname.gov</code> &mdash; for community engagement,
+              participatory budgeting, and advisory polls with resident verification.
+            </p>
+
+            <h4>What This Could Include</h4>
+            <ul>
+              <li>Dedicated city-branded deployments for partner cities</li>
+              <li>Resident verification integrated with city records</li>
+              <li>City staff admin access for ballot creation and management</li>
+              <li>Custom branding per city while sharing the same proven platform</li>
+            </ul>
+
+            <div class="callout blue">
+              <p>
+                <strong>Scoped per engagement.</strong> Each city deployment would be scoped and
+                priced based on the city's specific needs. Cal RCV's Phase 1 platform serves as
+                the proof of concept that makes these conversations possible.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Team -->
+        <section id="team">
+          <h2>Team &amp; Resources</h2>
+
+          <h3>What I Bring</h3>
+          <ul>
+            <li>10 years of ranked choice voting expertise</li>
+            <li>Production RCV software already in use by government agencies, schools, and organizations</li>
+            <li>Full-stack development (PHP, JavaScript, MySQL, cloud infrastructure)</li>
+            <li>Open-source philosophy &mdash; no licensing, no lock-in</li>
+            <li>Rapid prototyping &mdash; fast turnaround on UI and features</li>
+          </ul>
+
+          <details>
+            <summary>External Resources</summary>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Purpose</th>
+                    <th>Engagement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>RCV policy advisor</td>
+                    <td>Cal RCV / FairVote / RCV Resource Center</td>
+                    <td>Ongoing advisory</td>
+                  </tr>
+                  <tr>
+                    <td>Accessibility tester</td>
+                    <td>ADA compliance validation (if accessibility is prioritized)</td>
+                    <td>As needed</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <!-- Costs -->
+        <section id="costs">
+          <h2>Cost Estimates</h2>
+
+          <div class="callout">
+            <p>
+              <strong>Consulting model:</strong> All work billed at <strong>$150/hour</strong>. Cal RCV
+              pays for development time and receives open-source software it owns. No licensing
+              fees, no per-election charges, no recurring subscription. After delivery, support and
+              enhancements continue at the same rate. Cal RCV is never locked in.
+            </p>
+          </div>
+
+          <h3>Phase 1 Breakdown</h3>
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th style="text-align: right">Hours</th>
+                  <th style="text-align: right">Cost</th>
+                  <th style="text-align: right">Timeline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Phase 1: Branded Advocacy Platform</td>
+                  <td class="num">40&ndash;60</td>
+                  <td class="num">$6,000&ndash;$9,000</td>
+                  <td class="num">2&ndash;4 weeks</td>
+                </tr>
+                <tr class="total-row">
+                  <td><strong>Total</strong></td>
+                  <td class="num"><strong>40&ndash;60</strong></td>
+                  <td class="num"><strong>$6,000&ndash;$9,000</strong></td>
+                  <td class="num"><strong>2&ndash;4 wk</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details>
+            <summary>Additional Costs</summary>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th style="text-align: right">Estimated Cost</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Cloud infrastructure</td>
+                    <td class="num">$50&ndash;$500/yr</td>
+                    <td>Usage-based, minimal</td>
+                  </tr>
+                  <tr>
+                    <td>Domain (vote.calrcv.org)</td>
+                    <td class="num">$0</td>
+                    <td>Subdomain of existing calrcv.org</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <!-- Open Source -->
+        <section id="open-source">
+          <h2>Open-Source Commitment</h2>
+          <div class="card accent">
+            <ul>
+              <li>
+                <strong>All code produced will be open source</strong> (MIT or similar permissive
+                license)
+              </li>
+              <li>
+                <strong>Cal RCV will own the deployment</strong> &mdash; not a license to use
+                my software, but actual ownership
+              </li>
+              <li>
+                <strong>Anyone can inspect the code</strong> that powers the platform &mdash;
+                transparency is core to RCV advocacy
+              </li>
+              <li>
+                <strong>No vendor lock-in</strong> &mdash; Cal RCV can hire a different developer
+                if desired and the code is yours
+              </li>
+            </ul>
+          </div>
+          <p>
+            For an organization that advocates for transparent elections, the platform itself
+            should be transparent. Open source means there's nowhere to hide.
+          </p>
+        </section>
+
+        <!-- Next Steps -->
+        <section id="next">
+          <h2>Next Steps</h2>
+          <div class="card">
+            <ol>
+              <li>
+                <strong>Intro call</strong> &mdash; Walk through the platform, discuss Cal RCV's
+                specific needs and upcoming campaigns
+              </li>
+              <li>
+                <strong>Phase 1 agreement</strong> &mdash; Scope, timeline, and billing arrangement
+                for the branded platform
+              </li>
+              <li>
+                <strong>Branding &amp; setup</strong> &mdash; Cal RCV provides logo, colors, and
+                any custom landing page content
+              </li>
+              <li>
+                <strong>Deploy vote.calrcv.org</strong> &mdash; Live and ready for your next event
+                or campaign
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact">
+          <h2>Contact</h2>
+          <div class="card">
+            <p style="margin-bottom: 0">
+              <strong>David Moritz</strong><br />
+              Creator, <a href="https://rankedchoices.com">Ranked Choices</a><br />
+              davidmoritz@gmail.com
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="footer">
+      <p>
+        This proposal is a starting point for discussion. Scope, timeline, and costs will be refined
+        as we learn more about Cal RCV's requirements.
+      </p>
+      <p class="small">Nothing in this document constitutes a binding commitment.</p>
+      <div class="footer-links">
+        <a href="https://rankedchoices.com">rankedchoices.com</a>
+      </div>
+    </div>
+
+    <!-- ── TOC Active State ── -->
+    <script>
+      (function () {
+        var links = document.querySelectorAll('.toc a');
+        var sections = [];
+        links.forEach(function (a) {
+          var target = document.querySelector(a.getAttribute('href'));
+          if (target) sections.push({ link: a, el: target });
+        });
+
+        function update() {
+          var active = sections[0];
+          for (var i = 0; i < sections.length; i++) {
+            if (sections[i].el.getBoundingClientRect().top <= 100) active = sections[i];
+          }
+          links.forEach(function (a) {
+            a.classList.remove('active');
+          });
+          if (active) active.link.classList.add('active');
+        }
+
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      })();
+    </script>
+
+    <!-- ── Highlights (click to highlight paragraphs/list items) ── -->
+    <script>
+      (function () {
+        var STORAGE_KEY = 'calrcv-proposal-highlights';
+
+        function getPath(el) {
+          var parts = [];
+          while (el && el !== document.body) {
+            var parent = el.parentElement;
+            if (!parent) break;
+            var siblings = Array.prototype.filter.call(parent.children, function (c) {
+              return c.tagName === el.tagName;
+            });
+            parts.unshift(el.tagName + '[' + siblings.indexOf(el) + ']');
+            el = parent;
+          }
+          return parts.join('>');
+        }
+
+        function fromPath(path) {
+          var el = document.body;
+          var steps = path.split('>');
+          for (var i = 0; i < steps.length; i++) {
+            var m = steps[i].match(/^(\w+)\[(\d+)\]$/);
+            if (!m) return null;
+            var tag = m[1],
+              idx = parseInt(m[2]);
+            var children = Array.prototype.filter.call(el.children, function (c) {
+              return c.tagName === tag;
+            });
+            el = children[idx];
+            if (!el) return null;
+          }
+          return el;
+        }
+
+        function load() {
+          try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function save(paths) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(paths));
+        }
+
+        // Restore highlights
+        var highlighted = load();
+        highlighted.forEach(function (p) {
+          var el = fromPath(p);
+          if (el) el.classList.add('highlighted');
+        });
+
+        // Click to toggle highlight
+        document.querySelector('.content').addEventListener('click', function (e) {
+          // Don't highlight if they clicked a link, button, or inside a sticky note
+          if (e.target.closest('a, button, summary, .sticky-note, .section-note-btn')) return;
+          var el = e.target.closest('td, h2, h3, h4, p, li');
+          if (!el || !el.closest('.content')) return;
+
+          var path = getPath(el);
+          el.classList.toggle('highlighted');
+
+          var paths = load();
+          var idx = paths.indexOf(path);
+          if (idx > -1) paths.splice(idx, 1);
+          else paths.push(path);
+          save(paths);
+        });
+      })();
+    </script>
+
+    <!-- ── Sticky Notes (per-section) ── -->
+    <script>
+      (function () {
+        var STORAGE_KEY = 'calrcv-proposal-notes';
+
+        function loadNotes() {
+          try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+          } catch (e) {
+            return {};
+          }
+        }
+
+        function saveNotes(notes) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        }
+
+        function createNoteEl(sectionId, text) {
+          var div = document.createElement('div');
+          div.className = 'sticky-note';
+          div.innerHTML =
+            '<span class="note-delete">&times;</span><textarea placeholder="Add a note\u2026"></textarea>';
+          var textarea = div.querySelector('textarea');
+          textarea.value = text || '';
+
+          textarea.addEventListener('input', function () {
+            var notes = loadNotes();
+            if (textarea.value.trim()) {
+              notes[sectionId] = textarea.value;
+            } else {
+              delete notes[sectionId];
+            }
+            saveNotes(notes);
+          });
+
+          div.querySelector('.note-delete').addEventListener('click', function () {
+            div.remove();
+            var notes = loadNotes();
+            delete notes[sectionId];
+            saveNotes(notes);
+          });
+
+          return div;
+        }
+
+        // Add note buttons to each section and restore saved notes
+        var sections = document.querySelectorAll('.content section[id]');
+        var notes = loadNotes();
+
+        sections.forEach(function (section) {
+          var id = section.id;
+
+          // Add the "+" button inline next to the section heading
+          var heading = section.querySelector('h2, h3');
+          if (!heading) return;
+          var btn = document.createElement('span');
+          btn.className = 'section-note-btn';
+          btn.textContent = '+';
+          btn.title = 'Add a note to this section';
+          heading.appendChild(btn);
+
+          btn.addEventListener('click', function () {
+            // Don't add duplicate
+            if (section.querySelector('.sticky-note')) {
+              section.querySelector('.sticky-note textarea').focus();
+              return;
+            }
+            var noteEl = createNoteEl(id, '');
+            section.insertBefore(noteEl, section.children[1]);
+            noteEl.querySelector('textarea').focus();
+          });
+
+          // Restore saved note
+          if (notes[id]) {
+            var noteEl = createNoteEl(id, notes[id]);
+            section.insertBefore(noteEl, section.children[1]);
+          }
+        });
+      })();
+    </script>
+
+    <!-- ── Print: force all details open ── -->
+    <script>
+      (function () {
+        window.addEventListener('beforeprint', function () {
+          document.querySelectorAll('details:not([open])').forEach(function (d) {
+            d.setAttribute('open', '');
+            d.dataset.printOpened = 'true';
+          });
+        });
+        window.addEventListener('afterprint', function () {
+          document.querySelectorAll('details[data-print-opened]').forEach(function (d) {
+            d.removeAttribute('open');
+            delete d.dataset.printOpened;
+          });
+        });
+      })();
+    </script>
+
+    <!-- ── Auto-open details on hash navigation ── -->
+    <script>
+      (function () {
+        function openTargetDetails() {
+          var hash = window.location.hash;
+          if (!hash) return;
+          var target = document.querySelector(hash);
+          if (!target) return;
+          var details = target.tagName === 'DETAILS' ? target : target.closest('details');
+          if (details && !details.hasAttribute('open')) {
+            details.setAttribute('open', '');
+          }
+        }
+        window.addEventListener('hashchange', openTargetDetails);
+        openTargetDetails();
+      })();
+    </script>
+  </body>
+</html>

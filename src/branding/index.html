@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Branding Wizard — Ranked Choices</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0F3HB0010L"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-0F3HB0010L');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --rc-blue: #337ab7;
+        --rc-blue-light: #e8f0f8;
+        --rc-blue-dark: #1a3d5c;
+        --accent: #2a9d8f;
+        --accent-light: #e6f5f3;
+        --text: #2d3748;
+        --text-light: #718096;
+        --text-dark: #1a202c;
+        --bg: #fafbfc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
+        --border-light: #edf2f7;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Manrope', -apple-system, sans-serif;
+        line-height: 1.75;
+        color: var(--text);
+        background: var(--bg);
+        margin: 0;
+        padding: 0;
+        font-size: 16px;
+      }
+
+      /* ── Header ── */
+      .header {
+        background: linear-gradient(135deg, var(--rc-blue) 0%, var(--rc-blue-dark) 100%);
+        color: #fff;
+        padding: 40px 24px 32px;
+        text-align: center;
+      }
+      .header h1 {
+        font-family: 'Noto Serif', Georgia, serif;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+      .header p {
+        font-size: 1.05rem;
+        opacity: 0.85;
+        margin: 0;
+        max-width: 540px;
+        margin: 0 auto;
+      }
+
+      /* ── Step Navigation ── */
+      .step-nav {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        padding: 16px 24px;
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      .step-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 24px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-light);
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .step-pill:hover {
+        border-color: var(--rc-blue);
+        color: var(--text);
+      }
+      .step-pill.active {
+        background: var(--rc-blue);
+        color: #fff;
+        border-color: var(--rc-blue);
+      }
+      .step-pill.completed {
+        background: var(--accent-light);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .step-pill .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: rgba(0,0,0,0.08);
+      }
+      .step-pill.active .step-num {
+        background: rgba(255,255,255,0.25);
+      }
+      .step-pill.completed .step-num {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* ── Layout ── */
+      .wizard-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 24px;
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 24px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .wizard-layout {
+          grid-template-columns: 1fr;
+        }
+        .preview-panel {
+          order: -1;
+        }
+      }
+
+      /* ── Steps ── */
+      .step-content {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 32px;
+      }
+      .step-content[hidden] {
+        display: none;
+      }
+      .step-content h2 {
+        font-family: 'Noto Serif', Georgia, serif;
+        font-size: 1.4rem;
+        margin: 0 0 4px;
+        color: var(--text-dark);
+      }
+      .step-content .step-desc {
+        color: var(--text-light);
+        margin: 0 0 24px;
+        font-size: 0.95rem;
+      }
+
+      /* ── Form elements ── */
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+        color: var(--text-dark);
+      }
+      .form-group .hint {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 4px;
+      }
+      .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--text);
+        background: var(--card-bg);
+        transition: border-color 0.2s;
+      }
+      .form-input:focus {
+        outline: none;
+        border-color: var(--rc-blue);
+        box-shadow: 0 0 0 3px rgba(51, 122, 183, 0.1);
+      }
+      .form-input.error {
+        border-color: #e53e3e;
+      }
+      .error-msg {
+        color: #e53e3e;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: none;
+      }
+      .form-input.error + .error-msg,
+      .form-input.error ~ .error-msg {
+        display: block;
+      }
+      /* ── Color picker ── */
+      .color-picker-area {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+      .color-swatch-input {
+        width: 56px;
+        height: 56px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        padding: 2px;
+        background: var(--card-bg);
+      }
+      .color-swatch-input::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .color-swatch-input::-webkit-color-swatch {
+        border: none;
+        border-radius: 8px;
+      }
+      .color-swatch-input::-moz-color-swatch {
+        border: none;
+        border-radius: 8px;
+      }
+      .color-hex-input {
+        width: 120px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-family: 'Courier New', monospace;
+      }
+      .color-hex-input:focus {
+        outline: none;
+        border-color: var(--rc-blue);
+        box-shadow: 0 0 0 3px rgba(51, 122, 183, 0.1);
+      }
+      .color-variants {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .variant-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: border-color 0.2s;
+      }
+      .variant-card.overridden {
+        border-color: var(--rc-blue);
+        background: var(--rc-blue-light);
+      }
+      .variant-swatch {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid rgba(0,0,0,0.1);
+        flex-shrink: 0;
+      }
+      .variant-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .variant-name {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+      }
+      .variant-hex {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        font-family: 'Courier New', monospace;
+      }
+      .variant-override {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .variant-override input[type="color"] {
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        padding: 1px;
+        background: var(--card-bg);
+      }
+      .variant-override input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .variant-override input[type="color"]::-webkit-color-swatch {
+        border: none;
+        border-radius: 4px;
+      }
+      .variant-override button {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        color: var(--text-light);
+        font-size: 0.9rem;
+        padding: 0;
+        display: none;
+        border-radius: 4px;
+      }
+      .variant-override button:hover {
+        background: rgba(0,0,0,0.05);
+      }
+      .variant-card.overridden .variant-override button {
+        display: block;
+      }
+
+      /* ── Logo upload ── */
+      .logo-upload-area {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 40px 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
+      .logo-upload-area:hover {
+        border-color: var(--rc-blue);
+        background: var(--rc-blue-light);
+      }
+      .logo-upload-area.has-file {
+        border-style: solid;
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+      .logo-upload-area input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .logo-upload-icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+      .logo-upload-text {
+        font-weight: 500;
+        color: var(--text);
+      }
+      .logo-upload-hint {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 4px;
+      }
+      .logo-preview-container {
+        display: none;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-top: 16px;
+      }
+      .logo-preview-container.visible {
+        display: flex;
+      }
+      .logo-preview-img {
+        max-width: 120px;
+        max-height: 60px;
+        object-fit: contain;
+      }
+      .logo-file-info {
+        flex: 1;
+      }
+      .logo-file-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .logo-file-size {
+        font-size: 0.8rem;
+        color: var(--text-light);
+      }
+      .logo-remove-btn {
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        color: #e53e3e;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .logo-remove-btn:hover {
+        background: #fff5f5;
+        border-color: #e53e3e;
+      }
+      .skip-logo a {
+        color: var(--text-light);
+        text-decoration: underline;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+
+      /* ── Toggle switches ── */
+      .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: border-color 0.2s;
+      }
+      .feature-item.active {
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+      .toggle {
+        position: relative;
+        width: 48px;
+        height: 26px;
+        flex-shrink: 0;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: var(--border);
+        border-radius: 26px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .toggle-slider::before {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      }
+      .toggle input:checked + .toggle-slider {
+        background: var(--accent);
+      }
+      .toggle input:checked + .toggle-slider::before {
+        transform: translateX(22px);
+      }
+      .feature-text {
+        flex: 1;
+      }
+      .feature-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+      }
+      .feature-desc {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 2px;
+      }
+
+      /* ── Review step ── */
+      .review-section {
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .review-section:last-of-type {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      .review-section h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 12px;
+      }
+      .review-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 0.9rem;
+      }
+      .review-label {
+        color: var(--text-light);
+      }
+      .review-value {
+        font-weight: 500;
+        color: var(--text-dark);
+      }
+      .review-color-swatch {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid rgba(0,0,0,0.1);
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .review-feature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        font-size: 0.9rem;
+      }
+      .review-feature .check {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .review-feature .cross {
+        color: var(--text-light);
+      }
+
+      /* ── Preview panel ── */
+      .preview-panel {
+        position: sticky;
+        top: 24px;
+      }
+      .preview-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+        margin-bottom: 8px;
+      }
+      .preview-frame {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      }
+      .preview-hero {
+        background: linear-gradient(135deg, var(--preview-primary, #337ab7) 0%, var(--preview-dark, #1a3d5c) 100%);
+        color: #fff;
+        padding: 24px 20px 20px;
+        text-align: center;
+      }
+      .preview-hero-logo {
+        max-width: 80px;
+        max-height: 40px;
+        object-fit: contain;
+        margin-bottom: 8px;
+        display: none;
+      }
+      .preview-hero-logo.visible {
+        display: inline-block;
+      }
+      .preview-hero h3 {
+        font-family: 'Noto Serif', Georgia, serif;
+        font-size: 1.1rem;
+        margin: 0;
+        font-weight: 700;
+      }
+      .preview-hero p {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        margin: 4px 0 0;
+      }
+      .preview-body {
+        padding: 16px;
+      }
+      .preview-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .preview-card h4 {
+        font-size: 0.85rem;
+        margin: 0 0 4px;
+        color: var(--text-dark);
+      }
+      .preview-card p {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        margin: 0 0 10px;
+        line-height: 1.5;
+      }
+      .preview-btn {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--preview-primary, #337ab7);
+        border: none;
+        cursor: default;
+        text-decoration: none;
+      }
+      .preview-link {
+        color: var(--preview-primary, #337ab7);
+        text-decoration: underline;
+        font-size: 0.8rem;
+        margin-left: 12px;
+        cursor: default;
+      }
+      .preview-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .preview-tag {
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        background: var(--preview-accent-light, #e6f5f3);
+        color: var(--preview-accent, #2a9d8f);
+      }
+
+      /* ── Buttons ── */
+      .wizard-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 28px;
+        gap: 12px;
+      }
+      .btn {
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text);
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        background: var(--border-light);
+      }
+      .btn-primary {
+        background: var(--rc-blue);
+        color: #fff;
+        border-color: var(--rc-blue);
+      }
+      .btn-primary:hover {
+        background: var(--rc-blue-dark);
+        border-color: var(--rc-blue-dark);
+      }
+      .btn-success {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn-success:hover {
+        background: #21867a;
+        border-color: #21867a;
+      }
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* ── Download area ── */
+      .download-area {
+        text-align: center;
+        padding: 24px;
+        background: var(--accent-light);
+        border-radius: 12px;
+        margin-top: 24px;
+      }
+      .download-area p {
+        margin: 12px 0 0;
+        font-size: 0.9rem;
+        color: var(--text-light);
+      }
+      .download-area a {
+        color: var(--rc-blue);
+      }
+      .mailto-box {
+        margin-top: 16px;
+        padding: 12px 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        word-break: break-all;
+      }
+
+      /* ── Footer ── */
+      .footer {
+        text-align: center;
+        padding: 32px 24px;
+        color: var(--text-light);
+        font-size: 0.85rem;
+      }
+      .footer a {
+        color: var(--rc-blue);
+        text-decoration: none;
+      }
+
+      /* ── Utilities ── */
+      @media (max-width: 600px) {
+        .step-content {
+          padding: 20px 16px;
+        }
+        .step-pill {
+          padding: 6px 10px;
+          font-size: 0.78rem;
+        }
+        .step-pill .step-label {
+          display: none;
+        }
+        .color-variants {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ── Password Gate ── -->
+    <div id="passwordGate" style="display:flex; align-items:center; justify-content:center; min-height:80vh;">
+      <div style="text-align:center; max-width:360px; padding:40px;">
+        <h2 style="font-family:'Noto Serif',serif; margin-bottom:8px;">Branding Wizard</h2>
+        <p style="color:#718096; margin-bottom:24px;">Enter the password to continue.</p>
+        <input id="gateInput" type="password" placeholder="Password"
+          style="width:100%; padding:10px 14px; border:1px solid #e2e8f0; border-radius:8px; font-size:16px; margin-bottom:12px;" />
+        <button id="gateBtn"
+          style="width:100%; padding:10px; border:none; border-radius:8px; background:#337ab7; color:#fff; font-size:16px; font-weight:600; cursor:pointer;">
+          Unlock
+        </button>
+        <p id="gateError" style="color:#d9534f; margin-top:12px; display:none;">Incorrect password.</p>
+      </div>
+    </div>
+    <!-- ── Page Content (hidden until unlocked) ── -->
+    <div id="pageContent" style="display:none;">
+
+    <!-- ── Header ── -->
+    <div class="header">
+      <h1>Branding Wizard</h1>
+      <p>Configure your branded Ranked Choices instance. We'll have your site ready within a week.</p>
+    </div>
+
+    <!-- ── Step Navigation ── -->
+    <nav class="step-nav" id="stepNav">
+      <div class="step-pill active" data-step="1" onclick="goToStep(1)">
+        <span class="step-num">1</span>
+        <span class="step-label">Organization</span>
+      </div>
+      <div class="step-pill" data-step="2" onclick="goToStep(2)">
+        <span class="step-num">2</span>
+        <span class="step-label">Colors</span>
+      </div>
+      <div class="step-pill" data-step="3" onclick="goToStep(3)">
+        <span class="step-num">3</span>
+        <span class="step-label">Logo</span>
+      </div>
+      <div class="step-pill" data-step="4" onclick="goToStep(4)">
+        <span class="step-num">4</span>
+        <span class="step-label">Features</span>
+      </div>
+      <div class="step-pill" data-step="5" onclick="goToStep(5)">
+        <span class="step-num">5</span>
+        <span class="step-label">Review</span>
+      </div>
+    </nav>
+
+    <!-- ── Main Layout ── -->
+    <div class="wizard-layout">
+      <div class="steps-column">
+
+        <!-- ── Step 1: Organization ── -->
+        <div class="step-content" id="step1">
+          <h2>Your Organization</h2>
+          <p class="step-desc">Tell us about your organization so we can set up your branded instance.</p>
+
+          <div class="form-group">
+            <label for="orgName">Organization Name</label>
+            <input type="text" id="orgName" class="form-input" placeholder="e.g. Evergreen Civic Alliance" oninput="onOrgChange()">
+            <div class="error-msg">Organization name is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="contactName">Contact Name</label>
+            <input type="text" id="contactName" class="form-input" placeholder="e.g. Jamie Chen">
+            <div class="error-msg">Contact name is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="contactEmail">Contact Email</label>
+            <input type="email" id="contactEmail" class="form-input" placeholder="e.g. jamie@evergreenalliance.org">
+            <div class="error-msg">Please enter a valid email address.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="customDomain">Custom Domain <span style="font-weight: 400; color: var(--text-light);">(optional)</span></label>
+            <input type="text" id="customDomain" class="form-input" placeholder="e.g. vote.evergreenalliance.org">
+            <div class="hint">If you'd like to point your own domain to the instance. We'll help with DNS setup.</div>
+          </div>
+
+          <div class="wizard-actions">
+            <span></span>
+            <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- ── Step 2: Colors ── -->
+        <div class="step-content" id="step2" hidden>
+          <h2>Brand Colors</h2>
+          <p class="step-desc">Pick your primary brand color and we'll generate a harmonious palette.</p>
+
+          <div class="form-group">
+            <label>Primary Color</label>
+            <div class="color-picker-area">
+              <input type="color" id="primaryColor" class="color-swatch-input" value="#2d6a4f" oninput="onColorChange()">
+              <input type="text" id="primaryHex" class="color-hex-input" value="#2d6a4f" oninput="onHexInput()" maxlength="7" spellcheck="false">
+            </div>
+          </div>
+
+          <label style="font-weight: 600; font-size: 0.9rem; margin-bottom: 10px; display: block;">Generated Palette</label>
+          <p style="font-size: 0.8rem; color: var(--text-light); margin: 0 0 12px;">Click any color swatch to override it. Click the &times; to reset.</p>
+          <div class="color-variants" id="colorVariants">
+            <!-- Filled by JS -->
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn" onclick="prevStep()">&larr; Back</button>
+            <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- ── Step 3: Logo ── -->
+        <div class="step-content" id="step3" hidden>
+          <h2>Logo Upload</h2>
+          <p class="step-desc">Upload your organization's logo. It'll appear in the branded header.</p>
+
+          <div class="logo-upload-area" id="logoUploadArea">
+            <input type="file" id="logoFile" accept="image/png,image/svg+xml,image/jpeg" onchange="onLogoSelect(event)">
+            <div class="logo-upload-icon">&#128247;</div>
+            <div class="logo-upload-text">Click to upload or drag &amp; drop</div>
+            <div class="logo-upload-hint">PNG, SVG, or JPEG &middot; Max 500KB</div>
+          </div>
+
+          <div class="logo-preview-container" id="logoPreview">
+            <img class="logo-preview-img" id="logoPreviewImg" alt="Logo preview">
+            <div class="logo-file-info">
+              <div class="logo-file-name" id="logoFileName"></div>
+              <div class="logo-file-size" id="logoFileSize"></div>
+            </div>
+            <button class="logo-remove-btn" onclick="removeLogo()">Remove</button>
+          </div>
+
+          <div class="form-group" style="margin-top: 24px;">
+            <label for="faviconFile">Favicon <span style="font-weight: 400; color: var(--text-light);">(optional)</span></label>
+            <div class="logo-upload-area" id="faviconUploadArea" style="padding: 20px;">
+              <input type="file" id="faviconFile" accept="image/png,image/x-icon,image/svg+xml" onchange="onFaviconSelect(event)">
+              <div class="logo-upload-text" style="font-size: 0.9rem;">Upload favicon</div>
+              <div class="logo-upload-hint">PNG, SVG, or ICO &middot; Max 100KB</div>
+            </div>
+            <div class="logo-preview-container" id="faviconPreview">
+              <img class="logo-preview-img" id="faviconPreviewImg" alt="Favicon preview" style="max-width: 32px; max-height: 32px;">
+              <div class="logo-file-info">
+                <div class="logo-file-name" id="faviconFileName"></div>
+                <div class="logo-file-size" id="faviconFileSize"></div>
+              </div>
+              <button class="logo-remove-btn" onclick="removeFavicon()">Remove</button>
+            </div>
+          </div>
+
+
+          <div class="wizard-actions">
+            <button class="btn" onclick="prevStep()">&larr; Back</button>
+            <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- ── Step 4: Features ── -->
+        <div class="step-content" id="step4" hidden>
+          <h2>Features</h2>
+          <p class="step-desc">Choose which features to enable on your branded instance.</p>
+
+          <div class="feature-list" id="featureList">
+            <!-- Filled by JS -->
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn" onclick="prevStep()">&larr; Back</button>
+            <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- ── Step 5: Review ── -->
+        <div class="step-content" id="step5" hidden>
+          <h2>Review &amp; Submit</h2>
+          <p class="step-desc">Everything look right? Submit your configuration and we'll get started.</p>
+
+          <div id="reviewContent">
+            <!-- Filled by JS -->
+          </div>
+
+          <div class="download-area">
+            <button class="btn btn-success" id="submitBtn" onclick="submitConfig()" style="font-size: 1.1rem; padding: 14px 36px;">
+              Submit Configuration
+            </button>
+            <p id="submitStatus" style="margin-top: 12px; display: none;"></p>
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn" onclick="prevStep()">&larr; Back</button>
+            <span></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Live Preview ── -->
+      <div class="preview-panel">
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-frame" id="previewFrame">
+          <div class="preview-hero">
+            <img class="preview-hero-logo" id="previewLogo" alt="Logo">
+            <h3 id="previewOrgName">Your Organization</h3>
+            <p>Ranked Choice Voting</p>
+          </div>
+          <div class="preview-body">
+            <div class="preview-card">
+              <h4>Sample Ballot</h4>
+              <p>Rank your preferred candidates in order. Drag to rearrange your choices.</p>
+              <span class="preview-btn" id="previewBtn">Cast Vote</span>
+              <a class="preview-link" id="previewLink">View Results</a>
+            </div>
+            <div class="preview-features" id="previewFeatures">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="footer">
+      <a href="https://rankedchoices.com">rankedchoices.com</a> &mdash; Free &amp; open-source ranked choice voting
+    </div>
+
+    <!-- ── JSZip (for bundling logo + config) ── -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script>
+      // ══════════════════════════════════════════
+      // Pre-seeded defaults (set per client before deploy)
+      // Remove or empty this object for a blank wizard
+      // ══════════════════════════════════════════
+      var DEFAULTS = {
+        orgName: 'Evergreen Civic Alliance',
+        primaryColor: '#1a5632',
+        colors: {
+          primary_light: '#e8f2ec',
+          primary_dark: '#0e2e1b',
+          accent: '#5a8a6b',
+          accent_light: '#eaf3ed'
+        },
+        logoUrl: 'logo.png'
+      };
+
+      // ══════════════════════════════════════════
+      // State
+      // ══════════════════════════════════════════
+      var currentStep = 1;
+      var totalSteps = 5;
+
+      var logoData = null; // { name, size, type, dataUrl }
+      var faviconData = null;
+
+      var colorOverrides = {}; // key → hex string
+
+      var features = [
+        { key: 'multiSeat', name: 'Multi-seat Elections (STV)', desc: 'Elect multiple winners from one ballot', on: true },
+        { key: 'borda', name: 'Borda Count', desc: 'Score-based alternative to elimination rounds', on: true },
+        { key: 'voterCodes', name: 'Voter Code Security', desc: 'Require unique codes to vote', on: true },
+        { key: 'qrCodes', name: 'QR Code Generation', desc: 'Generate scannable codes for voter access', on: true },
+        { key: 'userRegistration', name: 'User Registration', desc: 'Require accounts to create ballots', on: false },
+        { key: 'rcvis', name: 'RCVis Animated Results', desc: 'Visual round-by-round elimination animation', on: true },
+        { key: 'aboutPage', name: 'About Page', desc: 'Show the About page with app info and explanation', on: false }
+      ];
+
+      // ══════════════════════════════════════════
+      // Color math: hex ↔ HSL
+      // ══════════════════════════════════════════
+      function hexToHsl(hex) {
+        hex = hex.replace('#', '');
+        var r = parseInt(hex.substring(0, 2), 16) / 255;
+        var g = parseInt(hex.substring(2, 4), 16) / 255;
+        var b = parseInt(hex.substring(4, 6), 16) / 255;
+
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        var h, s, l = (max + min) / 2;
+
+        if (max === min) {
+          h = s = 0;
+        } else {
+          var d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+            case g: h = ((b - r) / d + 2) / 6; break;
+            case b: h = ((r - g) / d + 4) / 6; break;
+          }
+        }
+        return { h: h * 360, s: s * 100, l: l * 100 };
+      }
+
+      function hslToHex(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        s = Math.max(0, Math.min(100, s)) / 100;
+        l = Math.max(0, Math.min(100, l)) / 100;
+
+        var c = (1 - Math.abs(2 * l - 1)) * s;
+        var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+        var m = l - c / 2;
+        var r, g, b;
+
+        if (h < 60)       { r = c; g = x; b = 0; }
+        else if (h < 120) { r = x; g = c; b = 0; }
+        else if (h < 180) { r = 0; g = c; b = x; }
+        else if (h < 240) { r = 0; g = x; b = c; }
+        else if (h < 300) { r = x; g = 0; b = c; }
+        else               { r = c; g = 0; b = x; }
+
+        r = Math.round((r + m) * 255);
+        g = Math.round((g + m) * 255);
+        b = Math.round((b + m) * 255);
+        return '#' + [r, g, b].map(function(v) { return v.toString(16).padStart(2, '0'); }).join('');
+      }
+
+      function generateVariants(primaryHex) {
+        var hsl = hexToHsl(primaryHex);
+        return {
+          primary_light: { label: 'Primary Light', hex: hslToHex(hsl.h, hsl.s, 95) },
+          primary_dark:  { label: 'Primary Dark',  hex: hslToHex(hsl.h, hsl.s, 20) },
+          accent:        { label: 'Accent',         hex: hslToHex(hsl.h + 30, hsl.s, hsl.l) },
+          accent_light:  { label: 'Accent Light',   hex: hslToHex(hsl.h + 30, hsl.s, 95) }
+        };
+      }
+
+      function getEffectiveColor(key) {
+        if (colorOverrides[key]) return colorOverrides[key];
+        var primary = document.getElementById('primaryColor').value;
+        var variants = generateVariants(primary);
+        return variants[key] ? variants[key].hex : primary;
+      }
+
+      // ══════════════════════════════════════════
+      // Color UI
+      // ══════════════════════════════════════════
+      function renderColorVariants() {
+        var primary = document.getElementById('primaryColor').value;
+        var variants = generateVariants(primary);
+        var container = document.getElementById('colorVariants');
+        container.innerHTML = '';
+
+        Object.keys(variants).forEach(function(key) {
+          var v = variants[key];
+          var effective = colorOverrides[key] || v.hex;
+          var isOverridden = !!colorOverrides[key];
+
+          var card = document.createElement('div');
+          card.className = 'variant-card' + (isOverridden ? ' overridden' : '');
+
+          card.innerHTML =
+            '<div class="variant-swatch" style="background:' + effective + '"></div>' +
+            '<div class="variant-info">' +
+              '<div class="variant-name">' + v.label + '</div>' +
+              '<div class="variant-hex">' + effective + '</div>' +
+            '</div>' +
+            '<div class="variant-override">' +
+              '<input type="color" value="' + effective + '" data-key="' + key + '" title="Override this color">' +
+              '<button title="Reset to auto" data-key="' + key + '">&times;</button>' +
+            '</div>';
+
+          card.querySelector('input[type="color"]').addEventListener('input', function(e) {
+            colorOverrides[e.target.dataset.key] = e.target.value;
+            renderColorVariants();
+            updatePreview();
+          });
+          card.querySelector('button').addEventListener('click', function(e) {
+            delete colorOverrides[e.target.dataset.key];
+            renderColorVariants();
+            updatePreview();
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      function onColorChange() {
+        var val = document.getElementById('primaryColor').value;
+        document.getElementById('primaryHex').value = val;
+        renderColorVariants();
+        updatePreview();
+      }
+
+      function onHexInput() {
+        var hex = document.getElementById('primaryHex').value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.getElementById('primaryColor').value = hex;
+          renderColorVariants();
+          updatePreview();
+        }
+      }
+
+      // ══════════════════════════════════════════
+      // Logo
+      // ══════════════════════════════════════════
+      function onLogoSelect(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 512000) {
+          alert('Logo file must be under 500KB.');
+          e.target.value = '';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          logoData = { name: file.name, size: file.size, type: file.type, dataUrl: ev.target.result };
+          showLogoPreview();
+          updatePreview();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function showLogoPreview() {
+        if (!logoData) return;
+        document.getElementById('logoPreviewImg').src = logoData.dataUrl;
+        document.getElementById('logoFileName').textContent = logoData.name;
+        document.getElementById('logoFileSize').textContent = (logoData.size / 1024).toFixed(1) + ' KB';
+        document.getElementById('logoPreview').classList.add('visible');
+        document.getElementById('logoUploadArea').classList.add('has-file');
+      }
+
+      function removeLogo() {
+        logoData = null;
+        document.getElementById('logoFile').value = '';
+        document.getElementById('logoPreview').classList.remove('visible');
+        document.getElementById('logoUploadArea').classList.remove('has-file');
+        updatePreview();
+      }
+
+      function onFaviconSelect(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 102400) {
+          alert('Favicon must be under 100KB.');
+          e.target.value = '';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          faviconData = { name: file.name, size: file.size, type: file.type, dataUrl: ev.target.result };
+          document.getElementById('faviconPreviewImg').src = faviconData.dataUrl;
+          document.getElementById('faviconFileName').textContent = faviconData.name;
+          document.getElementById('faviconFileSize').textContent = (faviconData.size / 1024).toFixed(1) + ' KB';
+          document.getElementById('faviconPreview').classList.add('visible');
+          document.getElementById('faviconUploadArea').classList.add('has-file');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removeFavicon() {
+        faviconData = null;
+        document.getElementById('faviconFile').value = '';
+        document.getElementById('faviconPreview').classList.remove('visible');
+        document.getElementById('faviconUploadArea').classList.remove('has-file');
+      }
+
+      // ══════════════════════════════════════════
+      // Features
+      // ══════════════════════════════════════════
+      function renderFeatures() {
+        var container = document.getElementById('featureList');
+        container.innerHTML = '';
+        features.forEach(function(f, i) {
+          var item = document.createElement('div');
+          item.className = 'feature-item' + (f.on ? ' active' : '');
+          item.innerHTML =
+            '<label class="toggle">' +
+              '<input type="checkbox"' + (f.on ? ' checked' : '') + ' data-idx="' + i + '">' +
+              '<span class="toggle-slider"></span>' +
+            '</label>' +
+            '<div class="feature-text">' +
+              '<div class="feature-name">' + f.name + '</div>' +
+              '<div class="feature-desc">' + f.desc + '</div>' +
+            '</div>';
+
+          item.querySelector('input').addEventListener('change', function(e) {
+            features[e.target.dataset.idx].on = e.target.checked;
+            e.target.closest('.feature-item').classList.toggle('active', e.target.checked);
+            updatePreview();
+          });
+          container.appendChild(item);
+        });
+      }
+
+      // ══════════════════════════════════════════
+      // Preview
+      // ══════════════════════════════════════════
+      function updatePreview() {
+        var primary = document.getElementById('primaryColor').value;
+        var frame = document.getElementById('previewFrame');
+        frame.style.setProperty('--preview-primary', primary);
+        frame.style.setProperty('--preview-dark', getEffectiveColor('primary_dark'));
+        frame.style.setProperty('--preview-accent', getEffectiveColor('accent'));
+        frame.style.setProperty('--preview-accent-light', getEffectiveColor('accent_light'));
+
+        // Org name
+        var orgName = document.getElementById('orgName').value.trim() || 'Your Organization';
+        document.getElementById('previewOrgName').textContent = orgName;
+
+        // Logo
+        var logoEl = document.getElementById('previewLogo');
+        if (logoData) {
+          logoEl.src = logoData.dataUrl;
+          logoEl.classList.add('visible');
+        } else {
+          logoEl.classList.remove('visible');
+        }
+
+        // Button and link colors
+        document.getElementById('previewBtn').style.background = primary;
+        document.getElementById('previewLink').style.color = primary;
+
+        // Feature tags
+        var tagsContainer = document.getElementById('previewFeatures');
+        tagsContainer.innerHTML = '';
+        features.forEach(function(f) {
+          if (!f.on) return;
+          var tag = document.createElement('span');
+          tag.className = 'preview-tag';
+          tag.textContent = f.name.replace(/ \(.*\)/, '');
+          tagsContainer.appendChild(tag);
+        });
+      }
+
+      // ══════════════════════════════════════════
+      // Org input → preview
+      // ══════════════════════════════════════════
+      function onOrgChange() {
+        updatePreview();
+      }
+
+
+      // ══════════════════════════════════════════
+      // Step navigation
+      // ══════════════════════════════════════════
+      function goToStep(n) {
+        if (n < 1 || n > totalSteps) return;
+        // Validate current step before advancing
+        if (n > currentStep && !validateStep(currentStep)) return;
+
+        document.getElementById('step' + currentStep).hidden = true;
+        document.getElementById('step' + n).hidden = false;
+        currentStep = n;
+        updateStepNav();
+
+        if (n === 5) renderReview();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function nextStep() {
+        goToStep(currentStep + 1);
+      }
+
+      function prevStep() {
+        if (currentStep > 1) {
+          document.getElementById('step' + currentStep).hidden = true;
+          currentStep--;
+          document.getElementById('step' + currentStep).hidden = false;
+          updateStepNav();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function updateStepNav() {
+        document.querySelectorAll('.step-pill').forEach(function(pill) {
+          var s = parseInt(pill.dataset.step);
+          pill.classList.remove('active', 'completed');
+          if (s === currentStep) pill.classList.add('active');
+          else if (s < currentStep) pill.classList.add('completed');
+        });
+      }
+
+      function validateStep(n) {
+        if (n === 1) {
+          var valid = true;
+          var orgName = document.getElementById('orgName');
+          var contactName = document.getElementById('contactName');
+          var contactEmail = document.getElementById('contactEmail');
+
+          [orgName, contactName, contactEmail].forEach(function(el) {
+            el.classList.remove('error');
+          });
+
+          if (!orgName.value.trim()) { orgName.classList.add('error'); valid = false; }
+          if (!contactName.value.trim()) { contactName.classList.add('error'); valid = false; }
+          if (!contactEmail.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.value)) {
+            contactEmail.classList.add('error'); valid = false;
+          }
+
+          return valid;
+        }
+        return true;
+      }
+
+      // ══════════════════════════════════════════
+      // Review
+      // ══════════════════════════════════════════
+      function renderReview() {
+        var primary = document.getElementById('primaryColor').value;
+        var variants = generateVariants(primary);
+        var html = '';
+
+        // Organization
+        html += '<div class="review-section"><h3>Organization</h3>';
+        html += reviewRow('Name', esc(document.getElementById('orgName').value));
+        html += reviewRow('Contact', esc(document.getElementById('contactName').value));
+        html += reviewRow('Email', esc(document.getElementById('contactEmail').value));
+        var cd = document.getElementById('customDomain').value.trim();
+        if (cd) html += reviewRow('Custom Domain', esc(cd));
+        html += '</div>';
+
+        // Colors
+        html += '<div class="review-section"><h3>Colors</h3>';
+        html += reviewRow('Primary', colorSwatch(primary) + ' ' + primary);
+        Object.keys(variants).forEach(function(key) {
+          var c = colorOverrides[key] || variants[key].hex;
+          var label = variants[key].label + (colorOverrides[key] ? ' (custom)' : '');
+          html += reviewRow(label, colorSwatch(c) + ' ' + c);
+        });
+        html += '</div>';
+
+        // Logo
+        html += '<div class="review-section"><h3>Logo</h3>';
+        if (logoData) {
+          html += reviewRow('File', esc(logoData.name) + ' (' + (logoData.size / 1024).toFixed(1) + ' KB)');
+        } else {
+          html += reviewRow('File', '<em>Not uploaded — will send later</em>');
+        }
+        if (faviconData) {
+          html += reviewRow('Favicon', esc(faviconData.name) + ' (' + (faviconData.size / 1024).toFixed(1) + ' KB)');
+        }
+        html += '</div>';
+
+        // Features
+        html += '<div class="review-section"><h3>Features</h3>';
+        features.forEach(function(f) {
+          html += '<div class="review-feature">' +
+            (f.on ? '<span class="check">&#10003;</span>' : '<span class="cross">&#10005;</span>') +
+            '<span>' + f.name + '</span></div>';
+        });
+        html += '</div>';
+
+        document.getElementById('reviewContent').innerHTML = html;
+      }
+
+      function reviewRow(label, value) {
+        return '<div class="review-row"><span class="review-label">' + label + '</span><span class="review-value">' + value + '</span></div>';
+      }
+
+      function colorSwatch(hex) {
+        return '<span class="review-color-swatch" style="background:' + hex + '"></span>';
+      }
+
+      function esc(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      // ══════════════════════════════════════════
+      // Submit
+      // ══════════════════════════════════════════
+      function buildConfig() {
+        var primary = document.getElementById('primaryColor').value;
+        var variants = generateVariants(primary);
+
+        var config = {
+          organization: {
+            name: document.getElementById('orgName').value.trim(),
+            contactName: document.getElementById('contactName').value.trim(),
+            contactEmail: document.getElementById('contactEmail').value.trim(),
+            customDomain: document.getElementById('customDomain').value.trim() || null
+          },
+          colors: {
+            primary: primary,
+            primary_light: colorOverrides.primary_light || variants.primary_light.hex,
+            primary_dark: colorOverrides.primary_dark || variants.primary_dark.hex,
+            accent: colorOverrides.accent || variants.accent.hex,
+            accent_light: colorOverrides.accent_light || variants.accent_light.hex,
+            overrides: Object.keys(colorOverrides)
+          },
+          logo: logoData ? { fileName: logoData.name, dataUrl: logoData.dataUrl } : null,
+          favicon: faviconData ? { fileName: faviconData.name, dataUrl: faviconData.dataUrl } : null,
+          features: {}
+        };
+
+        features.forEach(function(f) {
+          config.features[f.key] = f.on;
+        });
+
+        config.generatedAt = new Date().toISOString();
+        return config;
+      }
+
+      function submitConfig() {
+        var btn = document.getElementById('submitBtn');
+        var status = document.getElementById('submitStatus');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        status.style.display = 'none';
+
+        var config = buildConfig();
+
+        fetch('/branding/save-config.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config)
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) {
+            btn.textContent = 'Submitted!';
+            btn.style.background = '#2a9d8f';
+            status.textContent = 'Your configuration has been saved. We\'ll review it and get back to you shortly.';
+            status.style.color = '#2a9d8f';
+            status.style.display = '';
+          } else {
+            throw new Error(data.error || 'Unknown error');
+          }
+        }).catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Submit Configuration';
+          status.textContent = 'Something went wrong: ' + err.message + '. Please try again.';
+          status.style.color = '#d9534f';
+          status.style.display = '';
+        });
+      }
+
+      // ══════════════════════════════════════════
+      // Apply pre-seeded defaults
+      // ══════════════════════════════════════════
+      function applyDefaults() {
+        if (!DEFAULTS) return;
+
+        if (DEFAULTS.orgName) {
+          document.getElementById('orgName').value = DEFAULTS.orgName;
+        }
+        if (DEFAULTS.primaryColor) {
+          document.getElementById('primaryColor').value = DEFAULTS.primaryColor;
+          document.getElementById('primaryHex').value = DEFAULTS.primaryColor;
+        }
+        if (DEFAULTS.colors) {
+          Object.keys(DEFAULTS.colors).forEach(function(key) {
+            colorOverrides[key] = DEFAULTS.colors[key];
+          });
+        }
+        if (DEFAULTS.logoUrl) {
+          var img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            var dataUrl = canvas.toDataURL('image/png');
+            logoData = {
+              name: DEFAULTS.logoUrl.split('/').pop(),
+              size: Math.round(dataUrl.length * 0.75),
+              type: 'image/png',
+              dataUrl: dataUrl
+            };
+            showLogoPreview();
+            updatePreview();
+          };
+          img.src = DEFAULTS.logoUrl;
+        }
+      }
+
+      // ══════════════════════════════════════════
+      // Init
+      // ══════════════════════════════════════════
+      applyDefaults();
+      renderColorVariants();
+      renderFeatures();
+      updatePreview();
+
+      // Remove error state on input
+      document.querySelectorAll('.form-input').forEach(function(input) {
+        input.addEventListener('input', function() {
+          input.classList.remove('error');
+        });
+      });
+    </script>
+    </div><!-- /pageContent -->
+    <script>
+    (function() {
+      var content = document.getElementById('pageContent');
+      var gate = document.getElementById('passwordGate');
+      if (!gate) { content.style.display = ''; return; }
+      var stored = sessionStorage.getItem('branding_unlocked');
+      if (stored === 'yes') { gate.style.display = 'none'; content.style.display = ''; return; }
+      document.getElementById('gateBtn').addEventListener('click', tryUnlock);
+      document.getElementById('gateInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') tryUnlock(); });
+      function tryUnlock() {
+        var pw = document.getElementById('gateInput').value;
+        fetch('branding.json').then(function(r) { return r.json(); }).then(function(data) {
+          if (data.wizardPassword && pw === data.wizardPassword) {
+            sessionStorage.setItem('branding_unlocked', 'yes');
+            gate.style.display = 'none';
+            content.style.display = '';
+          } else {
+            document.getElementById('gateError').style.display = '';
+          }
+        });
+      }
+    })();
+    </script>
+  </body>
+</html>
