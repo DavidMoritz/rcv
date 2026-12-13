@@ -2,6 +2,7 @@ import { dataFromObj } from './utils/helpers.js';
 import { canonicalBallotUrl } from './utils/ballot-links.js';
 
 import profileBannerList from '../custom-user-message.json';
+import BADGE_META from './utils/badge-meta.js';
 
 var $s, $http, $sce, $timeout;
 
@@ -9,32 +10,6 @@ var PROFILE_BANNERS = {};
 profileBannerList.forEach(function (entry) {
   PROFILE_BANNERS[entry.id] = { title: entry.title, message: entry.message, responded: entry.responded };
 });
-
-var BADGE_META = {
-  // Tier 1: Ballot badges (one per qualifying ballot)
-  first_host:          { name: 'First Host',          icon: 'fa-home',         perBallot: true, desc: '5+ votes from 5+ unique voters',         color: '#4a90d9' },
-  packed_house:        { name: 'Packed House',         icon: 'fa-users',        perBallot: true, desc: '50+ votes from 25+ unique voters',    color: '#e67e22' },
-  full_house:          { name: 'Full House',           icon: 'fa-building',     perBallot: true, desc: '100+ votes from 50+ unique voters',   color: '#e74c3c' },
-  crowd_favorite:      { name: 'Crowd Favorite',      icon: 'fa-star',         perBallot: true, desc: '250+ votes from 125+ unique voters',  color: '#f1c40f' },
-  locksmith:           { name: 'Locksmith',            icon: 'fa-lock',         perBallot: true, desc: 'Ran a secure ballot with voter codes', color: '#7f8c8d' },
-  multi_seat:          { name: 'Multi-Seat',           icon: 'fa-th-large',     perBallot: true, desc: 'Ran an election with multiple seats', color: '#8e44ad' },
-  borda_explorer:      { name: 'Borda Explorer',       icon: 'fa-bar-chart',    perBallot: true, desc: 'Enabled Borda scoring on a ballot',  color: '#2ecc71' },
-  graph_enthusiast:    { name: 'Graph Enthusiast',     icon: 'fa-line-chart',   perBallot: true, desc: 'Enabled the results graph',           color: '#3498db' },
-  timekeeper:          { name: 'Timekeeper',           icon: 'fa-clock-o',      perBallot: true, desc: 'Set a vote cutoff time',              color: '#d35400' },
-  prompt_master:       { name: 'Prompt Master',        icon: 'fa-comments',     perBallot: true, desc: 'Enabled voter group questions',       color: '#1abc9c' },
-  open_door:           { name: 'Open Door',            icon: 'fa-sign-in',      perBallot: true, desc: 'Allowed write-in candidates',         color: '#27ae60' },
-  incognito:           { name: 'Incognito',            icon: 'fa-user-secret',  perBallot: true, desc: 'Ran an anonymous ballot',             color: '#34495e' },
-  gamer:               { name: 'Gamer',                icon: 'fa-gamepad',      perBallot: true, desc: 'Ballot title includes "game"',        color: '#9b59b6' },
-  movie_lover:         { name: 'Movie Lover',          icon: 'fa-film',         perBallot: true, desc: 'Ballot title includes "movie"',       color: '#c0392b' },
-  book_worm:           { name: 'Book Worm',            icon: 'fa-book',         perBallot: true, desc: 'Ballot title includes "book"',        color: '#795548' },
-  foody:               { name: 'Foody',                icon: 'fa-cutlery',      perBallot: true, desc: 'Ballot title includes a food word',   color: '#e91e63' },
-  so_many_choices:     { name: 'So Many Choices',      icon: 'fa-list',         perBallot: true, desc: '20+ candidates on a ballot',          color: '#00bcd4' },
-  // Tier 2: Progress badges (derived from tier-1 counts)
-  serial_crafter:      { name: 'Serial Crafter',       icon: 'fa-scissors',     requires: 'first_host', target: 10, desc: 'Earned First Host 10 times', color: '#ff9800' },
-  pollster:            { name: 'Pollster',              icon: 'fa-list-alt',     requires: 'first_host', target: 25, desc: 'Earned First Host 25 times', color: '#607d8b' },
-  big_time_gamer:      { name: 'Big Time Gamer',       icon: 'fa-gamepad',      requires: 'gamer',          target: 15, desc: 'Earned Gamer 15 times',         color: '#673ab7' },
-  big_time_movie_lover:{ name: 'Big Time Movie Lover', icon: 'fa-film',         requires: 'movie_lover',    target: 15, desc: 'Earned Movie Lover 15 times',   color: '#f44336' }
-};
 
 /**
  * Convert Quill editor HTML to portable HTML with inline styles,
