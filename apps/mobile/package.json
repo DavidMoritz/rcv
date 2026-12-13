@@ -15,7 +15,7 @@
     "expo-secure-store": "~57.0.4",
     "expo-splash-screen": "~57.0.9",
     "expo-status-bar": "~57.0.1",
-    "expo-updates": "~57.0.22",
+    "expo-updates": "~57.0.29",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
