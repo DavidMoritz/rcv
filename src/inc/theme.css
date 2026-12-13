@@ -506,6 +506,7 @@ hr {
   white-space: normal;
 }
 .badge-icon-sm {
+  display: inline-block;
   font-size: 0.7em;
   margin-left: 4px;
   opacity: 0.85;
