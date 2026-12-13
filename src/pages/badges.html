@@ -11,16 +11,17 @@
     <div class="badge-progress-grid">
       <div ng-repeat="key in sortedBadgeKeys"
            class="badge-progress-card"
-           ng-class="{'badge-earned': badgeCounts[key], 'badge-unearned': !badgeCounts[key]}">
-        <div class="badge-card-icon">
+           ng-class="{'badge-earned': badgeCounts[key], 'badge-unearned': !badgeCounts[key]}"
+           ng-style="badgeCounts[key] ? {'border-color': badgeColors[key]} : {}">
+        <div class="badge-card-icon" ng-style="badgeCounts[key] ? {'color': badgeColors[key]} : {}">
           <i class="fa fa-2x" ng-class="badgeIcons[key]"></i>
         </div>
         <div class="badge-card-info">
           <div class="badge-card-name">
             {{badgeNames[key]}}
-            <span ng-if="badgeCounts[key].count > 1" class="badge-card-count">
-              x{{badgeCounts[key].count}}
-            </span>
+          </div>
+          <div ng-if="badgeCounts[key]" class="badge-card-desc text-muted">
+            {{badgeMeta[key].desc}}
           </div>
 
           <!-- Progress bar for unearned tier-2 (progress) badges -->

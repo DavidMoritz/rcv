@@ -27,16 +27,16 @@ h6,
 }
 
 a {
-  color: #1a43bf;
+  color: var(--brand, #1a43bf);
 }
 a:hover,
 a:focus {
-  color: #0f2e8a;
+  color: var(--brand-dark, #0f2e8a);
 }
 
 /* ---------- Navbar (.navbar-fairvote) ---------- */
 .navbar-fairvote {
-  background-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
   border: none;
 }
 .navbar-fairvote .navbar-brand,
@@ -76,31 +76,44 @@ a:focus {
 }
 
 .btn-primary {
-  background-color: #1a43bf;
-  border-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
+  border-color: var(--brand, #1a43bf);
 }
 .btn-primary:hover,
 .btn-primary:focus,
 .btn-primary:active,
 .btn-primary.active,
 .open > .dropdown-toggle.btn-primary {
-  background-color: #0f2e8a;
-  border-color: #0f2e8a;
+  background-color: var(--brand-dark, #0f2e8a);
+  border-color: var(--brand-dark, #0f2e8a);
 }
 
 .btn-info {
-  background-color: #00d1ff;
-  border-color: #00d1ff;
-  color: #181c22;
+  background-color: var(--brand-info, #00d1ff);
+  border-color: var(--brand-info, #00d1ff);
+  color: var(--brand-info-text, #181c22);
 }
 .btn-info:hover,
 .btn-info:focus,
 .btn-info:active,
 .btn-info.active,
 .open > .dropdown-toggle.btn-info {
-  background-color: #00b8e0;
-  border-color: #00b8e0;
-  color: #181c22;
+  background-color: var(--brand-info-dark, #00b8e0);
+  border-color: var(--brand-info-dark, #00b8e0);
+  color: var(--brand-info-text, #181c22);
+}
+
+.btn-success {
+  background-color: var(--brand-success, #5cb85c);
+  border-color: var(--brand-success, #5cb85c);
+}
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active,
+.btn-success.active,
+.open > .dropdown-toggle.btn-success {
+  background-color: var(--brand-success-dark, #449d44);
+  border-color: var(--brand-success-dark, #449d44);
 }
 
 .btn-default {
@@ -117,11 +130,11 @@ a:focus {
 
 /* ---------- Links as buttons (Bootstrap link btn) ---------- */
 .btn-link {
-  color: #1a43bf;
+  color: var(--brand, #1a43bf);
 }
 .btn-link:hover,
 .btn-link:focus {
-  color: #0f2e8a;
+  color: var(--brand-dark, #0f2e8a);
 }
 
 /* ---------- Panels ---------- */
@@ -137,7 +150,7 @@ a:focus {
   color: #181c22;
 }
 .panel-primary > .panel-heading {
-  background-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
 }
@@ -168,8 +181,8 @@ a:focus {
   color: #44474e;
 }
 .form-control:focus {
-  border-color: #1a43bf;
-  box-shadow: 0 0 0 3px rgba(26, 67, 191, 0.15);
+  border-color: var(--brand, #1a43bf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, #1a43bf) 15%, transparent);
 }
 
 /* ---------- Alerts ---------- */
@@ -213,7 +226,7 @@ a:focus {
   font-weight: 600;
 }
 .label-primary {
-  background-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
 }
 .label-info {
   background-color: #00d1ff;
@@ -221,7 +234,7 @@ a:focus {
 }
 .badge {
   border-radius: 9999px;
-  background-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
 }
 
 /* ---------- Progress Bars ---------- */
@@ -303,22 +316,22 @@ a:focus {
 .list-group-item.active,
 .list-group-item.active:hover,
 .list-group-item.active:focus {
-  background-color: #1a43bf;
-  border-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
+  border-color: var(--brand, #1a43bf);
 }
 
 /* ---------- Pagination ---------- */
 .pagination > li > a,
 .pagination > li > span {
-  color: #1a43bf;
+  color: var(--brand, #1a43bf);
   border-color: #e8e8f0;
 }
 .pagination > .active > a,
 .pagination > .active > span,
 .pagination > .active > a:hover,
 .pagination > .active > span:hover {
-  background-color: #1a43bf;
-  border-color: #1a43bf;
+  background-color: var(--brand, #1a43bf);
+  border-color: var(--brand, #1a43bf);
 }
 
 /* ---------- Breadcrumb ---------- */
@@ -484,4 +497,84 @@ hr {
 .custom-html-display {
   margin-top: 8px;
   margin-bottom: 12px;
+}
+
+/* ---------- Profile Achievement Badge Icons (inline in h3) ---------- */
+.badge-icons-inline {
+  display: inline;
+  margin-left: 6px;
+  white-space: normal;
+}
+.badge-icon-sm {
+  font-size: 0.7em;
+  color: var(--brand, #1a43bf);
+  margin-left: 4px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.badge-icon-sm:hover {
+  opacity: 1;
+}
+
+/* ---------- Badge Progress Page ---------- */
+.badge-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.badge-progress-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e8e8f0;
+  transition: box-shadow 0.15s;
+}
+.badge-progress-card:hover {
+  box-shadow: 0 2px 12px rgba(24, 28, 34, 0.08);
+}
+.badge-earned {
+  border-color: var(--brand, #1a43bf);
+}
+.badge-earned .badge-card-icon {
+  color: #333;
+}
+.badge-unearned {
+  opacity: 0.45;
+}
+.badge-unearned .badge-card-icon {
+  color: #999;
+}
+.badge-card-icon {
+  flex-shrink: 0;
+  width: 36px;
+  text-align: center;
+  padding-top: 2px;
+}
+.badge-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.badge-card-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #181c22;
+}
+.badge-card-desc {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.badge-progress-bar {
+  height: 8px;
+  margin: 6px 0 2px;
+}
+.badge-progress-label {
+  font-size: 11px;
+}
+.badge-earned-date {
+  font-size: 11px;
+  color: var(--brand-success, #5cb85c);
+  margin-top: 4px;
 }
