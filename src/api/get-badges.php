@@ -31,7 +31,7 @@ $now = gmdate('Y-m-d H:i:s');
 
 $query = "
     SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.showGraph,
-           b.voteCutoff, b.allowGrouping, b.allowCustom, b.register,
+           b.voteCutoff, b.allowGrouping, b.allowCustom, b.register, b.updatedAt,
            COUNT(v.vote_id) AS votes,
            COUNT(DISTINCT v.ipAddress) AS unique_ips,
            (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) AS entry_count
@@ -126,6 +126,7 @@ foreach ($ballotStats as $b) {
     }
 
     // Insert each badge for this ballot (check-then-insert)
+    $earnedAt = $b['updatedAt'] ?: $now;
     foreach ($badgesForBallot as $badgeKey) {
         $sth = $dbh->prepare("SELECT 1 FROM user_badges WHERE user_id = :userId AND badge_key = :badgeKey AND ballot_id = :ballotId");
         $sth->bindValue(':userId', $userId, PDO::PARAM_STR);
@@ -137,7 +138,7 @@ foreach ($ballotStats as $b) {
             $sth->bindValue(':userId', $userId, PDO::PARAM_STR);
             $sth->bindValue(':badgeKey', $badgeKey, PDO::PARAM_STR);
             $sth->bindValue(':ballotId', $ballotId, PDO::PARAM_INT);
-            $sth->bindValue(':earnedAt', $now, PDO::PARAM_STR);
+            $sth->bindValue(':earnedAt', $earnedAt, PDO::PARAM_STR);
             $sth->execute();
         }
     }
