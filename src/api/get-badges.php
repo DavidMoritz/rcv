@@ -32,6 +32,7 @@ $now = gmdate('Y-m-d H:i:s');
 $query = "
     SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.showGraph,
            b.voteCutoff, b.allowGrouping, b.allowCustom, b.register, b.updatedAt,
+           b.kickbackUrl, b.customHtml,
            COUNT(v.vote_id) AS votes,
            COUNT(DISTINCT v.ipAddress) AS unique_ips,
            (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) AS entry_count
@@ -111,6 +112,9 @@ foreach ($ballotStats as $b) {
     }
     if ($qualified && $entries >= 20) {
         $badgesForBallot[] = 'so_many_choices';
+    }
+    if ($qualified && ($b['kickbackUrl'] || $b['customHtml'])) {
+        $badgesForBallot[] = 'tinkerer';
     }
 
     // Title-based badges

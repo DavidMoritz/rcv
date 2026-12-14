@@ -119,6 +119,13 @@ var BADGE_META = {
     desc: 'Lots of candidates',
     color: '#00bcd4'
   },
+  tinkerer: {
+    name: 'Tinkerer',
+    icon: 'fa-wrench',
+    perBallot: true,
+    desc: 'Used kickback URL or custom HTML',
+    color: '#ff5722'
+  },
   // Tier 2: Progress badges (derived from tier-1 counts)
   serial_crafter: {
     name: 'Serial Crafter',
