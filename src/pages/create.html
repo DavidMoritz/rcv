@@ -478,6 +478,33 @@
               </label>
             </div>
           </div>
+          <div class="form-group" ng-if="ballot.bordaActive != '1' && ballot.positions > 1">
+            <label>Multi-Seat Vote Allocation:</label>
+            <i
+              class="fa fa-question-circle"
+              style="cursor: pointer; color: #1a43bf"
+              data-toggle="modal"
+              data-target="#allocation-modal"
+            ></i>
+            <div>
+              <label class="radio-inline">
+                <input
+                  type="radio"
+                  value="0"
+                  name="vote-allocation"
+                  ng-model="ballot.bottomsUp"
+                />Proportional (official)
+              </label>
+              <label class="radio-inline">
+                <input
+                  type="radio"
+                  value="1"
+                  name="vote-allocation"
+                  ng-model="ballot.bottomsUp"
+                />Bottoms-Up
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- Integration section (collapsed by default) -->

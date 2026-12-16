@@ -91,6 +91,11 @@ if (!empty($_POST['bordaActive']))
 else
 	$bordaActive = 0;
 
+if (!empty($_POST['bottomsUp']))
+	$bottomsUp = 1;
+else
+	$bottomsUp = 0;
+
 $codeCount = 0;
 if ($isSecure && !empty($_POST['codeCount']))
 	$codeCount = min(intval($_POST['codeCount']), 500);
@@ -112,9 +117,9 @@ if (!empty($errors)) {
 	$sth->execute();
 	$query = "
 		INSERT INTO
-			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`)
+			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`, `bottomsUp`)
 		VALUES
-			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :allowGrouping, :bordaActive)";
+			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :allowGrouping, :bordaActive, :bottomsUp)";
 
 	$sth = $dbh->prepare($query);
 	$sth->bindValue(':name', $_POST['name'], PDO::PARAM_STR);
@@ -138,6 +143,7 @@ if (!empty($errors)) {
 	$sth->bindValue(':orderedEntries', $orderedEntries, PDO::PARAM_INT);
 	$sth->bindValue(':allowGrouping', $allowGrouping, PDO::PARAM_INT);
 	$sth->bindValue(':bordaActive', $bordaActive, PDO::PARAM_INT);
+	$sth->bindValue(':bottomsUp', $bottomsUp, PDO::PARAM_INT);
 	$sth->execute();
 	$ballotId = $dbh->lastInsertId();
 

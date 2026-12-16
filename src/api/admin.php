@@ -54,8 +54,8 @@ switch ($action) {
         $stmt = $dbh->query("SELECT COUNT(*) as count FROM users");
         $data['totalUsers'] = (int)$stmt->fetchColumn();
 
-        $stmt = $dbh->query("SELECT COUNT(*) as count FROM entries");
-        $data['totalEntries'] = (int)$stmt->fetchColumn();
+        $stmt = $dbh->query("SELECT COUNT(*) as count FROM user_badges");
+        $data['totalBadges'] = (int)$stmt->fetchColumn();
 
         $stmt = $dbh->query("SELECT * FROM ballots ORDER BY timeCreated DESC LIMIT 5");
         $data['recentBallots'] = $stmt->fetchAll(PDO::FETCH_ASSOC);

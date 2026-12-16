@@ -121,9 +121,9 @@ try {
         'INSERT INTO ballots '
         . '(`name`, `timeCreated`, `key`, `positions`, `createdBy`, `requireSignIn`, '
         . '`tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `showGraph`, '
-        . '`maxVotes`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`) '
+        . '`maxVotes`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`, `bottomsUp`) '
         . 'VALUES '
-        . '(:name, UTC_TIMESTAMP(), :key, 1, :ownerMarker, 0, \'weighted\', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)'
+        . '(:name, UTC_TIMESTAMP(), :key, 1, :ownerMarker, 0, \'weighted\', 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)'
     );
     $ballotStatement->execute([':name' => $name, ':key' => $key, ':ownerMarker' => $ownerMarker]);
     $ballotId = (int) $dbh->lastInsertId();

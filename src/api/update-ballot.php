@@ -76,6 +76,9 @@ if (isset($_POST['allowGrouping']))
 if (isset($_POST['bordaActive']))
 	$setParts[] = "bordaActive = :bordaActive";
 
+if (isset($_POST['bottomsUp']))
+	$setParts[] = "bottomsUp = :bottomsUp";
+
 if (!empty($errors)) {
 	$data['errors']  = $errors;
 	$data['post'] = $_POST;
@@ -144,6 +147,9 @@ if (!empty($errors)) {
 
 	if (isset($_POST['bordaActive']))
 		$sth->bindValue(':bordaActive', intval($_POST['bordaActive']), PDO::PARAM_INT);
+
+	if (isset($_POST['bottomsUp']))
+		$sth->bindValue(':bottomsUp', intval($_POST['bottomsUp']), PDO::PARAM_INT);
 
 	$sth->bindValue(':createdBy', $_POST['createdBy'], PDO::PARAM_STR);
 	$sth->bindValue(':id', $_POST['id'], PDO::PARAM_INT);

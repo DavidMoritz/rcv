@@ -87,9 +87,9 @@
             </div>
             <div class="col-sm-3">
                 <div class="stat-box">
-                    <h2 id="statEntries">-</h2>
-                    <p>Total Entries</p>
-                    <p class="stat-change" id="changeEntries"></p>
+                    <h2 id="statBadges">-</h2>
+                    <p>Total Badges</p>
+                    <p class="stat-change" id="changeBadges"></p>
                 </div>
             </div>
         </div>
@@ -350,13 +350,13 @@
                 document.getElementById('statBallots').textContent = stats.totalBallots.toLocaleString();
                 document.getElementById('statVotes').textContent = stats.totalVotes.toLocaleString();
                 document.getElementById('statUsers').textContent = stats.totalUsers.toLocaleString();
-                document.getElementById('statEntries').textContent = stats.totalEntries.toLocaleString();
+                document.getElementById('statBadges').textContent = stats.totalBadges.toLocaleString();
 
                 var prev = JSON.parse(localStorage.getItem('adminStats') || 'null');
                 if (prev) {
                     var now = Date.now();
-                    var keys = ['totalBallots', 'totalVotes', 'totalUsers', 'totalEntries'];
-                    var elIds = ['changeBallots', 'changeVotes', 'changeUsers', 'changeEntries'];
+                    var keys = ['totalBallots', 'totalVotes', 'totalUsers', 'totalBadges'];
+                    var elIds = ['changeBallots', 'changeVotes', 'changeUsers', 'changeBadges'];
                     for (var i = 0; i < keys.length; i++) {
                         if (prev[keys[i]] !== undefined && prev[keys[i] + 'Ts']) {
                             var elapsed = now - prev[keys[i] + 'Ts'];
@@ -374,7 +374,7 @@
                         totalBallots: stats.totalBallots, totalBallotsTs: now,
                         totalVotes: stats.totalVotes, totalVotesTs: now,
                         totalUsers: stats.totalUsers, totalUsersTs: now,
-                        totalEntries: stats.totalEntries, totalEntriesTs: now
+                        totalBadges: stats.totalBadges, totalBadgesTs: now
                     }));
                 }
             }

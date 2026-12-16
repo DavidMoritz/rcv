@@ -285,6 +285,9 @@ mainApp.controller('MainCtrl', [
       var title = found ? found.text : 'no_title';
       $s.activeLink = link;
 
+      // Clean up any stale tooltips appended to body
+      $('.tooltip').remove();
+
       if ($('.navbar-collapse').hasClass('in')) {
         $('.navbar-collapse').collapse('hide');
       }
@@ -661,6 +664,7 @@ mainApp.controller('MainCtrl', [
         $s.showGraph = ballot.showGraph == '1';
         $s.ballotName = ballot.ballotName;
         $s.bordaActive = ballot.bordaActive == 1 || ballot.bordaActive == '1';
+        $s.bottomsUp = ballot.bottomsUp == 1 || ballot.bottomsUp == '1';
         $s.allowCustom = ballot.allowCustom;
         $s.tieBreak = ballot.tieBreak;
         $s.graphUpdated = ballot.graphUpdated;

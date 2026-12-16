@@ -172,6 +172,7 @@ export function initBallot(scope, http, sce, timeout) {
       oneDeviceOneVote: 0,
       orderedEntries: 0,
       bordaActive: '0',
+      bottomsUp: '0',
       tieBreak: 'weighted',
       voteCutoff: roundResultsRelease(),
       voteTimezone: moment.tz.guess(),
@@ -312,6 +313,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.ballot.iframeUrl = ballot.iframeUrl || '';
     $s.showIntegrationOptions = !!(ballot.kickbackUrl || ballot.iframeUrl);
     $s.ballot.bordaActive = ballot.bordaActive == 1 ? '1' : '0';
+    $s.ballot.bottomsUp = ballot.bottomsUp == 1 ? '1' : '0';
     $s.ballot.allowGrouping = ballot.allowGrouping == 1;
 
     $http

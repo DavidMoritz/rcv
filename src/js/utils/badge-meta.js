@@ -1,6 +1,6 @@
 var BADGE_META = {
   // Tier 1: Ballot badges (one per qualifying ballot)
-  first_host: {
+  qualified: {
     name: 'First Host',
     icon: 'fa-home',
     perBallot: true,
@@ -47,7 +47,7 @@ var BADGE_META = {
     icon: 'fa-bar-chart',
     perBallot: true,
     desc: 'Enabled Borda on a ballot',
-    color: '#2ecc71'
+    color: '#d4a017'
   },
   graph_enthusiast: {
     name: 'Graph Enthusiast',
@@ -86,7 +86,7 @@ var BADGE_META = {
   },
   gamer: {
     name: 'Gamer',
-    icon: 'fa-gamepad',
+    icon: 'fa-puzzle-piece',
     perBallot: true,
     desc: 'Ballot about games',
     color: '#9b59b6'
@@ -126,11 +126,25 @@ var BADGE_META = {
     desc: 'Used kickback URL or custom HTML',
     color: '#ff5722'
   },
+  shutterbug: {
+    name: 'Shutterbug',
+    icon: 'fa-camera',
+    perBallot: true,
+    desc: 'Added images to candidates',
+    color: '#8d6e63'
+  },
+  linker: {
+    name: 'Linker',
+    icon: 'fa-link',
+    perBallot: true,
+    desc: 'Added links to candidates',
+    color: '#0288d1'
+  },
   // Tier 2: Progress badges (derived from tier-1 counts)
   serial_crafter: {
     name: 'Serial Crafter',
     icon: 'fa-scissors',
-    requires: 'first_host',
+    requires: 'qualified',
     target: 10,
     desc: 'Hosted 10 times',
     color: '#ff9800'
@@ -138,14 +152,14 @@ var BADGE_META = {
   pollster: {
     name: 'Pollster',
     icon: 'fa-list-alt',
-    requires: 'first_host',
+    requires: 'qualified',
     target: 25,
     desc: 'Hosted 25 times',
     color: '#607d8b'
   },
   big_time_gamer: {
     name: 'Big Time Gamer',
-    icon: 'fa-gamepad',
+    icon: 'fa-puzzle-piece',
     requires: 'gamer',
     target: 15,
     desc: 'Hosted 15 gamer ballots',

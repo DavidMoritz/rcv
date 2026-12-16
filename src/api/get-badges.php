@@ -30,12 +30,17 @@ $now = gmdate('Y-m-d H:i:s');
 // --- Tier 1: Scan ballots and award per-ballot badges ---
 
 $query = "
-    SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.showGraph,
+    SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.showGraph, b.rcvisSlug,
            b.voteCutoff, b.allowGrouping, b.allowCustom, b.register, b.updatedAt,
            b.kickbackUrl, b.customHtml,
            COUNT(v.vote_id) AS votes,
            COUNT(DISTINCT v.ipAddress) AS unique_ips,
-           (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) AS entry_count
+           COUNT(DISTINCT v.fingerprint) AS unique_fingerprints,
+           TIMESTAMPDIFF(MINUTE, MIN(v.date_created), MAX(v.date_created)) AS vote_span_minutes,
+           (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) AS entry_count,
+           (SELECT AVG(LENGTH(e.name)) FROM entries e WHERE e.ballotId = b.id) AS avg_entry_length,
+           (SELECT SUM(e.image != '') FROM entries e WHERE e.ballotId = b.id) AS image_count,
+           (SELECT SUM(e.hyperlink != '') FROM entries e WHERE e.ballotId = b.id) AS link_count
     FROM ballots b
     JOIN votes v ON v.ballotId = b.id
     WHERE b.createdBy = :userId";
@@ -60,7 +65,7 @@ $titleKeywords = [
     'gamer'       => ['game'],
     'movie_lover' => ['movie'],
     'book_worm'   => ['book'],
-    'foody'       => ['food', 'lunch', 'meal', 'eat', 'dinner', 'restaurant']
+    'foody'       => ['food', 'lunch', 'meal', 'eat', 'dinner', 'restaurant', 'culinary']
 ];
 
 // Evaluate tier-1 badge criteria for each ballot with votes
@@ -68,22 +73,65 @@ foreach ($ballotStats as $b) {
     $ballotId = (int)$b['id'];
     $votes = (int)$b['votes'];
     $ips = (int)$b['unique_ips'];
+    $uniqueFP = (int)$b['unique_fingerprints'];
+    $voteSpan = (int)$b['vote_span_minutes'];
     $entries = (int)$b['entry_count'];
+    $avgEntryLen = (float)$b['avg_entry_length'];
+    $imageCount = (int)$b['image_count'];
+    $linkCount = (int)$b['link_count'];
     $titleLower = strtolower($b['name']);
-    $qualified = ($votes >= 5 && $ips >= 5);
+
+    // Quality score replaces rigid IP threshold
+    if ($votes < 5) {
+        $qualified = false;
+    } else {
+        $score = 0;
+
+        // IP diversity (0-3 points)
+        if ($ips >= 5) $score += 3;
+        elseif ($ips >= 3) $score += 2;
+        elseif ($ips >= 2) $score += 1;
+
+        // Vote time spread (0-3 points)
+        if ($voteSpan >= 1440) $score += 3;       // 24+ hours
+        elseif ($voteSpan >= 60) $score += 2;      // 1+ hour
+        elseif ($voteSpan >= 10) $score += 1;      // 10+ minutes
+
+        // Entry name quality (0-2 points)
+        if ($avgEntryLen >= 8) $score += 2;
+        elseif ($avgEntryLen >= 4) $score += 1;
+
+        // Fingerprint diversity (0-2 points)
+        if ($uniqueFP >= 5) $score += 2;
+        elseif ($uniqueFP >= 3) $score += 1;
+
+        // Penalty: short ballot names are likely tests
+        if (strlen($b['name']) <= 10) $score -= 2;
+
+        // Penalty: ballot name contains test keywords (harsher for short names)
+        if (preg_match('/\b(test|asdf|demo|tmp)\b/i', $b['name'])) {
+            $nameLen = strlen($b['name']);
+            if ($nameLen <= 10) $score -= 4;
+            elseif ($nameLen <= 20) $score -= 2;
+            else $score -= 1;
+        }
+
+        // Need 4+ points to qualify (max possible: 10)
+        $qualified = ($score >= 4);
+    }
 
     $badgesForBallot = [];
 
     if ($qualified) {
-        $badgesForBallot[] = 'first_host';
+        $badgesForBallot[] = 'qualified';
     }
-    if ($votes >= 50 && $ips >= 25) {
+    if ($qualified && $votes >= 50) {
         $badgesForBallot[] = 'packed_house';
     }
-    if ($votes >= 100 && $ips >= 50) {
+    if ($qualified && $votes >= 100) {
         $badgesForBallot[] = 'full_house';
     }
-    if ($votes >= 250 && $ips >= 125) {
+    if ($qualified && $votes >= 250) {
         $badgesForBallot[] = 'crowd_favorite';
     }
     if ($qualified && $b['isSecure'] == 1) {
@@ -95,7 +143,7 @@ foreach ($ballotStats as $b) {
     if ($qualified && $b['bordaActive'] == 1) {
         $badgesForBallot[] = 'borda_explorer';
     }
-    if ($qualified && $b['showGraph'] == 1) {
+    if ($qualified && !empty($b['rcvisSlug'])) {
         $badgesForBallot[] = 'graph_enthusiast';
     }
     if ($qualified && $b['voteCutoff']) {
@@ -115,6 +163,12 @@ foreach ($ballotStats as $b) {
     }
     if ($qualified && ($b['kickbackUrl'] || $b['customHtml'])) {
         $badgesForBallot[] = 'tinkerer';
+    }
+    if ($qualified && $imageCount >= 5) {
+        $badgesForBallot[] = 'shutterbug';
+    }
+    if ($qualified && $linkCount >= 5) {
+        $badgesForBallot[] = 'linker';
     }
 
     // Title-based badges
@@ -151,8 +205,8 @@ foreach ($ballotStats as $b) {
 // --- Tier 2: Progress badges (derived from tier-1 counts) ---
 
 $progressBadges = [
-    'serial_crafter'      => ['requires' => 'first_host', 'target' => 10],
-    'pollster'            => ['requires' => 'first_host', 'target' => 25],
+    'serial_crafter'      => ['requires' => 'qualified', 'target' => 10],
+    'pollster'            => ['requires' => 'qualified', 'target' => 25],
     'big_time_gamer'      => ['requires' => 'gamer',          'target' => 15],
     'big_time_movie_lover'=> ['requires' => 'movie_lover',    'target' => 15]
 ];
