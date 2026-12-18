@@ -5,28 +5,30 @@
             <form ng-submit="submitShortcode()">
               <div class="row" ng-hide="uniqueCodeValid">
                 <div class="form-group col-sm-6 col-md-4 col-lg-3">
-                  <label>Enter Unique Code</label>
+                  <label for="unique-code">Enter Unique Code</label>
                   <input
                     ng-blur="validateCode()"
                     name="uniqueCode"
+                    id="unique-code"
                     ng-model="uniqueCode"
                     class="form-control"
-                  /><span ng-show="errors.uniqueCode" class="text-danger"
+                  /><span ng-show="errors.uniqueCode" class="text-danger" role="alert"
                     >{{errors.uniqueCode}}</span
                   >
                 </div>
               </div>
               <div class="row">
                 <div class="form-group col-sm-6 col-md-4 col-lg-3">
-                  <label>Enter Voter Zip Code</label>
+                  <label for="zip-code">Enter Voter Zip Code</label>
                   <input
                     ng-blur="validateZip()"
                     name="zipCode"
+                    id="zip-code"
                     ng-model="zipCode"
                     class="form-control"
                     required="true"
                     maxlength="5"
-                  /><span ng-show="errors.zipCode" class="text-danger">{{errors.zipCode}}</span>
+                  /><span ng-show="errors.zipCode" class="text-danger" role="alert">{{errors.zipCode}}</span>
                 </div>
               </div>
               <div class="row">
@@ -129,8 +131,8 @@
                     class="candidate-item"
                     style="background-color: #{{item.color}}"
                   >
-                    <i ng-click="removeCandidate($index)" class="fa fa-trash remove-btn"></i>
-                    <img class="choice-image" src="{{item.image}}" ng-if="item.image" /><a
+                    <i ng-click="removeCandidate($index)" class="fa fa-trash remove-btn" role="button" tabindex="0" aria-label="Remove {{item.name}}"></i>
+                    <img class="choice-image" src="{{item.image}}" ng-if="item.image" alt="{{item.name}}" /><a
                       class="choice-hyperlink"
                       target="_blank"
                       href="{{item.hyperlink}}"

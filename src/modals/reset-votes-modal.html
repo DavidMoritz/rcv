@@ -1,11 +1,12 @@
-    <div class="modal" id="reset-votes-modal" tabindex="-1" role="dialog">
+    <div class="modal" id="reset-votes-modal" tabindex="-1" role="dialog"
+         aria-modal="true" aria-labelledby="reset-votes-modal-title">
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
-            <h2 class="modal-title">Reset Votes: {{resetVotesBallotName}}</h2>
+            <h2 class="modal-title" id="reset-votes-modal-title">Reset Votes: {{resetVotesBallotName}}</h2>
           </div>
           <div class="modal-body">
             <div class="alert alert-danger">

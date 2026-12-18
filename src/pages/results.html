@@ -6,9 +6,10 @@
           <h1>Results</h1>
           <form ng-submit="submitShortcode()">
             <div class="form-group">
-              <label>Enter Ballot Shortcode</label>
+              <label for="results-shortcode">Enter Ballot Shortcode</label>
               <input
                 name="ballot"
+                id="results-shortcode"
                 ng-model="shortcode"
                 ng-change="errors.shortcode = null"
                 class="form-control"
@@ -22,7 +23,7 @@
             style="margin-top: 20px"
           >
             This ballot was created as "guest".
-            <a href ng-click="claimBallot()">Click here</a> to take ownership and unlock editing.
+            <a href ng-click="claimBallot()">Claim this ballot</a> to take ownership and unlock editing.
           </p>
           <p ng-show="claimSuccess" class="text-success">
             Ballot claimed! You can now edit it from your Profile tab.
@@ -43,11 +44,11 @@
     <div ng-show="final" data-testid="results-final">
       <div ng-if="!bordaActive">
         <div ng-show="elected[0].image" class="pull-right">
-          <img ng-src="{{elected[0].image}}" class="winner-image" />
+          <img ng-src="{{elected[0].image}}" class="winner-image" alt="{{elected[0].name}}" />
         </div>
       </div>
       <div ng-if="bordaActive && bordaResults.tally[0].image" class="pull-right">
-        <img ng-src="{{bordaResults.tally[0].image}}" class="winner-image" />
+        <img ng-src="{{bordaResults.tally[0].image}}" class="winner-image" alt="{{bordaResults.tally[0].name}}" />
       </div>
       <h1 data-testid="results-title">Results<span class="ballot-name"></span></h1>
       <div ng-if="!bordaActive">
@@ -207,7 +208,7 @@
         style="margin-top: 20px"
       >
         This ballot was created as "guest".
-        <a href ng-click="claimBallot()">Click here</a> to take ownership and unlock editing.
+        <a href ng-click="claimBallot()">Claim this ballot</a> to take ownership and unlock editing.
       </p>
       <p ng-show="claimSuccess" class="text-success no-print">
         Ballot claimed! You can now edit it from your Profile tab.
@@ -219,7 +220,7 @@
               </h4>
             </form>
           </div> -->
-      <span ng-show="errors.shortcode" class="text-danger">{{errors.shortcode}}</span>
+      <span ng-show="errors.shortcode" class="text-danger" role="alert">{{errors.shortcode}}</span>
     </div>
   </div>
 </div>

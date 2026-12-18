@@ -41,11 +41,11 @@
       while logged in.
     </p>
     <div ng-show="ballotsLoaded && allBallots.length">
-      <ul class="ballot-tabs">
-        <li ng-class="{active: profileTab !== 'managed'}" ng-click="profileTab = 'standard'">
+      <ul class="ballot-tabs" role="tablist">
+        <li role="tab" aria-selected="{{profileTab !== 'managed'}}" ng-class="{active: profileTab !== 'managed'}" ng-click="profileTab = 'standard'">
           Standard Ballots
         </li>
-        <li ng-class="{active: profileTab === 'managed'}" ng-click="profileTab = 'managed'">
+        <li role="tab" aria-selected="{{profileTab === 'managed'}}" ng-class="{active: profileTab === 'managed'}" ng-click="profileTab = 'managed'">
           Managed Ballots
         </li>
       </ul>

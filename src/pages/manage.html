@@ -67,11 +67,11 @@
                           <div class="row">
                             <div class="col-sm-3">
                               <input type="text" ng-model="field.title" class="form-control input-sm"
-                                placeholder="Short title (e.g. Affiliation)" maxlength="64" />
+                                placeholder="Short title (e.g. Affiliation)" maxlength="64" aria-label="Short title" />
                             </div>
                             <div class="col-sm-4">
                               <input type="text" ng-model="field.question_text" class="form-control input-sm"
-                                placeholder="Question for voters (e.g. What is your party?)" maxlength="256" />
+                                placeholder="Question for voters (e.g. What is your party?)" maxlength="256" aria-label="Question for voters" />
                             </div>
                             <div class="col-sm-2">
                               <select ng-model="field.type" ng-change="onFieldTypeChange(field)" class="form-control input-sm">
@@ -87,7 +87,8 @@
                             </div>
                             <div class="col-sm-1">
                               <i ng-click="removeGroupField($index)" class="fa fa-close pointer"
-                                style="line-height: 30px; color: #d9534f"></i>
+                                style="line-height: 30px; color: #d9534f"
+                                role="button" tabindex="0" aria-label="Remove field"></i>
                             </div>
                           </div>
                         </div>
@@ -99,7 +100,7 @@
                                 class="form-control group-choice-{{fieldIdx}}"
                                 placeholder="Choice {{$index + 1}}" maxlength="128" />
                               <span class="input-group-btn">
-                                <button type="button" ng-click="removeGroupOption($parent.$index, $index)" class="btn btn-default btn-sm">
+                                <button type="button" ng-click="removeGroupOption($parent.$index, $index)" class="btn btn-default btn-sm" aria-label="Remove option">
                                   <i class="fa fa-close"></i>
                                 </button>
                               </span>
@@ -237,12 +238,12 @@
                     </td>
                     <td>
                       <span ng-show="code.votedAt">{{code.votedAt}}
-                        <a href ng-if="!manageBallot.voteCutoff || manageBallot.voteCutoff > now" ng-click="resetSecureVote(code)" class="text-danger" style="margin-left: 8px" title="Reset this vote">
+                        <a href ng-if="!manageBallot.voteCutoff || manageBallot.voteCutoff > now" ng-click="resetSecureVote(code)" class="text-danger" style="margin-left: 8px" title="Reset this vote" aria-label="Reset vote">
                           <i class="fa fa-undo"></i>
                         </a>
                       </span>
                       <span ng-if="!code.votedAt && (!manageBallot.voteCutoff || manageBallot.voteCutoff > now)" class="text-muted">available
-                        <a href ng-click="code.confirmDelete = true" ng-show="!code.confirmDelete" class="text-danger" style="margin-left: 8px" title="Remove this code">
+                        <a href ng-click="code.confirmDelete = true" ng-show="!code.confirmDelete" class="text-danger" style="margin-left: 8px" title="Remove this code" aria-label="Remove code">
                           <i class="fa fa-trash"></i>
                         </a>
                         <span ng-show="code.confirmDelete" style="margin-left: 8px">

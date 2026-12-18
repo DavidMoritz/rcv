@@ -28,6 +28,7 @@
           <div ng-if="badgeMeta[key].requires && !badgeCounts[key]" class="progress badge-progress-bar">
             <div class="progress-bar"
                  role="progressbar"
+                 aria-label="{{badgeNames[key]}} progress"
                  ng-style="{'width': (badgeCounts[badgeMeta[key].requires].count || 0) / badgeMeta[key].target * 100 + '%'}"
                  aria-valuenow="{{badgeCounts[badgeMeta[key].requires].count || 0}}"
                  aria-valuemin="0"

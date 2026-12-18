@@ -1,11 +1,12 @@
-<div class="modal" id="withdraw-modal" tabindex="-1" role="dialog">
+<div class="modal" id="withdraw-modal" tabindex="-1" role="dialog"
+     aria-modal="true" aria-labelledby="withdraw-modal-title">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
-        <h2 class="modal-title">Candidate Withdrawal</h2>
+        <h2 class="modal-title" id="withdraw-modal-title">Candidate Withdrawal</h2>
       </div>
       <div class="modal-body">
         <p>
@@ -46,6 +47,7 @@
               type="text"
               ng-model="entry.withdrawReason"
               placeholder="Reason for withdrawal"
+              aria-label="Reason"
               class="form-control input-sm"
               style="flex: 1"
             />

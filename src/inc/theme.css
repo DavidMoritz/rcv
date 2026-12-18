@@ -340,6 +340,30 @@ a:focus {
   border-radius: 8px;
 }
 
+/* ---------- Accessibility ---------- */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: #1a43bf;
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 10000;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 0;
+  color: #fff;
+}
+.text-muted {
+  color: #595e6b !important;
+}
+.btn:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand, #1a43bf);
+  outline-offset: 2px;
+}
+
 /* ---------- Misc ---------- */
 hr {
   border-top-color: #e8e8f0;

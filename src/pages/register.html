@@ -93,15 +93,15 @@
             </div>
           </div>
           <div ng-hide="user.id">
-            <ul class="ballot-tabs">
-              <li ng-class="{active: registerTab !== 'create'}" ng-click="registerTab = 'login'">
+            <ul class="ballot-tabs" role="tablist">
+              <li role="tab" aria-selected="{{registerTab !== 'create'}}" ng-class="{active: registerTab !== 'create'}" ng-click="registerTab = 'login'">
                 Log In
               </li>
-              <li ng-class="{active: registerTab === 'create'}" ng-click="registerTab = 'create'">
+              <li role="tab" aria-selected="{{registerTab === 'create'}}" ng-class="{active: registerTab === 'create'}" ng-click="registerTab = 'create'">
                 Create Account
               </li>
             </ul>
-            <div ng-show="registerTab !== 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
+            <div ng-show="registerTab !== 'create'" role="tabpanel" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
               <form class="reg-login col-md-7" ng-submit="loginForm()" data-testid="login-form">
                 <div class="form-group">
                   <label for="login-username">Username</label>
@@ -135,7 +135,7 @@
                 <button type="submit" class="btn btn-primary" data-testid="login-submit">Login</button>
               </form>
             </div>
-            <div ng-show="registerTab === 'create'" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
+            <div ng-show="registerTab === 'create'" role="tabpanel" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
               <div class="reg-login col-md-7" data-testid="register-form">
                 <div class="form-group">
                   <label for="create-username">Username</label>

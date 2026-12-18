@@ -15,20 +15,22 @@
       ng-hide="entries && editBallot_Options != 'true'"
     >
       <div class="form-group">
-        <label>Ballot Name</label>
+        <label for="ballot-name">Ballot Name</label>
         <input
           name="name"
+          id="ballot-name"
           ng-model="ballot.name"
           class="form-control"
           maxlength="128"
           data-testid="ballot-name-input"
-        /><span ng-show="errors.name" class="text-danger">{{errors.name}}</span>
+        /><span ng-show="errors.name" class="text-danger" role="alert">{{errors.name}}</span>
       </div>
       <div class="form-group">
-        <label>Shortcode (for link {{canonicalBallotUrl(ballot.key)}})</label>
+        <label for="ballot-key">Shortcode (for link {{canonicalBallotUrl(ballot.key)}})</label>
         <div class="input-group">
           <input
             name="key"
+            id="ballot-key"
             ng-model="ballot.key"
             ng-pattern-restrict
             pattern="\w*"
@@ -42,7 +44,7 @@
             </button></span
           >
         </div>
-        <span ng-show="errors.key" class="text-danger">{{errors.key}}</span
+        <span ng-show="errors.key" class="text-danger" role="alert">{{errors.key}}</span
         ><span ng-show="success.key" class="text-success">{{success.key}}</span>
       </div>
       <div class="form-group">
@@ -55,6 +57,8 @@
         <!-- Popular section (expanded by default) -->
         <div
           class="options-section-header"
+          role="button"
+          aria-expanded="{{activeSection === 'popular'}}"
           ng-click="activeSection = activeSection === 'popular' ? null : 'popular'"
         >
           <h4>
@@ -67,13 +71,14 @@
         </div>
         <div class="options-section-body" ng-class="{'open': activeSection === 'popular'}">
           <div class="form-group">
-            <label>Positions to be Elected</label>
+            <label for="ballot-positions">Positions to be Elected</label>
             <input
               type="number"
               name="positions"
+              id="ballot-positions"
               ng-model="ballot.positions"
               class="form-control"
-            /><span ng-show="errors.positions" class="text-danger">{{errors.positions}}</span>
+            /><span ng-show="errors.positions" class="text-danger" role="alert">{{errors.positions}}</span>
           </div>
           <div ng-show="!user.name && ballot.createdBy == 'guest'" class="form-group">
             <label
@@ -91,7 +96,7 @@
               ng-model="ballot.createdBy"
               readonly
               class="form-control"
-            /><span ng-show="errors.createdBy" class="text-danger">{{errors.createdBy}}</span>
+            /><span ng-show="errors.createdBy" class="text-danger" role="alert">{{errors.createdBy}}</span>
           </div>
           <div class="form-group" ng-show="!ballot.isSecure">
             <label>Voters Names:</label>
@@ -132,7 +137,7 @@
             </div>
           </div>
           <div class="form-group">
-            <span ng-show="errors.secureCutoff" class="text-danger">{{errors.secureCutoff}}</span>
+            <span ng-show="errors.secureCutoff" class="text-danger" role="alert">{{errors.secureCutoff}}</span>
             <label
               >Voting Cutoff:<span ng-hide="editTime"> never (check box for custom)</span>
               <input
@@ -162,6 +167,7 @@
                         type="button"
                         ng-click="releaseOpen = !releaseOpen"
                         class="btn btn-default"
+                        aria-label="Open date picker"
                       >
                         <i class="fa fa-calendar"></i></button
                     ></span>
@@ -233,6 +239,7 @@
                         type="button"
                         ng-click="cutoffOpen = !cutoffOpen"
                         class="btn btn-default"
+                        aria-label="Open date picker"
                       >
                         <i class="fa fa-calendar"></i></button
                     ></span>
@@ -281,6 +288,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#borda-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about scoring methods"
             ></i>
             <div>
               <label class="radio-inline">
@@ -308,6 +318,8 @@
         <!-- Voter Settings section (collapsed by default) -->
         <div
           class="options-section-header"
+          role="button"
+          aria-expanded="{{activeSection === 'voter'}}"
           ng-click="activeSection = activeSection === 'voter' ? null : 'voter'"
         >
           <h4>
@@ -329,6 +341,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#secure-ballot-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about secure ballots"
             ></i>
           </div>
           <div class="form-group" ng-show="user.name">
@@ -345,6 +360,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#voter-prompts-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about voter prompts"
             ></i>
           </div>
           <div class="form-group" ng-show="!ballot.isSecure && !ballot.allowGrouping">
@@ -367,6 +385,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#device-vote-help-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about device voting limits"
             ></i>
           </div>
           <p ng-show="!user.name" class="text-muted">
@@ -378,6 +399,8 @@
         <!-- Display section (collapsed by default) -->
         <div
           class="options-section-header"
+          role="button"
+          aria-expanded="{{activeSection === 'display'}}"
           ng-click="activeSection = activeSection === 'display' ? null : 'display'"
         >
           <h4>
@@ -399,6 +422,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#candidate-order-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about candidate order"
             ></i>
           </div>
           <div class="form-group" ng-if="ballot.bordaActive == '1'">
@@ -418,6 +444,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#rcvis-help-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about visual results"
             ></i>
           </div>
           <div class="form-group" ng-show="user.name && !ballot.isSecure">
@@ -445,6 +474,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#tiebreak-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about tie-breaking"
             ></i>
             <div>
               <label class="radio-inline">
@@ -485,6 +517,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#allocation-modal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about vote allocation"
             ></i>
             <div>
               <label class="radio-inline">
@@ -510,6 +545,8 @@
         <!-- Integration section (collapsed by default) -->
         <div
           class="options-section-header"
+          role="button"
+          aria-expanded="{{activeSection === 'integration'}}"
           ng-click="activeSection = activeSection === 'integration' ? null : 'integration'"
           ng-show="user.name"
         >
@@ -545,6 +582,9 @@
               style="cursor: pointer; color: #1a43bf"
               data-toggle="modal"
               data-target="#customInstructionsModal"
+              role="button"
+              tabindex="0"
+              aria-label="Learn more about custom instructions"
             ></i>
             <small ng-show="ballot.useCustomHtml" class="text-muted">
               After creating the ballot, use "Custom Instructions" from your Profile to write your
@@ -559,6 +599,9 @@
                 style="cursor: pointer; color: #1a43bf"
                 data-toggle="modal"
                 data-target="#iframe-help-modal"
+                role="button"
+                tabindex="0"
+                aria-label="Learn more about iframe integration"
               ></i>
             </label>
             <input
@@ -601,9 +644,10 @@
       <div ng-show="!editBallot || editBallot_Options == 'false'">
         <form name="entriesForm" ng-submit="addEntry()">
           <div class="form-group">
-            <label>New Entry (use ENTER to add)</label>
+            <label for="entry-input">New Entry (use ENTER to add)</label>
             <input
               name="entryInput"
+              id="entry-input"
               ng-model="entryInput"
               ng-change="errorEntry = ''"
               class="form-control"
@@ -642,9 +686,12 @@
           &nbsp;<i
             ng-click="editEntryModal($index)"
             class="fa fa-pencil pointer"
+            role="button"
+            tabindex="0"
+            aria-label="Edit {{entry}}"
             style="margin-right: 5px"
           ></i
-          ><i ng-click="removeEntry($index)" ng-hide="editBallot" class="fa fa-close pointer"></i>
+          ><i ng-click="removeEntry($index)" ng-hide="editBallot" class="fa fa-close pointer" role="button" tabindex="0" aria-label="Remove {{entry}}"></i>
         </h5>
       </div>
     </div>
@@ -740,6 +787,9 @@
                   ng-click="removeGroupField($index)"
                   class="fa fa-close pointer"
                   style="line-height: 30px; color: #d9534f"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Remove field"
                 ></i>
               </div>
             </div>
@@ -760,6 +810,7 @@
                     type="button"
                     ng-click="removeGroupOption($parent.$index, $index)"
                     class="btn btn-default btn-sm"
+                    aria-label="Remove option"
                   >
                     <i class="fa fa-close"></i>
                   </button>
