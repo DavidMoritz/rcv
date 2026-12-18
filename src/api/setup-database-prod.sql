@@ -85,7 +85,7 @@ CREATE TABLE `entries` (
   `color` varchar(6) DEFAULT NULL,
   `hyperlink` varchar(1024) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '',
   `description` varchar(1024) DEFAULT NULL,
-  `showDesc` tinyint(1) NOT NULL DEFAULT 0,
+  `hideDesc` tinyint(1) NOT NULL DEFAULT 0,
   `withdrawnAt` datetime DEFAULT NULL,
   `withdrawnReason` varchar(256) NOT NULL DEFAULT '',
   PRIMARY KEY (`entry_id`),

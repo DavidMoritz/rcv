@@ -1,0 +1,1 @@
+ALTER TABLE entries ADD COLUMN hideDesc tinyint(1) NOT NULL DEFAULT 0;

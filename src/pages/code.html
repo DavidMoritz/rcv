@@ -140,8 +140,8 @@
                       >{{item.name}} <i class="fa fa-external-link"></i
                     ></a>
                     <div ng-if="!item.hyperlink">{{item.name}}</div>
-                    <span ng-if="item.description && !item.showDesc" class="sr-only">{{item.description}}</span>
-                    <div ng-if="item.description && item.showDesc" class="text-muted" style="font-size: 13px">{{item.description}}</div>
+                    <span ng-if="item.description && item.hideDesc" class="sr-only">{{item.description}}</span>
+                    <div ng-if="item.description && !item.hideDesc" class="text-muted" style="font-size: 13px">{{item.description}}</div>
                   </li>
                 </ul>
                 <button

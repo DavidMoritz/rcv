@@ -154,7 +154,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.images = [];
     $s.hyperlinks = [];
     $s.descriptions = [];
-    $s.showDescs = [];
+    $s.hideDescs = [];
     $s.entryColors = null;
     $s.entryIds = [];
     $s.advancedOptions = false;
@@ -338,8 +338,8 @@ export function initBallot(scope, http, sce, timeout) {
           $s.descriptions = candidates.map(function (entry) {
             return entry.description || '';
           });
-          $s.showDescs = candidates.map(function (entry) {
-            return entry.showDesc == 1 ? 1 : 0;
+          $s.hideDescs = candidates.map(function (entry) {
+            return entry.hideDesc == 1 ? 1 : 0;
           });
           $s.entryIds = candidates.map(function (entry) {
             return entry.entry_id;
@@ -409,7 +409,7 @@ export function initBallot(scope, http, sce, timeout) {
       hyperlink: decodeURIComponent($s.hyperlinks[idx] || ''),
       color: $s.entryColors[idx] || null,
       description: $s.descriptions[idx] || '',
-      showDesc: ($s.showDescs || [])[idx] || 0
+      hideDesc: ($s.hideDescs || [])[idx] || 0
     };
     $s.imagePreview = {};
     $('#edit-entry-modal').modal('show');
@@ -446,7 +446,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.hyperlinks[idx] = href ? encodeURIComponent(href) : '';
     $s.entryColors[idx] = $s.editingEntry.color || '';
     $s.descriptions[idx] = $s.editingEntry.description || '';
-    $s.showDescs[idx] = $s.editingEntry.description ? ($s.editingEntry.showDesc || 0) : 0;
+    $s.hideDescs[idx] = $s.editingEntry.description ? ($s.editingEntry.hideDesc || 0) : 0;
     $('#edit-entry-modal').modal('hide');
   };
 
@@ -865,7 +865,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.hyperlinks.splice(idx, 1);
     $s.entryColors.splice(idx, 1);
     $s.descriptions.splice(idx, 1);
-    $s.showDescs.splice(idx, 1);
+    $s.hideDescs.splice(idx, 1);
     if ($s.entryIds) $s.entryIds.splice(idx, 1);
   };
 
@@ -1038,7 +1038,7 @@ export function initBallot(scope, http, sce, timeout) {
         hyperlinks: $s.hyperlinks,
         colors: $s.entryColors,
         descriptions: $s.descriptions,
-        showDescs: $s.showDescs,
+        hideDescs: $s.hideDescs,
         entryIds: $s.entryIds || [],
         ballotId: $s.ballot.id
       }
@@ -1329,7 +1329,7 @@ export function initBallot(scope, http, sce, timeout) {
       $s.hyperlinks.push('');
       $s.entryColors.push('');
       $s.descriptions.push('');
-      $s.showDescs.push(0);
+      $s.hideDescs.push(0);
       if ($s.entryIds) $s.entryIds.push(null);
       $s.entryInput = '';
     }

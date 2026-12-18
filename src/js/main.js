@@ -430,7 +430,7 @@ mainApp.controller('MainCtrl', [
               color: entry.color,
               id: entry.entry_id,
               description: entry.description || '',
-              showDesc: entry.showDesc == 1 ? 1 : 0
+              hideDesc: entry.hideDesc == 1 ? 1 : 0
             };
           });
           $s.activeLink = $loc.$$search.key ? 'code' : 'vote';
@@ -612,7 +612,7 @@ mainApp.controller('MainCtrl', [
             color: e.color,
             hyperlink: e.hyperlink,
             description: e.description || '',
-            showDesc: e.showDesc == 1 ? 1 : 0
+            hideDesc: e.hideDesc == 1 ? 1 : 0
           };
         });
 

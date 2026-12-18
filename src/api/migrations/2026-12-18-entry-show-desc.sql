@@ -1,1 +1,0 @@
-ALTER TABLE entries ADD COLUMN showDesc tinyint(1) NOT NULL DEFAULT 0;

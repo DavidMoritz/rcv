@@ -44,7 +44,7 @@ if(!empty($key)) {
 
 		// Fetch candidates (entries only)
 		$entryQuery = "
-			SELECT entry_id, name AS 'candidate', image, hyperlink, color, description, showDesc
+			SELECT entry_id, name AS 'candidate', image, hyperlink, color, description, hideDesc
 			FROM entries
 			WHERE ballotId = :ballotId
 			ORDER BY entry_id ASC

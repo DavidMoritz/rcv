@@ -65,12 +65,12 @@
           ></textarea>
           <div ng-show="editingEntry.description" style="margin-top: 6px">
             <label class="radio-inline">
-              <input type="radio" ng-model="editingEntry.showDesc" ng-value="0" />
-              Screen readers only
+              <input type="radio" ng-model="editingEntry.hideDesc" ng-value="0" />
+              Visible to all voters
             </label>
             <label class="radio-inline">
-              <input type="radio" ng-model="editingEntry.showDesc" ng-value="1" />
-              Visible to all voters
+              <input type="radio" ng-model="editingEntry.hideDesc" ng-value="1" />
+              Screen readers only
             </label>
           </div>
         </div>

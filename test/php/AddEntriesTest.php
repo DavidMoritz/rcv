@@ -219,17 +219,17 @@ class AddEntriesTest extends ApiTestCase
             'images'       => ['', '', ''],
             'hyperlinks'   => ['', '', ''],
             'descriptions' => ['First', 'Second', 'Third'],
-            'showDescs'    => [1, 0, 1],
+            'hideDescs'    => [1, 0, 1],
         ]);
 
         $this->assertEquals('Success', $result['raw']);
 
-        $sth = $this->db->prepare("SELECT name, showDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth = $this->db->prepare("SELECT name, hideDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
         $sth->execute([$ballotId]);
         $rows = $sth->fetchAll(PDO::FETCH_ASSOC);
-        $this->assertEquals(1, (int)$rows[0]['showDesc']);
-        $this->assertEquals(0, (int)$rows[1]['showDesc']);
-        $this->assertEquals(1, (int)$rows[2]['showDesc']);
+        $this->assertEquals(1, (int)$rows[0]['hideDesc']);
+        $this->assertEquals(0, (int)$rows[1]['hideDesc']);
+        $this->assertEquals(1, (int)$rows[2]['hideDesc']);
     }
 
     public function testUpsertUpdatesShowDesc(): void
@@ -243,13 +243,13 @@ class AddEntriesTest extends ApiTestCase
             'images'       => ['', ''],
             'hyperlinks'   => ['', ''],
             'descriptions' => ['Desc A', 'Desc B'],
-            'showDescs'    => [1, 0],
+            'hideDescs'    => [1, 0],
             'entryIds'     => $entryIds,
         ]);
 
         $this->assertEquals('Success', $result['raw']);
 
-        $sth = $this->db->prepare("SELECT showDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth = $this->db->prepare("SELECT hideDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
         $sth->execute([$ballotId]);
         $rows = $sth->fetchAll(PDO::FETCH_COLUMN);
         $this->assertEquals(1, (int)$rows[0]);
