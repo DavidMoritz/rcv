@@ -49,6 +49,7 @@ CREATE TABLE entries (
   color varchar(6) DEFAULT NULL,
   hyperlink varchar(1024) NOT NULL DEFAULT '',
   description varchar(1024) DEFAULT NULL,
+  showDesc tinyint NOT NULL DEFAULT 0,
   withdrawnAt datetime DEFAULT NULL,
   withdrawnReason varchar(256) NOT NULL DEFAULT ''
 );

@@ -209,6 +209,53 @@ class AddEntriesTest extends ApiTestCase
         $this->assertNull($rows[1]);
     }
 
+    public function testPersistsShowDesc(): void
+    {
+        $ballotId = $this->seedBallot();
+
+        $result = $this->callApi('add-entries.php', [
+            'ballotId'     => $ballotId,
+            'entries'      => ['Alice', 'Bob', 'Charlie'],
+            'images'       => ['', '', ''],
+            'hyperlinks'   => ['', '', ''],
+            'descriptions' => ['First', 'Second', 'Third'],
+            'showDescs'    => [1, 0, 1],
+        ]);
+
+        $this->assertEquals('Success', $result['raw']);
+
+        $sth = $this->db->prepare("SELECT name, showDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth->execute([$ballotId]);
+        $rows = $sth->fetchAll(PDO::FETCH_ASSOC);
+        $this->assertEquals(1, (int)$rows[0]['showDesc']);
+        $this->assertEquals(0, (int)$rows[1]['showDesc']);
+        $this->assertEquals(1, (int)$rows[2]['showDesc']);
+    }
+
+    public function testUpsertUpdatesShowDesc(): void
+    {
+        $ballotId = $this->seedBallot();
+        $entryIds = $this->seedEntries($ballotId, ['Alice', 'Bob']);
+
+        $result = $this->callApi('add-entries.php', [
+            'ballotId'     => $ballotId,
+            'entries'      => ['Alice', 'Bob'],
+            'images'       => ['', ''],
+            'hyperlinks'   => ['', ''],
+            'descriptions' => ['Desc A', 'Desc B'],
+            'showDescs'    => [1, 0],
+            'entryIds'     => $entryIds,
+        ]);
+
+        $this->assertEquals('Success', $result['raw']);
+
+        $sth = $this->db->prepare("SELECT showDesc FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth->execute([$ballotId]);
+        $rows = $sth->fetchAll(PDO::FETCH_COLUMN);
+        $this->assertEquals(1, (int)$rows[0]);
+        $this->assertEquals(0, (int)$rows[1]);
+    }
+
     public function testCreateFlowWithEmptyEntryIds(): void
     {
         $ballotId = $this->seedBallot();

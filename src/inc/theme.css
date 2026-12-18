@@ -343,8 +343,8 @@ a:focus {
 /* ---------- Accessibility ---------- */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
+  left: -9999px;
+  top: auto;
   background: #1a43bf;
   color: #fff;
   padding: 8px 16px;
@@ -352,6 +352,7 @@ a:focus {
   font-weight: 600;
 }
 .skip-link:focus {
+  left: 0;
   top: 0;
   color: #fff;
 }

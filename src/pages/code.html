@@ -132,7 +132,7 @@
                     style="background-color: #{{item.color}}"
                   >
                     <i ng-click="removeCandidate($index)" class="fa fa-trash remove-btn" role="button" tabindex="0" aria-label="Remove {{item.name}}"></i>
-                    <img class="choice-image" src="{{item.image}}" ng-if="item.image" alt="{{item.name}}" /><a
+                    <img class="choice-image" src="{{item.image}}" ng-if="item.image" alt="{{item.description || ''}}" /><a
                       class="choice-hyperlink"
                       target="_blank"
                       href="{{item.hyperlink}}"
@@ -140,7 +140,8 @@
                       >{{item.name}} <i class="fa fa-external-link"></i
                     ></a>
                     <div ng-if="!item.hyperlink">{{item.name}}</div>
-                    <span ng-if="item.description" class="sr-only">{{item.description}}</span>
+                    <span ng-if="item.description && !item.showDesc" class="sr-only">{{item.description}}</span>
+                    <div ng-if="item.description && item.showDesc" class="text-muted" style="font-size: 13px">{{item.description}}</div>
                   </li>
                 </ul>
                 <button
