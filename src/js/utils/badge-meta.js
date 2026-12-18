@@ -18,7 +18,7 @@ var BADGE_META = {
     name: 'Full House',
     icon: 'fa-building',
     perBallot: true,
-    desc: 'At least 100 votes on a ballot',
+    desc: 'At least 100 votes on a ballot', // 30 characters before wrap
     color: '#e74c3c'
   },
   crowd_favorite: {
@@ -48,6 +48,13 @@ var BADGE_META = {
     perBallot: true,
     desc: 'Enabled Borda on a ballot',
     color: '#d4a017'
+  },
+  bottoms_up: {
+    name: 'Bottoms Up',
+    icon: 'fa-beer',
+    perBallot: true,
+    desc: 'Used Bottoms-Up method',
+    color: '#6a1b9a'
   },
   graph_enthusiast: {
     name: 'Graph Enthusiast',

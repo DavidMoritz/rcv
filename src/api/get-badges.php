@@ -30,7 +30,7 @@ $now = gmdate('Y-m-d H:i:s');
 // --- Tier 1: Scan ballots and award per-ballot badges ---
 
 $query = "
-    SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.showGraph, b.rcvisSlug,
+    SELECT b.id, b.name, b.positions, b.isSecure, b.bordaActive, b.bottomsUp, b.showGraph, b.rcvisSlug,
            b.voteCutoff, b.allowGrouping, b.allowCustom, b.register, b.updatedAt,
            b.kickbackUrl, b.customHtml,
            COUNT(v.vote_id) AS votes,
@@ -142,6 +142,9 @@ foreach ($ballotStats as $b) {
     }
     if ($qualified && $b['bordaActive'] == 1) {
         $badgesForBallot[] = 'borda_explorer';
+    }
+    if ($qualified && $b['bottomsUp'] == 1 && (int)$b['positions'] > 1) {
+        $badgesForBallot[] = 'bottoms_up';
     }
     if ($qualified && !empty($b['rcvisSlug'])) {
         $badgesForBallot[] = 'graph_enthusiast';
