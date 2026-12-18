@@ -1,0 +1,276 @@
+<div ng-show="activeLink == 'accessible-vote'" class="panel panel-default" data-testid="accessible-vote-view">
+  <div class="panel-body">
+    <!-- No candidates loaded yet — shortcode entry -->
+    <div ng-hide="candidates">
+      <h1>Accessible Voting</h1>
+      <form ng-submit="submitShortcode()">
+        <div class="form-group">
+          <label for="shortcode-input-acc">Enter Ballot Shortcode</label>
+          <input
+            name="ballot"
+            id="shortcode-input-acc"
+            ng-model="shortcode"
+            ng-change="errors.shortcode = null"
+            class="form-control"
+            style="max-width: 400px"
+          /><span ng-show="errors.shortcode" class="text-danger" role="alert">{{errors.shortcode}}</span>
+        </div>
+        <input type="submit" value="Submit" class="btn btn-success" />
+      </form>
+    </div>
+
+    <!-- Secure code gate -->
+    <div
+      ng-if="candidates && ballot.isSecure && !secureCodeValid"
+      ng-hide="thanks || deviceAlreadyVoted"
+    >
+      <h1>Vote: {{ballot.name}}</h1>
+      <h2>Enter your voter code to proceed</h2>
+      <form ng-submit="validateSecureCode()">
+        <div class="form-group" style="max-width: 300px">
+          <input
+            type="text"
+            id="secure-code-acc"
+            aria-label="Voter code"
+            ng-model="secure.voterCode"
+            class="form-control voter-code"
+            placeholder="ABC123"
+            maxlength="6"
+            autocomplete="off"
+            style="font-size: 24px; text-align: center; letter-spacing: 4px"
+          />
+          <span ng-show="errors.secureCode" class="text-danger" role="alert">{{errors.secureCode}}</span>
+        </div>
+        <button type="submit" class="btn btn-success">Submit Code</button>
+      </form>
+    </div>
+
+    <!-- Group questionnaire gate -->
+    <div
+      ng-if="candidates && ballot.allowGrouping && !groupAnswersSubmitted && (!ballot.isSecure || secureCodeValid)"
+      ng-hide="thanks || deviceAlreadyVoted"
+    >
+      <h1>Vote: {{ballot.name}}</h1>
+      <form ng-submit="submitGroupAnswers()">
+        <div ng-hide="ballot.register == 2 || ballot.isSecure" style="margin-bottom: 15px">
+          <label for="voter-name-acc-grp">Display Name<span ng-show="ballot.register == 1">*</span>:</label>
+          <input
+            type="text"
+            id="voter-name-acc-grp"
+            ng-model="ballot.voterName"
+            class="form-control"
+            placeholder="{{ ballot.register == 0 ? 'Optional' : 'Enter a Display Name'}}"
+            ng-required="ballot.register == 1"
+            style="max-width: 400px"
+          />
+        </div>
+        <div ng-repeat="field in groupFields track by field.id" class="form-group">
+          <label ng-if="field.type !== 'checkbox'" for="acc-{{field.fieldSlug}}"
+            >{{field.question_text || displayTitle(field.title)}}
+            <span ng-if="field.required == 0" class="text-muted">(optional)</span></label
+          >
+          <label
+            ng-if="field.type === 'checkbox'"
+            for="acc-{{field.fieldSlug}}"
+            style="margin-right: 5px"
+          >
+            {{field.question_text || displayTitle(field.title)}}
+          </label>
+          <input
+            ng-if="field.type === 'checkbox'"
+            type="checkbox"
+            id="acc-{{field.fieldSlug}}"
+            ng-model="groupAnswers[field.id]"
+            name="{{field.title}}"
+          />
+          <select
+            ng-if="!field.type || field.type === 'select'"
+            id="acc-{{field.fieldSlug}}"
+            ng-model="groupAnswers[field.id]"
+            class="form-control"
+            style="max-width: 400px"
+            ng-required="field.required != 0"
+          >
+            <option value="">-- Select --</option>
+            <option ng-repeat="opt in field.options track by opt.id" value="{{opt.id}}">
+              {{opt.label}}
+            </option>
+          </select>
+          <input
+            ng-if="field.type === 'text'"
+            type="text"
+            id="acc-{{field.fieldSlug}}"
+            ng-model="groupAnswers[field.id]"
+            class="form-control"
+            style="max-width: 400px"
+            placeholder="Enter your answer"
+            ng-required="field.required != 0"
+          />
+        </div>
+        <span ng-show="errors.groupAnswers" class="text-danger" role="alert">{{errors.groupAnswers}}</span>
+        <div style="margin-top: 10px">
+          <button type="submit" class="btn btn-success">Continue to Vote</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Main voting interface -->
+    <div
+      ng-if="candidates && (!ballot.isSecure || secureCodeValid) && (!ballot.allowGrouping || groupAnswersSubmitted)"
+      ng-hide="thanks || deviceAlreadyVoted"
+      data-testid="accessible-vote-form"
+    >
+      <h1>Vote: {{ballot.name}}</h1>
+      <p>This is a ranked choice voting ballot. Rank the candidates below in order of your preference.</p>
+
+      <div
+        ng-if="voteCutoffMoment && cutoffSecondsLeft > 0 && cutoffSecondsLeft <= 300"
+        class="alert alert-warning"
+      >
+        Voting closes in {{cutoffMinutes}}:{{cutoffSecondsPadded}}
+      </div>
+      <div ng-if="voteCutoffMoment && cutoffSecondsLeft <= 0" class="alert alert-danger">
+        Time is up. This vote is no longer valid.
+      </div>
+
+      <!-- Candidate descriptions (read-only, so voter learns all options first) -->
+      <div ng-if="originalCandidates.length > 0">
+        <h2>Candidates</h2>
+        <ul class="acc-candidate-list">
+          <li ng-repeat="item in originalCandidates track by $index" class="acc-candidate-entry">
+            <strong>
+              <a ng-if="item.hyperlink" target="_blank" href="{{item.hyperlink}}">
+                {{item.name}} <i class="fa fa-external-link"></i>
+              </a>
+              <span ng-if="!item.hyperlink">{{item.name}}</span>
+            </strong>
+            <span ng-if="item.description"> — {{item.description}}</span>
+            <div ng-if="item.image">
+              <img ng-src="{{item.image}}" alt="{{item.name}}" class="acc-candidate-image" />
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Voter name -->
+      <div ng-hide="ballot.register == 2 || ballot.isSecure || ballot.allowGrouping" style="margin-bottom: 15px">
+        <label for="voter-name-acc">Display Name<span ng-show="ballot.register == 1">*</span>:</label>
+        <input
+          type="text"
+          id="voter-name-acc"
+          ng-model="ballot.voterName"
+          class="form-control"
+          placeholder="{{ ballot.register == 0 ? 'Optional' : 'Enter a Display Name'}}"
+          ng-required="ballot.register == 1"
+          style="max-width: 400px"
+        />
+      </div>
+
+      <!-- Name required gate -->
+      <div
+        ng-show="ballot.register == 1 && (ballot.voterName || '').length <= 2"
+        class="alert alert-info"
+      >
+        Enter a display name to view the ranking controls.
+      </div>
+
+      <!-- Ranking controls -->
+      <div ng-show="ballot.register != 1 || (ballot.voterName || '').length > 2">
+        <h2>Your Ranking</h2>
+        <p>Use the buttons to reorder candidates by preference. First is most preferred.</p>
+        <div aria-live="polite" aria-atomic="true" class="sr-only">{{srAnnounce}}</div>
+
+        <form name="voteForm" ng-submit="submitVote()">
+          <ol class="accessible-vote-list">
+            <li ng-repeat="item in candidates track by $index"
+                class="accessible-vote-item"
+                ng-style="item.color ? {'background-color': '#' + item.color} : {}">
+              <span class="accessible-vote-rank">{{$index + 1}}.</span>
+              <span class="accessible-vote-name">
+                <a ng-if="item.hyperlink" target="_blank" href="{{item.hyperlink}}">
+                  {{item.name}} <i class="fa fa-external-link"></i>
+                </a>
+                <span ng-if="!item.hyperlink">{{item.name}}</span>
+              </span>
+              <span class="accessible-vote-controls">
+                <button type="button" class="btn btn-xs btn-default"
+                  ng-click="moveCandidate($index, -1)"
+                  ng-disabled="$first"
+                  aria-label="Move {{item.name}} up">
+                  Up
+                </button>
+                <button type="button" class="btn btn-xs btn-default"
+                  ng-click="moveCandidate($index, 1)"
+                  ng-disabled="$last"
+                  aria-label="Move {{item.name}} down">
+                  Down
+                </button>
+                <button type="button" class="btn btn-xs btn-danger"
+                  ng-click="removeCandidate($index)"
+                  aria-label="Remove {{item.name}}">
+                  Remove
+                </button>
+              </span>
+            </li>
+          </ol>
+          <div style="margin-top: 10px">
+            <button
+              type="submit"
+              ng-disabled="candidates.length === 0 || (voteCutoffMoment && cutoffSecondsLeft <= 0)"
+              class="btn btn-primary"
+              data-testid="accessible-vote-submit"
+            >
+              Vote!
+            </button>
+            <button
+              type="button"
+              ng-click="resetCandidates()"
+              class="btn btn-default"
+            >
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p style="margin-top: 20px">
+        <a href="/ballot/{{shortcode}}">Switch to visual voting page</a>
+      </p>
+    </div>
+
+    <!-- Thank you -->
+    <div ng-show="thanks" data-testid="accessible-vote-thanks">
+      <h1>Vote: {{ballot.name}}</h1>
+      <h2>Thank you for voting!</h2>
+      <p ng-if="resultsReady">
+        <a href="/results/{{shortcode}}">View the results</a>
+      </p>
+      <p ng-if="ballot.isSecure && !resultsReady">
+        Visit <a href="/results/{{shortcode}}">{{canonicalResultsUrl(ballot.key)}}</a> after
+        {{resultsReleaseFormatted}} to see the results.
+      </p>
+      <p>Voting URL: {{canonicalBallotUrl(ballot.key)}}</p>
+      <p
+        ng-show="user.id && ballotCreatedBy == 'guest'"
+        class="text-muted"
+        style="margin-top: 20px"
+      >
+        This ballot was created as "guest".
+        <a href ng-click="claimBallot()">Claim this ballot</a> to take ownership and unlock editing.
+      </p>
+      <p ng-show="claimSuccess" class="text-success">
+        Ballot claimed! You can now edit it from your Profile tab.
+      </p>
+    </div>
+
+    <!-- Already voted -->
+    <div ng-show="deviceAlreadyVoted">
+      <h1>Vote: {{ballot.name}}</h1>
+      <h2>This device has already voted on this ballot.</h2>
+      <p>
+        Each device is limited to one vote. If you believe this is an error, please contact the
+        ballot creator.
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canonicalAccessibleKey,
+  canonicalAccessiblePath,
+  canonicalAccessibleUrl,
   canonicalBallotKey,
   canonicalBallotPath,
   canonicalBallotUrl,
@@ -37,6 +40,21 @@ describe('canonical ballot links', () => {
     expect(canonicalResultsKey('/results')).toBeNull();
     expect(canonicalResultsKey('/ballot/pizza')).toBeNull();
     expect(canonicalResultsKey('/results/too/many')).toBeNull();
+  });
+
+  it('builds the canonical accessible path and URL', () => {
+    expect(canonicalAccessiblePath(' pizza ')).toBe('/ballot/accessible/pizza');
+    expect(canonicalAccessibleUrl('https://rankedchoices.com/', 'pizza')).toBe(
+      'https://rankedchoices.com/ballot/accessible/pizza'
+    );
+  });
+
+  it('extracts a shortcode only from a canonical accessible path', () => {
+    expect(canonicalAccessibleKey('/ballot/accessible/pizza')).toBe('pizza');
+    expect(canonicalAccessibleKey('/ballot/accessible/pizza/')).toBe('pizza');
+    expect(canonicalAccessibleKey('/ballot/pizza')).toBeNull();
+    expect(canonicalAccessibleKey('/accessible/pizza')).toBeNull();
+    expect(canonicalAccessibleKey('/ballot/accessible/too/many')).toBeNull();
   });
 
   it('recognizes the legacy root-shortcode path', () => {

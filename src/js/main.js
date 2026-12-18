@@ -9,6 +9,7 @@
 import { getCookie, getDeviceToken } from './utils/cookies.js';
 import { trickVote, truncateName } from './utils/helpers.js';
 import { computeBorda } from './utils/borda.js';
+import { moveCandidate } from './utils/move-candidate.js';
 import mc from './utils/mc.js';
 import VoteFactory, { initScope } from './factories/vote-factory.js';
 import { initAuth } from './auth.js';
@@ -20,6 +21,8 @@ import {
   shouldUsePostCutoffPath
 } from './utils/rcvis-helpers.js';
 import {
+  canonicalAccessibleKey,
+  canonicalAccessiblePath,
   canonicalBallotKey,
   canonicalBallotPath,
   canonicalBallotUrl,
@@ -129,12 +132,18 @@ mainApp.controller('MainCtrl', [
 
     var getVoteParam = function (navigate) {
       var param = $loc.$$path.substr(1);
+      var accessibleKey = canonicalAccessibleKey($loc.$$path);
       var canonicalKey = canonicalBallotKey($loc.$$path);
       var resultsKey = canonicalResultsKey($loc.$$path);
       let key;
 
       if (!param) {
         $s.navigate('home');
+      } else if (accessibleKey !== null) {
+        if (navigate && ($s.activeLink !== 'accessible-vote' || $s.shortcode !== accessibleKey)) {
+          $s.navigate('accessible-vote', accessibleKey);
+        }
+        return accessibleKey;
       } else if (resultsKey !== null) {
         if (navigate && ($s.activeLink !== 'results' || $s.shortcode !== resultsKey)) {
           $s.navigate('results', resultsKey);
@@ -316,6 +325,8 @@ mainApp.controller('MainCtrl', [
         case 'badges':
           if (!$s.badgeCounts) $s.getBallots();
           break;
+        case 'accessible-vote':
+          break;
         case 'manage':
           break;
         case 'about':
@@ -362,7 +373,7 @@ mainApp.controller('MainCtrl', [
       $http
         .get('/api/get-candidates.php?key=' + $s.shortcode + '&t=' + Date.now())
         .then(function (resp) {
-          if (typeof resp.data !== 'string' && $loc.$$path !== canonicalBallotPath($s.shortcode)) {
+          if (typeof resp.data !== 'string' && $s.activeLink !== 'accessible-vote' && $loc.$$path !== canonicalBallotPath($s.shortcode)) {
             $loc.path(canonicalBallotPath($s.shortcode)).replace();
           }
 
@@ -433,7 +444,9 @@ mainApp.controller('MainCtrl', [
               hideDesc: entry.hideDesc == 1 ? 1 : 0
             };
           });
-          $s.activeLink = $loc.$$search.key ? 'code' : 'vote';
+          if ($s.activeLink !== 'accessible-vote') {
+            $s.activeLink = $loc.$$search.key ? 'code' : 'vote';
+          }
           var resultsDate = ballot.resultsRelease ? moment.tz(ballot.resultsRelease, 'Zulu') : null;
           $s.resultsReady = !resultsDate || resultsDate < moment();
           $s.resultsReleaseFormatted = resultsDate
@@ -1411,7 +1424,7 @@ mainApp.controller('MainCtrl', [
         });
 
         // CSV header
-        var headers = ['Voter Name', 'Date'];
+        var headers = ['Display Name', 'Date'];
         for (var r = 1; r <= maxRanks; r++) {
           headers.push('Rank ' + r);
         }
@@ -1499,6 +1512,13 @@ mainApp.controller('MainCtrl', [
       $s.candidates.splice(idx, 1);
     };
 
+    $s.moveCandidate = function (idx, direction) {
+      var result = moveCandidate($s.candidates, idx, direction);
+      if (result) {
+        $s.srAnnounce = result.name + ', now rank ' + (result.newIdx + 1) + ' of ' + $s.candidates.length;
+      }
+    };
+
     $s.resetCandidates = function () {
       $s.candidates = $s.ballot.orderedEntries
         ? $s.originalCandidates.slice()
@@ -1569,6 +1589,9 @@ mainApp.controller('MainCtrl', [
       if (canonicalResultsKey($loc.$$path) !== null) {
         $s.activeLink = 'results';
         $s.getResults();
+      } else if (canonicalAccessibleKey($loc.$$path) !== null) {
+        $s.activeLink = 'accessible-vote';
+        $s.getCandidates();
       } else {
         $s.activeLink = 'vote';
         $s.getCandidates();

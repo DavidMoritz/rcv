@@ -356,6 +356,9 @@ a:focus {
   top: 0;
   color: #fff;
 }
+#main-content:focus {
+  outline: none;
+}
 .text-muted {
   color: #595e6b !important;
 }
@@ -604,4 +607,53 @@ hr {
   font-size: 11px;
   color: var(--brand-success, #5cb85c);
   margin-top: 4px;
+}
+
+/* ---------- Accessible vote: candidate list ---------- */
+.acc-candidate-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 20px;
+}
+.acc-candidate-entry {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f8;
+}
+.acc-candidate-entry:last-child {
+  border-bottom: none;
+}
+.acc-candidate-image {
+  max-height: 200px;
+  max-width: 200px;
+  margin: 6px 0;
+  border-radius: 4px;
+  display: block;
+}
+
+/* ---------- Accessible vote mode ---------- */
+.accessible-vote-list {
+  list-style: none;
+  padding: 0;
+}
+.accessible-vote-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  background: #fff;
+}
+.accessible-vote-rank {
+  font-weight: 600;
+  min-width: 24px;
+}
+.accessible-vote-name {
+  flex: 1;
+}
+.accessible-vote-controls {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
 }

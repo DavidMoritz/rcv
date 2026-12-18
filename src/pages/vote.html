@@ -61,13 +61,13 @@
       <h1 data-testid="vote-ballot-title">Ballot: {{ballot.name}}</h1>
       <form ng-submit="submitGroupAnswers()">
         <div ng-hide="ballot.register == 2 || ballot.isSecure" style="margin-bottom: 15px">
-          <label for="voter-name">Your Name<span ng-show="ballot.register == 1">*</span>:</label>
+          <label for="voter-name">Display Name<span ng-show="ballot.register == 1">*</span>:</label>
           <input
             type="text"
             id="voter-name"
             ng-model="ballot.voterName"
             class="form-control"
-            placeholder="{{ ballot.register == 0 ? 'Your Name Here - Optional' : 'First & Last Name'}}"
+            placeholder="{{ ballot.register == 0 ? 'Optional' : 'Enter a Display Name'}}"
             ng-required="ballot.register == 1"
             style="max-width: 400px"
           />
@@ -141,7 +141,7 @@
       </div>
       <div class="row" ng-hide="ballot.register == 2 || ballot.isSecure || ballot.allowGrouping">
         <label class="control-label col-sm-3 col-md-2"
-          >Your Name<span ng-show="ballot.register == 1">*</span>:</label
+          >Display Name<span ng-show="ballot.register == 1">*</span>:</label
         >
         <div class="col-sm-9 col-md-10">
           <input
@@ -149,7 +149,7 @@
             name="voterName"
             ng-model="ballot.voterName"
             class="form-control"
-            placeholder="{{ ballot.register == 0 ? 'Your Name Here - Optional' : 'First & Last Name'}}"
+            placeholder="{{ ballot.register == 0 ? 'Optional' : 'Enter a Display Name'}}"
             ng-required="ballot.register == 1"
           />
         </div>
@@ -178,7 +178,7 @@
         class="alert alert-info"
         style="margin-top: 5px"
       >
-        Enter Your Name to View the Candidates.
+        Enter a Display Name to View the Candidates.
       </div>
       <div ng-show="ballot.register != 1 || (ballot.voterName || '').length > 2">
         <iframe
@@ -187,6 +187,11 @@
           class="ballot-iframe"
         ></iframe>
         <div ng-if="ballot.customHtml" ng-bind-html="ballot.customHtml" class="custom-html-display"></div>
+        <p>
+          <a href="/ballot/accessible/{{shortcode}}" class="sr-only sr-only-focusable" style="display:inline-block; margin-bottom: 10px">
+            Use the accessible voting page
+          </a>
+        </p>
         <h2 ng-if="!ballot.iframeUrl">
           Order by Preference
           <small>(remove any undesired using <i class="fa fa-trash"></i>)</small>

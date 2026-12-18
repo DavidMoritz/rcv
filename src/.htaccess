@@ -9,6 +9,7 @@ RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^.*$ - [L]
 
+RewriteRule ^/?ballot/accessible/[^/]+/?$ /index.html [L,QSA]
 RewriteRule ^/?ballot/[^/]+/?$ /index.html [L,QSA]
 RewriteRule ^/?results/[^/]+/?$ /index.html [L,QSA]
 

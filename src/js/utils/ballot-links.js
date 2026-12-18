@@ -36,6 +36,25 @@ export function canonicalResultsKey(pathname) {
   }
 }
 
+export function canonicalAccessiblePath(key) {
+  return '/ballot/accessible/' + encodeURIComponent(String(key || '').trim());
+}
+
+export function canonicalAccessibleUrl(origin, key) {
+  return String(origin || '').replace(/\/+$/, '') + canonicalAccessiblePath(key);
+}
+
+export function canonicalAccessibleKey(pathname) {
+  var match = String(pathname || '').match(/^\/ballot\/accessible\/([^/]+)\/?$/);
+  if (!match) return null;
+
+  try {
+    return decodeURIComponent(match[1]);
+  } catch (_error) {
+    return null;
+  }
+}
+
 export function isLegacyBallotPath(pathname, key) {
   return String(pathname || '') === '/' + encodeURIComponent(String(key || '').trim());
 }

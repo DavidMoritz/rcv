@@ -451,7 +451,7 @@
           </div>
           <div class="form-group" ng-show="user.name && !ballot.isSecure">
             <label>
-              Hide voter names when displaying results (except from logged-in owner):
+              Hide display names when showing results (except from logged-in owner):
               <input type="checkbox" ng-model="ballot.hideNames" />
             </label>
           </div>
@@ -709,7 +709,7 @@
       >
         <span ng-show="ballot.isSecure"><strong>Voter Code</strong> &mdash; Required</span>
         <div ng-show="!ballot.isSecure">
-          <label style="margin-bottom: 4px">Voter Names:</label>
+          <label style="margin-bottom: 4px">Display Names:</label>
           <div>
             <label class="radio-inline">
               <input
