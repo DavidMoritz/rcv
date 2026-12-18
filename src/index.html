@@ -100,11 +100,11 @@
 
   <body ng-cloak ng-controller="MainCtrl">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div class="container">
+    <div class="container" ng-hide="activeLink == 'accessible-vote'">
       <h2 class="no-print">Ranked Choice Voting App</h2>
       <h3 class="no-print">A better way of voting</h3>
     </div>
-    <nav role="navigation" class="navbar-fairvote navbar">
+    <nav role="navigation" class="navbar-fairvote navbar" ng-hide="activeLink == 'accessible-vote'">
       <div class="container">
         <div class="row">
           <div class="navbar-header">
@@ -145,13 +145,14 @@
 <!-- include: pages/create.html -->
 <!-- include: pages/code.html -->
 <!-- include: pages/vote.html -->
+<!-- include: pages/accessible-vote.html -->
 <!-- include: pages/results.html -->
 <!-- include: pages/profile.html -->
 <!-- include: pages/badges.html -->
 <!-- include: pages/manage.html -->
 <!-- include: pages/custom-html-editor.html -->
 <!-- include: pages/results-detail.html -->
-      <footer>
+      <footer ng-hide="activeLink == 'accessible-vote'">
         <a class="float-right pull-right" href="https://paypal.me/rankedchoices" target="_blank"
           >🧸 Buy me a bear?</a
         >
