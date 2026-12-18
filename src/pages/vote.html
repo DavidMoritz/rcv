@@ -220,6 +220,7 @@
                 >{{item.name}} <i class="fa fa-external-link"></i
               ></a>
               <div ng-if="!item.hyperlink" data-testid="vote-candidate-name">{{item.name}}</div>
+              <span ng-if="item.description" class="sr-only">{{item.description}}</span>
             </li>
           </ul>
           <button

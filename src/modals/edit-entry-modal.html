@@ -54,6 +54,20 @@
           <input id="edit-entry-hyperlink" ng-model="editingEntry.hyperlink" class="form-control" placeholder="https://" />
         </div>
         <div class="form-group">
+          <label for="edit-entry-description">
+            Description for screen readers
+            <small class="text-muted">(optional, announced by assistive technology)</small>
+          </label>
+          <textarea
+            id="edit-entry-description"
+            ng-model="editingEntry.description"
+            class="form-control"
+            rows="2"
+            maxlength="1024"
+            placeholder="Brief description of this candidate or option"
+          ></textarea>
+        </div>
+        <div class="form-group">
           <label>Color</label>
           <div>
             <label

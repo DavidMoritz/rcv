@@ -428,7 +428,8 @@ mainApp.controller('MainCtrl', [
               image: entry.image,
               hyperlink: decodeURIComponent(entry.hyperlink),
               color: entry.color,
-              id: entry.entry_id
+              id: entry.entry_id,
+              description: entry.description || ''
             };
           });
           $s.activeLink = $loc.$$search.key ? 'code' : 'vote';
@@ -608,7 +609,8 @@ mainApp.controller('MainCtrl', [
             name: e.name,
             image: e.image,
             color: e.color,
-            hyperlink: e.hyperlink
+            hyperlink: e.hyperlink,
+            description: e.description || ''
           };
         });
 

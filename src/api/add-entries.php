@@ -52,6 +52,8 @@ if (!empty($errors)) {
 		if ($id !== null && $id !== '') { $hasExisting = true; break; }
 	}
 
+	$descriptions = isset($_POST['descriptions']) ? $_POST['descriptions'] : array();
+
 	if ($hasExisting) {
 		// Edit flow: upsert entries in-place to preserve entry_ids
 
@@ -79,16 +81,17 @@ if (!empty($errors)) {
 			$image = $_POST['images'][$i];
 			$hyperlink = $_POST['hyperlinks'][$i];
 			$color = isset($colors[$i]) && $colors[$i] !== '' ? $colors[$i] : null;
+			$description = !empty($descriptions[$i]) ? $descriptions[$i] : null;
 			$eid = $entryIds[$i];
 
 			if ($eid !== null && $eid !== '') {
 				// Update existing entry
-				$sth = $dbh->prepare("UPDATE entries SET name = ?, image = ?, hyperlink = ?, color = ? WHERE entry_id = ? AND ballotId = ?");
-				$sth->execute(array($name, $image, $hyperlink, $color, intval($eid), $ballotId));
+				$sth = $dbh->prepare("UPDATE entries SET name = ?, image = ?, hyperlink = ?, color = ?, description = ? WHERE entry_id = ? AND ballotId = ?");
+				$sth->execute(array($name, $image, $hyperlink, $color, $description, intval($eid), $ballotId));
 			} else {
 				// Insert new entry
-				$sth = $dbh->prepare("INSERT INTO entries (ballotId, name, image, hyperlink, color) VALUES (?, ?, ?, ?, ?)");
-				$sth->execute(array($ballotId, $name, $image, $hyperlink, $color));
+				$sth = $dbh->prepare("INSERT INTO entries (ballotId, name, image, hyperlink, color, description) VALUES (?, ?, ?, ?, ?, ?)");
+				$sth->execute(array($ballotId, $name, $image, $hyperlink, $color, $description));
 			}
 		}
 		echo "Success";
@@ -97,18 +100,20 @@ if (!empty($errors)) {
 		$colors = isset($_POST['colors']) ? $_POST['colors'] : array();
 		$query = "
 			INSERT INTO
-				entries (`ballotId`, `name`, `image`, `hyperlink`, `color`)
+				entries (`ballotId`, `name`, `image`, `hyperlink`, `color`, `description`)
 			VALUES ";
 		$params = array();
 		for ($i=0; $i < $total; $i++) {
 			$name = sanitizeName($_POST['entries'][$i]);
 			$color = isset($colors[$i]) && $colors[$i] !== '' ? $colors[$i] : null;
-			$query .= "(?, ?, ?, ?, ?),";
+			$description = !empty($descriptions[$i]) ? $descriptions[$i] : null;
+			$query .= "(?, ?, ?, ?, ?, ?),";
 			$params[] = $ballotId;
 			$params[] = $name;
 			$params[] = $_POST['images'][$i];
 			$params[] = $_POST['hyperlinks'][$i];
 			$params[] = $color;
+			$params[] = $description;
 		}
 		$query = substr($query, 0, -1) . ";";
 		$sth = $dbh->prepare($query);

@@ -164,6 +164,51 @@ class AddEntriesTest extends ApiTestCase
         $this->assertNotContains((int) $rows[2]['entry_id'], $entryIds);
     }
 
+    public function testPersistsDescriptions(): void
+    {
+        $ballotId = $this->seedBallot();
+
+        $result = $this->callApi('add-entries.php', [
+            'ballotId'     => $ballotId,
+            'entries'      => ['Alice', 'Bob', 'Charlie'],
+            'images'       => ['', '', ''],
+            'hyperlinks'   => ['', '', ''],
+            'descriptions' => ['First candidate', '', 'Third candidate'],
+        ]);
+
+        $this->assertEquals('Success', $result['raw']);
+
+        $sth = $this->db->prepare("SELECT name, description FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth->execute([$ballotId]);
+        $rows = $sth->fetchAll(PDO::FETCH_ASSOC);
+        $this->assertEquals('First candidate', $rows[0]['description']);
+        $this->assertNull($rows[1]['description']);
+        $this->assertEquals('Third candidate', $rows[2]['description']);
+    }
+
+    public function testUpsertUpdatesDescriptions(): void
+    {
+        $ballotId = $this->seedBallot();
+        $entryIds = $this->seedEntries($ballotId, ['Alice', 'Bob']);
+
+        $result = $this->callApi('add-entries.php', [
+            'ballotId'     => $ballotId,
+            'entries'      => ['Alice', 'Bob'],
+            'images'       => ['', ''],
+            'hyperlinks'   => ['', ''],
+            'descriptions' => ['Updated desc', ''],
+            'entryIds'     => $entryIds,
+        ]);
+
+        $this->assertEquals('Success', $result['raw']);
+
+        $sth = $this->db->prepare("SELECT description FROM entries WHERE ballotId = ? ORDER BY entry_id");
+        $sth->execute([$ballotId]);
+        $rows = $sth->fetchAll(PDO::FETCH_COLUMN);
+        $this->assertEquals('Updated desc', $rows[0]);
+        $this->assertNull($rows[1]);
+    }
+
     public function testCreateFlowWithEmptyEntryIds(): void
     {
         $ballotId = $this->seedBallot();

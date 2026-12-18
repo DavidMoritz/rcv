@@ -153,6 +153,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.showGroupPage = false;
     $s.images = [];
     $s.hyperlinks = [];
+    $s.descriptions = [];
     $s.entryColors = null;
     $s.entryIds = [];
     $s.advancedOptions = false;
@@ -333,6 +334,9 @@ export function initBallot(scope, http, sce, timeout) {
           $s.entryColors = candidates.map(function (entry) {
             return entry.color;
           });
+          $s.descriptions = candidates.map(function (entry) {
+            return entry.description || '';
+          });
           $s.entryIds = candidates.map(function (entry) {
             return entry.entry_id;
           });
@@ -399,7 +403,8 @@ export function initBallot(scope, http, sce, timeout) {
       name: $s.entries[idx],
       image: $s.images[idx] || '',
       hyperlink: decodeURIComponent($s.hyperlinks[idx] || ''),
-      color: $s.entryColors[idx] || null
+      color: $s.entryColors[idx] || null,
+      description: $s.descriptions[idx] || ''
     };
     $s.imagePreview = {};
     $('#edit-entry-modal').modal('show');
@@ -435,6 +440,7 @@ export function initBallot(scope, http, sce, timeout) {
     }
     $s.hyperlinks[idx] = href ? encodeURIComponent(href) : '';
     $s.entryColors[idx] = $s.editingEntry.color || '';
+    $s.descriptions[idx] = $s.editingEntry.description || '';
     $('#edit-entry-modal').modal('hide');
   };
 
@@ -852,6 +858,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.images.splice(idx, 1);
     $s.hyperlinks.splice(idx, 1);
     $s.entryColors.splice(idx, 1);
+    $s.descriptions.splice(idx, 1);
     if ($s.entryIds) $s.entryIds.splice(idx, 1);
   };
 
@@ -1023,6 +1030,7 @@ export function initBallot(scope, http, sce, timeout) {
         images: $s.images,
         hyperlinks: $s.hyperlinks,
         colors: $s.entryColors,
+        descriptions: $s.descriptions,
         entryIds: $s.entryIds || [],
         ballotId: $s.ballot.id
       }
@@ -1312,6 +1320,7 @@ export function initBallot(scope, http, sce, timeout) {
       $s.images.push('');
       $s.hyperlinks.push('');
       $s.entryColors.push('');
+      $s.descriptions.push('');
       if ($s.entryIds) $s.entryIds.push(null);
       $s.entryInput = '';
     }

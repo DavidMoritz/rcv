@@ -48,6 +48,7 @@ CREATE TABLE entries (
   image varchar(15600) NOT NULL DEFAULT '',
   color varchar(6) DEFAULT NULL,
   hyperlink varchar(1024) NOT NULL DEFAULT '',
+  description varchar(1024) DEFAULT NULL,
   withdrawnAt datetime DEFAULT NULL,
   withdrawnReason varchar(256) NOT NULL DEFAULT ''
 );

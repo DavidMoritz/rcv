@@ -18,6 +18,24 @@ class GetCandidatesTest extends ApiTestCase
         $this->assertEquals('test-key', $result['body']['ballot']['key']);
     }
 
+    public function testIncludesDescriptionField(): void
+    {
+        $ballotId = $this->seedBallot(['key' => 'desc-key', 'voteCutoff' => null]);
+        $this->seedEntries($ballotId, ['Alice', 'Bob']);
+
+        // Set a description on the first entry
+        $sth = $this->db->prepare("UPDATE entries SET description = 'A great candidate' WHERE ballotId = ? AND name = 'Alice'");
+        $sth->execute([$ballotId]);
+
+        $result = $this->callApi('get-candidates.php', [], ['key' => 'desc-key']);
+
+        $this->assertIsArray($result['body']);
+        $candidates = $result['body']['candidates'];
+        $this->assertArrayHasKey('description', $candidates[0]);
+        $this->assertEquals('A great candidate', $candidates[0]['description']);
+        $this->assertNull($candidates[1]['description']);
+    }
+
     public function testRequiresKey(): void
     {
         $result = $this->callApi('get-candidates.php', [], []);

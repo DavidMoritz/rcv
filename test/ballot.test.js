@@ -313,6 +313,7 @@ describe('editEntryModal image preview', () => {
       images: ['https://example.com/alice.png', ''],
       hyperlinks: ['', ''],
       entryColors: ['', ''],
+      descriptions: ['', ''],
       $watch: vi.fn(),
       $apply: vi.fn(function (fn) { fn(); })
     };
@@ -347,6 +348,7 @@ describe('previewImageUrl', () => {
       images: [''],
       hyperlinks: [''],
       entryColors: [''],
+      descriptions: [''],
       $watch: vi.fn(),
       $apply: vi.fn(function (fn) { fn(); })
     };
