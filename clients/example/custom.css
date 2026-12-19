@@ -1,0 +1,43 @@
+/* ==========================================================================
+   [Client Name] — Custom CSS
+   Override any default styles here. This file is loaded after the main
+   stylesheet on the client's subdomain.
+   ========================================================================== */
+
+/* -- Colors --
+   Set CSS custom properties to re-theme the entire app.
+   Uncomment and change values as needed.
+
+:root {
+  --primary: #336699;
+  --primary-light: #e8f0f8;
+  --primary-dark: #1a3d5c;
+}
+*/
+
+/* -- Logo --
+   Display a client logo in the site header.
+   Place logo.png in this directory and uncomment.
+
+body > .container:first-of-type::before {
+  content: '';
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 14px;
+  background: url('/img/client-logo.png') center / contain no-repeat;
+}
+*/
+
+/* -- Buttons --
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary-dark);
+}
+*/
+
+/* -- Landing page --
+.landing-header {
+  color: var(--primary-dark);
+}
+*/

@@ -10,6 +10,10 @@ lib
 *.orig
 *.log
 
+# Client overrides (per-client customizations, never committed)
+/clients/*
+!/clients/example/
+
 # Config files
 **/config.php
 **/config.prod.php

@@ -1,0 +1,20 @@
+{
+  "organization": {
+    "name": "Client Name",
+    "subdomain": "example",
+    "contactName": "",
+    "contactEmail": ""
+  },
+  "colors": {
+    "primary": "#336699",
+    "primary_light": "#e8f0f8",
+    "primary_dark": "#1a3d5c",
+    "accent": "#4a90c4",
+    "accent_light": "#f0f5fa"
+  },
+  "logo": "logo.png",
+  "landingHeader": "Ranked Choice Voting",
+  "landingParagraph": "Use ranked choice voting to make fair, representative decisions. Create a ballot, share the link, and let participants rank their choices.",
+  "wizardPassword": "",
+  "generatedAt": ""
+}
