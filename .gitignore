@@ -14,6 +14,9 @@ lib
 /clients/*
 !/clients/example/
 
+# Proposals
+/src/proposal/
+
 # Config files
 **/config.php
 **/config.prod.php
