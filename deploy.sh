@@ -133,7 +133,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(dirname "$0")"
-CLIENTS_DIR="$SCRIPT_DIR/.ai-workspace/clients"
+CLIENTS_DIR="$SCRIPT_DIR/clients"
 TEMPLATE_FILE="$SCRIPT_DIR/.ai-workspace/subdomain-business/client-config-template.js"
 
 # Build and deploy a single client subdomain
@@ -155,10 +155,15 @@ deploy_client() {
     echo ""
     echo "=== Building client: $CLIENT_NAME ==="
 
-    # 1. Copy main dist as base
+    # 1. Build with client overrides (or copy main dist if no page overrides)
     rm -rf "$DIST_CLIENT"
     mkdir -p "$(dirname "$DIST_CLIENT")"
-    cp -r "$SCRIPT_DIR/dist" "$DIST_CLIENT"
+    if [ -d "$CLIENT_DIR/pages" ]; then
+        CLIENT="$CLIENT_NAME" npx vite build 2>&1 | tail -1
+        cp -r "$SCRIPT_DIR/dist" "$DIST_CLIENT"
+    else
+        cp -r "$SCRIPT_DIR/dist" "$DIST_CLIENT"
+    fi
 
     # 2. Generate client-config.js from branding.json + template
     python3 -c "
@@ -185,20 +190,23 @@ with open('$DIST_CLIENT/client-config.js', 'w') as f:
 
     echo "  Generated client-config.js"
 
-    # 3. Copy client logo + generate favicons
-    if [ -f "$CLIENT_DIR/logo.png" ]; then
-        cp "$CLIENT_DIR/logo.png" "$DIST_CLIENT/img/client-logo.png"
-        magick "$CLIENT_DIR/logo.png" -resize 32x32 -gravity center -extent 32x32 "$DIST_CLIENT/favicon-32x32.png"
-        magick "$CLIENT_DIR/logo.png" -resize 16x16 -gravity center -extent 16x16 "$DIST_CLIENT/favicon-16x16.png"
-        magick "$CLIENT_DIR/logo.png" -resize 180x180 -gravity center -extent 180x180 "$DIST_CLIENT/apple-touch-icon.png"
-        magick "$CLIENT_DIR/logo.png" -resize 32x32 -gravity center -extent 32x32 "$DIST_CLIENT/favicon.ico"
-        echo "  Copied client logo + generated favicons"
+    # 3. Copy client images + generate favicons
+    if [ -d "$CLIENT_DIR/img" ]; then
+        cp -r "$CLIENT_DIR/img/." "$DIST_CLIENT/img/"
+        echo "  Copied client images ($(ls "$CLIENT_DIR/img" | wc -l | tr -d ' ') files)"
+    fi
+    if [ -f "$CLIENT_DIR/img/logo.png" ]; then
+        magick "$CLIENT_DIR/img/logo.png" -resize 32x32 -gravity center -extent 32x32 "$DIST_CLIENT/favicon-32x32.png"
+        magick "$CLIENT_DIR/img/logo.png" -resize 16x16 -gravity center -extent 16x16 "$DIST_CLIENT/favicon-16x16.png"
+        magick "$CLIENT_DIR/img/logo.png" -resize 180x180 -gravity center -extent 180x180 "$DIST_CLIENT/apple-touch-icon.png"
+        magick "$CLIENT_DIR/img/logo.png" -resize 32x32 -gravity center -extent 32x32 "$DIST_CLIENT/favicon.ico"
+        echo "  Generated favicons from logo"
     fi
 
     # 4. Copy branding wizard + logo into branding/ directory
     mkdir -p "$DIST_CLIENT/branding"
-    if [ -f "$CLIENT_DIR/logo.png" ]; then
-        cp "$CLIENT_DIR/logo.png" "$DIST_CLIENT/branding/logo.png"
+    if [ -f "$CLIENT_DIR/img/logo.png" ]; then
+        cp "$CLIENT_DIR/img/logo.png" "$DIST_CLIENT/branding/logo.png"
     fi
     cp "$BRANDING_FILE" "$DIST_CLIENT/branding/branding.json"
 

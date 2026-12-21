@@ -17,7 +17,7 @@
 
 /* -- Logo --
    Display a client logo in the site header.
-   Place logo.png in this directory and uncomment.
+   Place logo.png in img/ directory and uncomment.
 
 body > .container:first-of-type::before {
   content: '';
@@ -25,7 +25,7 @@ body > .container:first-of-type::before {
   width: 100px;
   height: 100px;
   margin: 0 auto 14px;
-  background: url('/img/client-logo.png') center / contain no-repeat;
+  background: url('/img/logo.png') center / contain no-repeat;
 }
 */
 
