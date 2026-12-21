@@ -51,6 +51,11 @@ if (!empty($_POST['hideDetails']))
 else
 	$hideDetails = 0;
 
+if (!empty($_POST['privateResults']))
+	$privateResults = intval($_POST['privateResults']);
+else
+	$privateResults = 0;
+
 if (!empty($_POST['showGraph']))
 	$showGraph = intval($_POST['showGraph']);
 else
@@ -117,9 +122,9 @@ if (!empty($errors)) {
 	$sth->execute();
 	$query = "
 		INSERT INTO
-			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`, `bottomsUp`)
+			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `privateResults`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`, `bottomsUp`)
 		VALUES
-			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :allowGrouping, :bordaActive, :bottomsUp)";
+			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :privateResults, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :allowGrouping, :bordaActive, :bottomsUp)";
 
 	$sth = $dbh->prepare($query);
 	$sth->bindValue(':name', $_POST['name'], PDO::PARAM_STR);
@@ -134,6 +139,7 @@ if (!empty($errors)) {
 	$sth->bindValue(':allowCustom', $allowCustom, PDO::PARAM_INT);
 	$sth->bindValue(':hideNames', $hideNames, PDO::PARAM_INT);
 	$sth->bindValue(':hideDetails', $hideDetails, PDO::PARAM_INT);
+	$sth->bindValue(':privateResults', $privateResults, PDO::PARAM_INT);
 	$sth->bindValue(':showGraph', $showGraph, PDO::PARAM_INT);
 	$sth->bindValue(':maxVotes', $maxVotes, PDO::PARAM_INT);
 	$sth->bindValue(':kickbackUrl', $kickbackUrl, ($kickbackUrl === null ? PDO::PARAM_NULL : PDO::PARAM_STR));

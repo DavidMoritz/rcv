@@ -11,7 +11,7 @@ if(!empty($key)) {
 	$ballotQuery = "
 		SELECT
 			id, name AS 'ballotName', positions, register, resultsRelease, voteCutoff,
-			hideNames, hideDetails, allowCustom, showGraph, tieBreak, graphUpdated,
+			hideNames, hideDetails, privateResults, allowCustom, showGraph, tieBreak, graphUpdated,
 			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug
 		FROM ballots
 		WHERE `key` = :key

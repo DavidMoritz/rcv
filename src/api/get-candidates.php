@@ -11,7 +11,7 @@ if(!empty($key)) {
 	$ballotQuery = "
 		SELECT
 			b.id, b.key, b.name, b.positions, b.register, b.resultsRelease, b.voteCutoff,
-			b.hideNames, b.hideDetails, b.allowCustom, b.showGraph, b.kickbackUrl, b.iframeUrl,
+			b.hideNames, b.hideDetails, b.privateResults, b.allowCustom, b.showGraph, b.kickbackUrl, b.iframeUrl,
 			b.oneDeviceOneVote, b.isSecure, b.orderedEntries, b.allowGrouping, b.createdBy,
 			CASE WHEN b.iframeUrl = 'custom' THEN CAST(b.customHtml AS CHAR) ELSE NULL END AS customHtml
 		FROM ballots b

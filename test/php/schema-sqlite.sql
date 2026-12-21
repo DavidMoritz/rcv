@@ -12,6 +12,7 @@ CREATE TABLE ballots (
   maxVotes smallint DEFAULT 0,
   hideNames tinyint NOT NULL DEFAULT 0,
   hideDetails tinyint DEFAULT 0,
+  privateResults tinyint DEFAULT 0,
   tieBreak varchar(24) NOT NULL DEFAULT 'weighted',
   voteCutoff datetime DEFAULT NULL,
   resultsRelease datetime DEFAULT NULL,

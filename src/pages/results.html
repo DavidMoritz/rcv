@@ -41,7 +41,11 @@
         </div>
       </div>
     </div>
-    <div ng-show="final" data-testid="results-final">
+    <div ng-show="final && privateResults" class="text-center" style="padding: 40px 0">
+      <h3>Results are private</h3>
+      <p>The owner of this ballot has made the results private. Log in if you are the ballot owner.</p>
+    </div>
+    <div ng-show="final && !privateResults" data-testid="results-final">
       <div ng-if="!bordaActive">
         <div ng-show="elected[0].image" class="pull-right">
           <img ng-src="{{elected[0].image}}" class="winner-image" alt="{{elected[0].name}}" />

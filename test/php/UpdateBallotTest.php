@@ -103,15 +103,17 @@ class UpdateBallotTest extends ApiTestCase
 
         $this->callApi('update-ballot.php', $this->validUpdateData($ballotId, [
             'hideNames'        => 1,
+            'privateResults'   => 1,
             'oneDeviceOneVote' => 1,
             'isSecure'         => 1,
             'allowCustom'      => 1,
         ]));
 
-        $sth = $this->db->prepare("SELECT hideNames, oneDeviceOneVote, isSecure, allowCustom FROM ballots WHERE id = ?");
+        $sth = $this->db->prepare("SELECT hideNames, privateResults, oneDeviceOneVote, isSecure, allowCustom FROM ballots WHERE id = ?");
         $sth->execute([$ballotId]);
         $row = $sth->fetch(PDO::FETCH_ASSOC);
         $this->assertEquals(1, (int) $row['hideNames']);
+        $this->assertEquals(1, (int) $row['privateResults']);
         $this->assertEquals(1, (int) $row['oneDeviceOneVote']);
         $this->assertEquals(1, (int) $row['isSecure']);
         $this->assertEquals(1, (int) $row['allowCustom']);

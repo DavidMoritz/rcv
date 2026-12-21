@@ -263,6 +263,7 @@ mainApp.controller('MainCtrl', [
       secure: { voterCode: '' },
       profileTab: 'standard',
       hideDetails: false,
+      privateResults: false,
       rcvisSlug: '',
       uniqueCode: '',
       zipCode: '',
@@ -410,6 +411,7 @@ mainApp.controller('MainCtrl', [
           $s.ballot.allowCustom = !!parseInt(ballot.allowCustom);
           $s.ballot.hideNames = !!parseInt(ballot.hideNames);
           $s.ballot.hideDetails = !!parseInt(ballot.hideDetails);
+          $s.ballot.privateResults = !!parseInt(ballot.privateResults);
           $s.ballot.showGraph = !!parseInt(ballot.showGraph);
           $s.ballot.oneDeviceOneVote = !!parseInt(ballot.oneDeviceOneVote);
           $s.ballot.isSecure = !!parseInt(ballot.isSecure);
@@ -688,6 +690,7 @@ mainApp.controller('MainCtrl', [
         $s.graphUpdatedLocal = ballot.graphUpdated
           ? moment.utc(ballot.graphUpdated).local().format('MMM D, YYYY h:mm a')
           : null;
+        $s.privateResults = ballot.privateResults == 1 && !loggedIn;
         $s.hideDetails = hideDetails && !loggedIn && !$s.ballotIsSecure;
         $s.hidePromptResults = hideDetails && !loggedIn;
         $s.voterNames = [];

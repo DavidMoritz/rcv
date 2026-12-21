@@ -242,7 +242,7 @@
     <div ng-show="thanks" data-testid="accessible-vote-thanks">
       <h1>Vote: {{ballot.name}}</h1>
       <h2>Thank you for voting!</h2>
-      <p ng-if="resultsReady">
+      <p ng-if="resultsReady && !ballot.privateResults">
         <a href="/results/{{shortcode}}">View the results</a>
       </p>
       <p ng-if="ballot.isSecure && !resultsReady">

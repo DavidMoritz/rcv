@@ -46,6 +46,9 @@ if (!empty($_POST['hideNames']))
 if (isset($_POST['hideDetails']))
 	$setParts[] = "hideDetails = :hideDetails";
 
+if (isset($_POST['privateResults']))
+	$setParts[] = "privateResults = :privateResults";
+
 if (!empty($_POST['allowCustom']))
 	$setParts[] = "allowCustom = :allowCustom";
 
@@ -117,6 +120,9 @@ if (!empty($errors)) {
 
 	if (isset($_POST['hideDetails']))
 		$sth->bindValue(':hideDetails', intval($_POST['hideDetails']), PDO::PARAM_INT);
+
+	if (isset($_POST['privateResults']))
+		$sth->bindValue(':privateResults', intval($_POST['privateResults']), PDO::PARAM_INT);
 
 	if (!empty($_POST['allowCustom']))
 		$sth->bindValue(':allowCustom', $_POST['allowCustom'], PDO::PARAM_INT);
