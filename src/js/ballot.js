@@ -173,6 +173,7 @@ export function initBallot(scope, http, sce, timeout) {
       allowCustom: 0,
       oneDeviceOneVote: 0,
       orderedEntries: 0,
+      bubbleVoting: 0,
       bordaActive: '0',
       bottomsUp: '0',
       tieBreak: 'weighted',
@@ -310,6 +311,7 @@ export function initBallot(scope, http, sce, timeout) {
     $s.ballot.showGraph = ballot.showGraph == 1;
     $s.ballot.oneDeviceOneVote = ballot.oneDeviceOneVote == 1;
     $s.ballot.orderedEntries = ballot.orderedEntries == 1;
+    $s.ballot.bubbleVoting = ballot.bubbleVoting == 1;
     $s.ballot.kickbackUrl = ballot.kickbackUrl || '';
     $s.ballot.useCustomHtml = (ballot.iframeUrl === 'custom');
     $s.ballot.iframeUrl = ballot.iframeUrl || '';

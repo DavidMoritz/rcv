@@ -416,6 +416,7 @@ mainApp.controller('MainCtrl', [
           $s.ballot.oneDeviceOneVote = !!parseInt(ballot.oneDeviceOneVote);
           $s.ballot.isSecure = !!parseInt(ballot.isSecure);
           $s.ballot.orderedEntries = !!parseInt(ballot.orderedEntries);
+          $s.ballot.bubbleVoting = !!parseInt(ballot.bubbleVoting);
           $s.ballot.allowGrouping = !!parseInt(ballot.allowGrouping);
           if ($s.ballot.isSecure && $loc.$$search.code) {
             $s.secure.voterCode = $loc.$$search.code;
@@ -446,6 +447,16 @@ mainApp.controller('MainCtrl', [
               hideDesc: entry.hideDesc == 1 ? 1 : 0
             };
           });
+          // Initialize bubble grid state if enabled
+          if ($s.ballot.bubbleVoting) {
+            $s.gridSelections = {};
+            $s.gridRanks = [];
+            for (var r = 1; r <= $s.originalCandidates.length; r++) {
+              $s.gridRanks.push(r);
+            }
+            $s.gridSummary = [];
+          }
+
           if ($s.activeLink !== 'accessible-vote') {
             $s.activeLink = $loc.$$search.key ? 'code' : 'vote';
           }
@@ -1526,6 +1537,26 @@ mainApp.controller('MainCtrl', [
       $s.candidates = $s.ballot.orderedEntries
         ? $s.originalCandidates.slice()
         : _.shuffle($s.originalCandidates);
+    };
+
+    $s.onBubbleClick = function (candidateId, rank) {
+      // Auto-deselect: remove this candidate from any other rank
+      angular.forEach($s.gridSelections, function (id, r) {
+        if (id === candidateId && parseInt(r) !== rank) {
+          delete $s.gridSelections[r];
+        }
+      });
+      // Rebuild summary (collapse gaps)
+      $s.gridSummary = [];
+      for (var r = 1; r <= $s.gridRanks.length; r++) {
+        var id = $s.gridSelections[r];
+        if (id) {
+          var entry = $s.originalCandidates.find(function (c) { return c.id === id; });
+          if (entry) $s.gridSummary.push(entry);
+        }
+      }
+      // Update candidates array for submitVote()
+      $s.candidates = $s.gridSummary.slice();
     };
 
     $s.submitVote = function () {

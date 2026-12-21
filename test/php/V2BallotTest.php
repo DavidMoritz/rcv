@@ -26,7 +26,7 @@ class V2BallotTest extends ApiTestCase
         $this->assertSame(1, (int) $ballot['positions']);
         $this->assertSame('weighted', $ballot['tieBreak']);
         $this->assertSame(1, (int) $ballot['maxVotes']);
-        foreach (['requireSignIn', 'register', 'allowCustom', 'hideNames', 'hideDetails', 'privateResults', 'showGraph', 'oneDeviceOneVote', 'isSecure', 'orderedEntries', 'allowGrouping', 'bordaActive', 'bottomsUp'] as $field) {
+        foreach (['requireSignIn', 'register', 'allowCustom', 'hideNames', 'hideDetails', 'privateResults', 'showGraph', 'oneDeviceOneVote', 'isSecure', 'orderedEntries', 'bubbleVoting', 'allowGrouping', 'bordaActive', 'bottomsUp'] as $field) {
             $this->assertSame(0, (int) $ballot[$field], $field . ' must keep the basic-ballot default');
         }
 

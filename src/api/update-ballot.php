@@ -79,6 +79,9 @@ if (isset($_POST['allowGrouping']))
 if (isset($_POST['bordaActive']))
 	$setParts[] = "bordaActive = :bordaActive";
 
+if (isset($_POST['bubbleVoting']))
+	$setParts[] = "bubbleVoting = :bubbleVoting";
+
 if (isset($_POST['bottomsUp']))
 	$setParts[] = "bottomsUp = :bottomsUp";
 
@@ -153,6 +156,9 @@ if (!empty($errors)) {
 
 	if (isset($_POST['bordaActive']))
 		$sth->bindValue(':bordaActive', intval($_POST['bordaActive']), PDO::PARAM_INT);
+
+	if (isset($_POST['bubbleVoting']))
+		$sth->bindValue(':bubbleVoting', intval($_POST['bubbleVoting']), PDO::PARAM_INT);
 
 	if (isset($_POST['bottomsUp']))
 		$sth->bindValue(':bottomsUp', intval($_POST['bottomsUp']), PDO::PARAM_INT);

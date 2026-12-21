@@ -107,9 +107,10 @@ class UpdateBallotTest extends ApiTestCase
             'oneDeviceOneVote' => 1,
             'isSecure'         => 1,
             'allowCustom'      => 1,
+            'bubbleVoting'     => 1,
         ]));
 
-        $sth = $this->db->prepare("SELECT hideNames, privateResults, oneDeviceOneVote, isSecure, allowCustom FROM ballots WHERE id = ?");
+        $sth = $this->db->prepare("SELECT hideNames, privateResults, oneDeviceOneVote, isSecure, allowCustom, bubbleVoting FROM ballots WHERE id = ?");
         $sth->execute([$ballotId]);
         $row = $sth->fetch(PDO::FETCH_ASSOC);
         $this->assertEquals(1, (int) $row['hideNames']);
@@ -117,6 +118,7 @@ class UpdateBallotTest extends ApiTestCase
         $this->assertEquals(1, (int) $row['oneDeviceOneVote']);
         $this->assertEquals(1, (int) $row['isSecure']);
         $this->assertEquals(1, (int) $row['allowCustom']);
+        $this->assertEquals(1, (int) $row['bubbleVoting']);
     }
 
     public function testUpdatesBordaActive(): void

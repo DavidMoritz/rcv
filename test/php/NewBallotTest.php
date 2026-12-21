@@ -73,12 +73,13 @@ class NewBallotTest extends ApiTestCase
             'hideNames'       => 1,
             'privateResults'  => 1,
             'oneDeviceOneVote' => 1,
+            'bubbleVoting'    => 1,
         ]);
 
         $result = $this->callApi('new-ballot.php', $data);
 
         $ballotId = (int) $result['raw'];
-        $sth = $this->db->prepare("SELECT tieBreak, register, allowCustom, hideNames, privateResults, oneDeviceOneVote FROM ballots WHERE id = ?");
+        $sth = $this->db->prepare("SELECT tieBreak, register, allowCustom, hideNames, privateResults, oneDeviceOneVote, bubbleVoting FROM ballots WHERE id = ?");
         $sth->execute([$ballotId]);
         $row = $sth->fetch(PDO::FETCH_ASSOC);
 
@@ -88,6 +89,7 @@ class NewBallotTest extends ApiTestCase
         $this->assertEquals(1, (int) $row['hideNames']);
         $this->assertEquals(1, (int) $row['privateResults']);
         $this->assertEquals(1, (int) $row['oneDeviceOneVote']);
+        $this->assertEquals(1, (int) $row['bubbleVoting']);
     }
 
     public function testMissingMultipleFieldsReturnsAllErrors(): void

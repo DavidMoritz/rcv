@@ -101,6 +101,11 @@ if (!empty($_POST['bottomsUp']))
 else
 	$bottomsUp = 0;
 
+if (!empty($_POST['bubbleVoting']))
+	$bubbleVoting = 1;
+else
+	$bubbleVoting = 0;
+
 $codeCount = 0;
 if ($isSecure && !empty($_POST['codeCount']))
 	$codeCount = min(intval($_POST['codeCount']), 500);
@@ -122,9 +127,9 @@ if (!empty($errors)) {
 	$sth->execute();
 	$query = "
 		INSERT INTO
-			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `privateResults`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `allowGrouping`, `bordaActive`, `bottomsUp`)
+			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `privateResults`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `bubbleVoting`, `allowGrouping`, `bordaActive`, `bottomsUp`)
 		VALUES
-			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :privateResults, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :allowGrouping, :bordaActive, :bottomsUp)";
+			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :privateResults, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :bubbleVoting, :allowGrouping, :bordaActive, :bottomsUp)";
 
 	$sth = $dbh->prepare($query);
 	$sth->bindValue(':name', $_POST['name'], PDO::PARAM_STR);
@@ -147,6 +152,7 @@ if (!empty($errors)) {
 	$sth->bindValue(':oneDeviceOneVote', $oneDeviceOneVote, PDO::PARAM_INT);
 	$sth->bindValue(':isSecure', $isSecure, PDO::PARAM_INT);
 	$sth->bindValue(':orderedEntries', $orderedEntries, PDO::PARAM_INT);
+	$sth->bindValue(':bubbleVoting', $bubbleVoting, PDO::PARAM_INT);
 	$sth->bindValue(':allowGrouping', $allowGrouping, PDO::PARAM_INT);
 	$sth->bindValue(':bordaActive', $bordaActive, PDO::PARAM_INT);
 	$sth->bindValue(':bottomsUp', $bottomsUp, PDO::PARAM_INT);

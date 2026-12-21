@@ -51,6 +51,7 @@ CREATE TABLE `ballots` (
   `oneDeviceOneVote` tinyint(1) NOT NULL DEFAULT '0',
   `isSecure` tinyint(1) NOT NULL DEFAULT '0',
   `orderedEntries` tinyint(1) NOT NULL DEFAULT '0',
+  `bubbleVoting` tinyint(1) NOT NULL DEFAULT '0',
   `allowGrouping` tinyint(1) NOT NULL DEFAULT '0',
   `bordaActive` tinyint(1) NOT NULL DEFAULT '0',
   `bottomsUp` tinyint(1) NOT NULL DEFAULT '0',

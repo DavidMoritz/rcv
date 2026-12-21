@@ -27,6 +27,7 @@ CREATE TABLE ballots (
   oneDeviceOneVote tinyint NOT NULL DEFAULT 0,
   isSecure tinyint NOT NULL DEFAULT 0,
   orderedEntries tinyint NOT NULL DEFAULT 0,
+  bubbleVoting tinyint NOT NULL DEFAULT 0,
   allowGrouping tinyint NOT NULL DEFAULT 0,
   bordaActive tinyint NOT NULL DEFAULT 0,
   bottomsUp tinyint NOT NULL DEFAULT 0,
