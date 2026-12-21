@@ -115,19 +115,21 @@
                                     <th>Shortcode</th>
                                     <th>Owner</th>
                                     <th title="Multiple Positions">&#x1F3C6;</th>
-                                    <th title="Voter Names Required">&#x270D;</th>
                                     <th title="Voting Cutoff">&#x23F0;</th>
-                                    <th title="Results Release">&#x1F4C5;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
                                     <th title="Voter Grouping">&#x1F4CB;</th>
+                                    <th title="Bubble Grid Voting">&#x26AB;</th>
                                     <th title="Has Image">&#x1F5BC;</th>
                                     <th title="Has Color">&#x1F3A8;</th>
                                     <th title="Has Hyperlink">&#x1F517;</th>
+                                    <th title="Has Description">&#x1F4DD;</th>
                                     <th title="Ordered Entries">&#x1F522;</th>
                                     <th title="RCVis Graph">&#x1F4CA;</th>
                                     <th title="Borda Count">&#x1F9EE;</th>
+                                    <th title="Bottoms-Up Allocation">&#x2B06;</th>
+                                    <th title="Private Results">&#x1F6AB;</th>
                                     <th title="Kickback URL">&#x267B;</th>
                                     <th title="Iframe URL">&#x1F5D4;</th>
                                     <th>Votes</th>
@@ -136,7 +138,7 @@
                                 </tr>
                             </thead>
                             <tbody id="recentActiveTableBody">
-                                <tr><td colspan="23" class="text-center">Loading...</td></tr>
+                                <tr><td colspan="25" class="text-center">Loading...</td></tr>
                             </tbody>
                         </table>
                         <div class="text-center" id="loadMoreContainer" style="display:none">
@@ -159,19 +161,21 @@
                                     <th>Shortcode</th>
                                     <th>Owner</th>
                                     <th title="Multiple Positions">&#x1F3C6;</th>
-                                    <th title="Voter Names Required">&#x270D;</th>
                                     <th title="Voting Cutoff">&#x23F0;</th>
-                                    <th title="Results Release">&#x1F4C5;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
                                     <th title="Voter Grouping">&#x1F4CB;</th>
+                                    <th title="Bubble Grid Voting">&#x26AB;</th>
                                     <th title="Has Image">&#x1F5BC;</th>
                                     <th title="Has Color">&#x1F3A8;</th>
                                     <th title="Has Hyperlink">&#x1F517;</th>
+                                    <th title="Has Description">&#x1F4DD;</th>
                                     <th title="Ordered Entries">&#x1F522;</th>
                                     <th title="RCVis Graph">&#x1F4CA;</th>
                                     <th title="Borda Count">&#x1F9EE;</th>
+                                    <th title="Bottoms-Up Allocation">&#x2B06;</th>
+                                    <th title="Private Results">&#x1F6AB;</th>
                                     <th title="Kickback URL">&#x267B;</th>
                                     <th title="Iframe URL">&#x1F5D4;</th>
                                     <th>Votes</th>
@@ -180,7 +184,7 @@
                                 </tr>
                             </thead>
                             <tbody id="popularTableBody">
-                                <tr><td colspan="23" class="text-center">Loading...</td></tr>
+                                <tr><td colspan="25" class="text-center">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -475,7 +479,7 @@
     function renderRankedBallots(tbodyId, ballots, showRank) {
         var tbody = document.getElementById(tbodyId);
         if (ballots.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="23" class="text-center text-muted">No ballots found</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="25" class="text-center text-muted">No ballots found</td></tr>';
             return;
         }
         var green = '<span style="color:#5cb85c">\u2713</span>';
@@ -488,7 +492,7 @@
                 ? { month: 'short', day: 'numeric', year: 'numeric' }
                 : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
             var created = b.timeCreated ? new Date(b.timeCreated.replace(' ', 'T') + 'Z').toLocaleString([], dateOpts) : '-';
-            var bold = (b.voteCount || 0) >= 10 || b.isSecure == 1 || b.bordaActive == 1 || b.kickbackUrl || b.iframeUrl;
+            var bold = (b.voteCount || 0) >= 10 || b.isSecure == 1 || b.bottomsUp == 1 || b.bubbleVoting == 1 || b.kickbackUrl || b.iframeUrl;
             var o = bold ? '<strong>' : '';
             var c = bold ? '</strong>' : '';
             return '<tr>' +
@@ -497,19 +501,21 @@
                 '<td><a href="/results/' + encodeURIComponent(b.key) + '" target="_blank"><code>' + o + escapeHtml(b.key) + c + '</code></a></td>' +
                 '<td>' + o + ((b.ownerName || b.createdBy) && (b.ownerName || b.createdBy) !== 'guest' ? escapeHtml(b.ownerName || b.createdBy) : '') + c + '</td>' +
                 '<td>' + (b.positions > 1 ? green : '') + '</td>' +
-                '<td>' + (b.register == 2 ? greenBold : b.register > 0 ? green : '') + '</td>' +
                 '<td>' + (b.voteCutoff ? green : '') + '</td>' +
-                '<td>' + (b.resultsRelease ? green : '') + '</td>' +
                 '<td>' + (b.oneDeviceOneVote == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.isSecure == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.allowCustom == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.allowGrouping == 1 ? blue : '') + '</td>' +
+                '<td>' + (b.bubbleVoting == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.hasImage > 0 ? orange : '') + '</td>' +
                 '<td>' + (b.hasColor > 0 ? orange : '') + '</td>' +
                 '<td>' + (b.hasHyperlink > 0 ? orange : '') + '</td>' +
+                '<td>' + (b.hasDescription > 0 ? orange : '') + '</td>' +
                 '<td>' + (b.orderedEntries == 1 ? orange : '') + '</td>' +
                 '<td>' + (b.showGraph == 1 ? orange : '') + '</td>' +
                 '<td>' + (b.bordaActive == 1 ? red : '') + '</td>' +
+                '<td>' + (b.bottomsUp == 1 ? red : '') + '</td>' +
+                '<td>' + (b.privateResults == 1 ? red : '') + '</td>' +
                 '<td>' + (b.kickbackUrl ? red : '') + '</td>' +
                 '<td>' + (b.iframeUrl ? red : '') + '</td>' +
                 '<td><strong>' + (b.voteCount || 0) + '</strong></td>' +

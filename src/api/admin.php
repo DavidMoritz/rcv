@@ -234,14 +234,15 @@ switch ($action) {
             // Check new ballots since last check
             $stmt = $dbh->prepare("
                 SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
-                    b.positions, b.register, b.voteCutoff, b.resultsRelease,
-                    b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                    b.positions, b.voteCutoff,
+                    b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                     u.username as ownerName,
                     COUNT(v.vote_id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,
                     COALESCE(ec.hasImage, 0) as hasImage,
                     COALESCE(ec.hasColor, 0) as hasColor,
-                    COALESCE(ec.hasHyperlink, 0) as hasHyperlink
+                    COALESCE(ec.hasHyperlink, 0) as hasHyperlink,
+                    COALESCE(ec.hasDescription, 0) as hasDescription
                 FROM ballots b
                 LEFT JOIN users u ON b.createdBy = u.id
                 LEFT JOIN votes v ON v.ballotId = b.id
@@ -249,7 +250,8 @@ switch ($action) {
                     SELECT ballotId, COUNT(*) as entryCount,
                         SUM(image != '') as hasImage,
                         SUM(color IS NOT NULL AND color != '') as hasColor,
-                        SUM(hyperlink != '') as hasHyperlink
+                        SUM(hyperlink != '') as hasHyperlink,
+                        SUM(description IS NOT NULL AND description != '') as hasDescription
                     FROM entries GROUP BY ballotId
                 ) ec ON ec.ballotId = b.id
                 WHERE b.timeCreated > :lastChecked
@@ -271,14 +273,15 @@ switch ($action) {
                 $placeholders = implode(',', array_fill(0, count($cachedIds), '?'));
                 $stmt = $dbh->prepare("
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
-                        b.positions, b.register, b.voteCutoff, b.resultsRelease,
-                        b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                        b.positions, b.voteCutoff,
+                        b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                         u.username as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
                         COALESCE(ec.hasImage, 0) as hasImage,
                         COALESCE(ec.hasColor, 0) as hasColor,
-                        COALESCE(ec.hasHyperlink, 0) as hasHyperlink
+                        COALESCE(ec.hasHyperlink, 0) as hasHyperlink,
+                        COALESCE(ec.hasDescription, 0) as hasDescription
                     FROM ballots b
                     LEFT JOIN users u ON b.createdBy = u.id
                     LEFT JOIN votes v ON v.ballotId = b.id
@@ -286,7 +289,8 @@ switch ($action) {
                         SELECT ballotId, COUNT(*) as entryCount,
                             SUM(image != '') as hasImage,
                             SUM(color IS NOT NULL AND color != '') as hasColor,
-                            SUM(hyperlink != '') as hasHyperlink
+                            SUM(hyperlink != '') as hasHyperlink,
+                            SUM(description IS NOT NULL AND description != '') as hasDescription
                         FROM entries GROUP BY ballotId
                     ) ec ON ec.ballotId = b.id
                     WHERE b.id IN ($placeholders)
@@ -307,14 +311,15 @@ switch ($action) {
                 $placeholders = implode(',', array_fill(0, count($cachedIds), '?'));
                 $stmt = $dbh->prepare("
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
-                        b.positions, b.register, b.voteCutoff, b.resultsRelease,
-                        b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                        b.positions, b.voteCutoff,
+                        b.oneDeviceOneVote, b.isSecure, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                         u.username as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
                         COALESCE(ec.hasImage, 0) as hasImage,
                         COALESCE(ec.hasColor, 0) as hasColor,
-                        COALESCE(ec.hasHyperlink, 0) as hasHyperlink
+                        COALESCE(ec.hasHyperlink, 0) as hasHyperlink,
+                        COALESCE(ec.hasDescription, 0) as hasDescription
                     FROM ballots b
                     LEFT JOIN users u ON b.createdBy = u.id
                     LEFT JOIN votes v ON v.ballotId = b.id
@@ -322,7 +327,8 @@ switch ($action) {
                         SELECT ballotId, COUNT(*) as entryCount,
                             SUM(image != '') as hasImage,
                             SUM(color IS NOT NULL AND color != '') as hasColor,
-                            SUM(hyperlink != '') as hasHyperlink
+                            SUM(hyperlink != '') as hasHyperlink,
+                            SUM(description IS NOT NULL AND description != '') as hasDescription
                         FROM entries GROUP BY ballotId
                     ) ec ON ec.ballotId = b.id
                     WHERE b.id IN ($placeholders)
@@ -384,14 +390,16 @@ switch ($action) {
                     COALESCE(ec.entryCount, 0) as entryCount,
                     COALESCE(ec.hasImage, 0) as hasImage,
                     COALESCE(ec.hasColor, 0) as hasColor,
-                    COALESCE(ec.hasHyperlink, 0) as hasHyperlink
+                    COALESCE(ec.hasHyperlink, 0) as hasHyperlink,
+                    COALESCE(ec.hasDescription, 0) as hasDescription
                 FROM ballots b
                 LEFT JOIN users u ON b.createdBy = u.id
                 LEFT JOIN (
                     SELECT ballotId, COUNT(*) as entryCount,
                         SUM(image != '') as hasImage,
                         SUM(color IS NOT NULL AND color != '') as hasColor,
-                        SUM(hyperlink != '') as hasHyperlink
+                        SUM(hyperlink != '') as hasHyperlink,
+                        SUM(description IS NOT NULL AND description != '') as hasDescription
                     FROM entries GROUP BY ballotId
                 ) ec ON ec.ballotId = b.id
                 WHERE LOWER(b.name) NOT LIKE '% test %'
