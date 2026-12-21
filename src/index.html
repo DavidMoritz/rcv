@@ -100,43 +100,8 @@
 
   <body ng-cloak ng-controller="MainCtrl">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div class="container" ng-hide="activeLink == 'accessible-vote'">
-      <h2 class="no-print">Ranked Choice Voting App</h2>
-      <h3 class="no-print">A better way of voting</h3>
-    </div>
-    <nav role="navigation" class="navbar-fairvote navbar" ng-hide="activeLink == 'accessible-vote'">
-      <div class="container">
-        <div class="row">
-          <div class="navbar-header">
-            <button
-              type="button"
-              data-toggle="collapse"
-              data-target="#navbar"
-              aria-expanded="false"
-              class="navbar-toggle collapsed"
-            >
-              <span class="sr-only">Toggle navigation</span><span class="icon-bar"></span
-              ><span class="icon-bar"></span><span class="icon-bar"></span>
-            </button>
-          </div>
-          <div id="navbar" class="collapse navbar-collapse">
-            <ul class="nav navbar-nav">
-              <li
-                ng-repeat="nav in navItems"
-                ng-class="{'active': nav.link == activeLink}"
-                ng-hide="nav.hide"
-              >
-                <a href="/{{nav.link}}" ng-click="navigate(nav.link)"
-                  >{{nav.text}}<span ng-if="nav.link == activeLink" class="sr-only"
-                    >(current)</span
-                  ></a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </nav>
+<!-- include: pages/header.html -->
+<!-- include: pages/navbar.html -->
     <main id="main-content" class="container" tabindex="-1">
 <!-- include: pages/register.html -->
 <!-- include: pages/home.html -->
@@ -152,21 +117,7 @@
 <!-- include: pages/manage.html -->
 <!-- include: pages/custom-html-editor.html -->
 <!-- include: pages/results-detail.html -->
-      <footer ng-hide="activeLink == 'accessible-vote'">
-        <a class="float-right pull-right" href="https://paypal.me/rankedchoices" target="_blank"
-          >🧸 Buy me a bear?</a
-        >
-        <small
-          >&copy; 2016-2026 Ranked Choices Vote Calculator &bull;
-          <a href="https://rankedchoices.com/privacy-policy.html" target="_blank"
-            >Privacy Policy</a
-          >
-          &bull;
-          <a href="https://rankedchoices.com/terms-of-service.html" target="_blank"
-            >Terms of Service</a
-          ></small
-        >
-      </footer>
+<!-- include: pages/footer.html -->
     </main>
 <!-- include: modals/edit-entry-modal.html -->
 <!-- include: modals/dup-ballot-modal.html -->
