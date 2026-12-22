@@ -343,6 +343,7 @@ mainApp.controller('MainCtrl', [
         $s.bordaActive = false;
         $s.bordaResults = null;
         $s.bordaTeaser = null;
+        $s.voterLookup = { code: '', loading: false, error: '', result: null, displayCode: '' };
         $s.errors = {};
       }
     };
@@ -605,6 +606,50 @@ mainApp.controller('MainCtrl', [
       });
     };
 
+    $s.lookupVote = function () {
+      var lookup = $s.voterLookup;
+      var code = (lookup.code || '').trim();
+      if (code.length !== 6) {
+        lookup.error = 'Please enter a 6-character voter code.';
+        return;
+      }
+      lookup.loading = true;
+      lookup.error = '';
+      lookup.result = null;
+      var key = $s.shortcode || $s.ballot.key;
+      $http.get('/api/lookup-vote.php?key=' + key + '&code=' + encodeURIComponent(code) + '&t=' + Date.now()).then(function (resp) {
+        lookup.loading = false;
+        if (resp.data.errors && resp.data.errors.code) {
+          lookup.error = resp.data.errors.code;
+          return;
+        }
+        var d = resp.data.data;
+        // Build local entry map from response
+        var entryMap = {};
+        (d.entries || []).forEach(function (e) {
+          entryMap[e.entry_id] = e;
+        });
+        // Resolve IDs to names
+        var ranked = (d.voteIds || []).map(function (id) {
+          var entry = entryMap[id];
+          return entry ? entry.name : '(unknown)';
+        });
+        lookup.displayCode = code.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i');
+        lookup.result = {
+          ranked: ranked,
+          date: d.date_created ? moment.utc(d.date_created).local().format('MMM D, YYYY h:mm a') : null
+        };
+      }, function () {
+        lookup.loading = false;
+        lookup.error = 'Something went wrong. Please try again.';
+      });
+    };
+
+    $s.clearVoterLookup = function () {
+      $s.voterLookup.error = '';
+      $s.voterLookup.result = null;
+    };
+
     $s.getResults = function () {
       var key = $s.shortcode || $s.ballot.key;
       var fullParam = $s.patchRcvis ? '&full=1' : '';
@@ -649,7 +694,7 @@ mainApp.controller('MainCtrl', [
           var now = moment();
           var resultsDate = ballot.resultsRelease ? moment.tz(ballot.resultsRelease, 'Zulu') : null;
           var voteCutoffDate = ballot.voteCutoff ? moment.tz(ballot.voteCutoff, 'Zulu') : null;
-          $s.voteClosed = !voteCutoffDate || voteCutoffDate < now;
+          $s.voteClosed = voteCutoffDate && voteCutoffDate < now;
           var ownerParam = $loc.$$search.owner;
           var loggedIn =
             $s.user.id == ballot.createdBy ||
@@ -806,7 +851,7 @@ mainApp.controller('MainCtrl', [
         var now = moment();
         var resultsDate = ballot.resultsRelease ? moment.tz(ballot.resultsRelease, 'Zulu') : null;
         var voteCutoffDate = ballot.voteCutoff ? moment.tz(ballot.voteCutoff, 'Zulu') : null;
-        $s.voteClosed = !voteCutoffDate || voteCutoffDate < now;
+        $s.voteClosed = voteCutoffDate && voteCutoffDate < now;
         var createdBy = ballot.createdBy;
         $s.ballotCreatedBy = createdBy;
         $s.ballotId = ballot.id;

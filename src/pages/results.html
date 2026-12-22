@@ -215,7 +215,44 @@
           <i class="fa fa-print"></i> Print
         </button>
       </div>
-      <h4>Voting URL: {{canonicalBallotUrl(shortcode)}}</h4>
+      <h4 ng-show="!voteClosed">Voting URL: {{canonicalBallotUrl(shortcode)}}</h4>
+      <h4 ng-show="voteClosed">Results URL: {{canonicalResultsUrl(shortcode)}}</h4>
+
+      <!-- Voter lookup for secure elections with 100+ votes -->
+      <div ng-show="ballotIsSecure && voteCount >= 50" class="no-print" style="background: #f5f5f5; border-radius: 6px; padding: 16px 20px; margin: 16px 0; max-width: 420px">
+        <div style="font-weight: 600; margin-bottom: 8px">Look up your vote</div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <input
+            type="text"
+            class="form-control voter-code"
+            ng-model="voterLookup.code"
+            ng-change="clearVoterLookup()"
+            ng-keypress="$event.keyCode === 13 && lookupVote()"
+            placeholder="Enter your 6-character code"
+            maxlength="6"
+            style="max-width: 240px"
+          />
+          <button class="btn btn-default" ng-click="lookupVote()" ng-disabled="voterLookup.loading">
+            <i ng-show="voterLookup.loading" class="fa fa-spinner fa-spin"></i>
+            {{voterLookup.loading ? 'Looking up...' : 'Look up'}}
+          </button>
+        </div>
+        <p ng-show="voterLookup.error" class="text-danger" style="margin-top: 8px; margin-bottom: 0">
+          {{voterLookup.error}}
+        </p>
+        <div ng-show="voterLookup.result" style="margin-top: 12px">
+          <div style="font-weight: 600; margin-bottom: 4px">
+            Vote for code <span class="voter-code" style="font-size: 14px">{{voterLookup.displayCode}}</span>:
+          </div>
+          <ol style="margin-bottom: 4px; padding-left: 24px">
+            <li ng-repeat="name in voterLookup.result.ranked">{{name}}</li>
+          </ol>
+          <div ng-show="voterLookup.result.date" class="text-muted" style="font-size: 12px">
+            Cast on {{voterLookup.result.date}}
+          </div>
+        </div>
+      </div>
+
       <p
         ng-show="user.id && ballotCreatedBy == 'guest'"
         class="text-muted no-print"
