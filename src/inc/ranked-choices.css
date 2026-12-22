@@ -373,6 +373,60 @@
   .print-together { break-inside: avoid; }
   #iframe-house { break-inside: avoid; }
 }
+/* Social sign-in */
+.btn-social-google {
+  border: 1px solid #dadce0;
+  background: #fff;
+  color: #3c4043;
+  font-size: 15px;
+  padding: 10px 16px;
+  font-weight: 500;
+  text-align: center;
+  max-width: 400px;
+}
+.btn-social-google:hover, .btn-social-google:focus {
+  background: #f7f8f8;
+  border-color: #c6c9cc;
+  color: #3c4043;
+}
+.btn-social-github {
+  border: 1px solid #24292e;
+  background: #24292e;
+  color: #fff;
+  font-size: 15px;
+  padding: 10px 16px;
+  font-weight: 500;
+  text-align: center;
+  max-width: 400px;
+  margin-top: 8px;
+}
+.btn-social-github:hover, .btn-social-github:focus {
+  background: #2f363d;
+  border-color: #2f363d;
+  color: #fff;
+}
+.social-divider {
+  text-align: center;
+  margin: 18px 0;
+  position: relative;
+  max-width: 400px;
+}
+.social-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #ddd;
+}
+.social-divider span {
+  background: #fff;
+  padding: 0 12px;
+  position: relative;
+  color: #999;
+  font-size: 13px;
+}
+
 @media print and (orientation: portrait) {
   #iframe-house iframe {
     transform: scale(0.75);

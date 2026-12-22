@@ -54,6 +54,9 @@ switch ($action) {
         $stmt = $dbh->query("SELECT COUNT(*) as count FROM users");
         $data['totalUsers'] = (int)$stmt->fetchColumn();
 
+        $stmt = $dbh->query("SELECT COUNT(DISTINCT user_id) FROM social_logins");
+        $data['totalSocialLogins'] = (int)$stmt->fetchColumn();
+
         $stmt = $dbh->query("SELECT COUNT(*) as count FROM user_badges");
         $data['totalBadges'] = (int)$stmt->fetchColumn();
 

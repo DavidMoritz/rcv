@@ -14,7 +14,6 @@ class DeleteUsersTest extends ApiTestCase
 
         $result = $this->callApi('delete-users.php', [
             'userId'       => $userId,
-            'username'     => 'alice',
             'confirmation' => 'secret',
         ]);
 
@@ -32,7 +31,6 @@ class DeleteUsersTest extends ApiTestCase
 
         $result = $this->callApi('delete-users.php', [
             'userId'       => $userId,
-            'username'     => 'alice',
             'confirmation' => 'wrongpassword',
         ]);
 
@@ -44,45 +42,68 @@ class DeleteUsersTest extends ApiTestCase
         $this->assertEquals(1, (int) $sth->fetchColumn(), 'User should not be deleted');
     }
 
-    public function testOAuthUserConfirmsWithUsername(): void
+    public function testOAuthUserWithUsernameConfirmsWithUsername(): void
     {
-        // OAuth users have no password — confirmation must match username
+        // OAuth users with a username but no password — confirmation must match username
         $userId = $this->seedUser(['username' => 'oauthuser', 'password' => '']);
 
         $result = $this->callApi('delete-users.php', [
             'userId'       => $userId,
-            'username'     => 'oauthuser',
             'confirmation' => 'oauthuser',
         ]);
 
         $this->assertTrue($result['body']['data']['success']);
     }
 
+    public function testOAuthUserWithNullUsernameConfirmsWithUserId(): void
+    {
+        // OAuth users with NULL username — confirmation must match userId
+        $userId = $this->seedUser(['username' => null, 'password' => null]);
+        $this->seedSocialLogin($userId, 'Google', 'google-123');
+
+        $result = $this->callApi('delete-users.php', [
+            'userId'       => $userId,
+            'confirmation' => (string) $userId,
+        ]);
+
+        $this->assertTrue($result['body']['data']['success']);
+
+        // Verify social_logins cleaned up
+        $sth = $this->db->prepare("SELECT COUNT(*) FROM social_logins WHERE user_id = ?");
+        $sth->execute([$userId]);
+        $this->assertEquals(0, (int) $sth->fetchColumn(), 'Social logins should be deleted');
+    }
+
+    public function testOAuthUserDeletionCleansSocialLogins(): void
+    {
+        $userId = $this->seedUser(['username' => 'linked', 'password' => 'pw']);
+        $this->seedSocialLogin($userId, 'Google', 'g-456');
+
+        $result = $this->callApi('delete-users.php', [
+            'userId'       => $userId,
+            'confirmation' => 'pw',
+        ]);
+
+        $this->assertTrue($result['body']['data']['success']);
+
+        $sth = $this->db->prepare("SELECT COUNT(*) FROM social_logins WHERE user_id = ?");
+        $sth->execute([$userId]);
+        $this->assertEquals(0, (int) $sth->fetchColumn());
+    }
+
     public function testRequiresUserId(): void
     {
         $result = $this->callApi('delete-users.php', [
-            'username'     => 'alice',
             'confirmation' => 'secret',
         ]);
 
         $this->assertArrayHasKey('userId', $result['body']['errors']);
     }
 
-    public function testRequiresUsername(): void
-    {
-        $result = $this->callApi('delete-users.php', [
-            'userId'       => 1,
-            'confirmation' => 'secret',
-        ]);
-
-        $this->assertArrayHasKey('username', $result['body']['errors']);
-    }
-
     public function testRequiresConfirmation(): void
     {
         $result = $this->callApi('delete-users.php', [
             'userId'   => 1,
-            'username' => 'alice',
         ]);
 
         $this->assertArrayHasKey('confirmation', $result['body']['errors']);
@@ -92,7 +113,6 @@ class DeleteUsersTest extends ApiTestCase
     {
         $result = $this->callApi('delete-users.php', [
             'userId'       => 99999,
-            'username'     => 'ghost',
             'confirmation' => 'anything',
         ]);
 
@@ -106,7 +126,6 @@ class DeleteUsersTest extends ApiTestCase
 
         $this->callApi('delete-users.php', [
             'userId'       => $userId,
-            'username'     => 'alice',
             'confirmation' => 'pw',
         ]);
 

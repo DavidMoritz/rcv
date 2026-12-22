@@ -143,19 +143,32 @@ CREATE TABLE `ballot_management_tokens` (
 
 CREATE TABLE `users` (
   `id` bigint NOT NULL,
-  `username` varchar(64) NOT NULL,
+  `username` varchar(64) DEFAULT NULL,
   `createdAt` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
   `email` varchar(64) DEFAULT NULL,
   `image` varchar(256) DEFAULT NULL,
   `role` varchar(64) DEFAULT NULL,
   `clearance` smallint NOT NULL DEFAULT '0',
-  `password` varchar(64) NOT NULL DEFAULT '',
+  `password` varchar(64) DEFAULT NULL,
   `rcvisInfo` text DEFAULT NULL,
   `badgesChecked` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+
+
+
+# Dump of table social_logins
+# ------------------------------------------------------------
+
+CREATE TABLE `social_logins` (
+  `user_id` bigint NOT NULL,
+  `provider` varchar(32) NOT NULL,
+  `provider_id` varchar(128) NOT NULL,
+  PRIMARY KEY (`provider`, `provider_id`),
+  KEY `user_idx` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 

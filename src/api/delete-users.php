@@ -7,36 +7,36 @@ $data = [];
 $errors = [];
 
 $userId = isset($_POST['userId']) ? $_POST['userId'] : null;
-$username = isset($_POST['username']) ? $_POST['username'] : null;
 $confirmation = isset($_POST['confirmation']) ? $_POST['confirmation'] : null;
 
 if (empty($userId)) {
     $errors['userId'] = 'User ID is required';
-}
-if (empty($username)) {
-    $errors['username'] = 'Username is required';
 }
 if (empty($confirmation) && $confirmation !== '0') {
     $errors['confirmation'] = 'Confirmation is required';
 }
 
 if (empty($errors)) {
-    // Verify user exists with matching id + username
-    $sth = $dbh->prepare("SELECT id, username, password FROM users WHERE id = :id AND username = :username LIMIT 1");
-    $sth->execute([':id' => $userId, ':username' => $username]);
+    // Verify user exists
+    $sth = $dbh->prepare("SELECT id, username, password FROM users WHERE id = :id LIMIT 1");
+    $sth->execute([':id' => $userId]);
     $user = $sth->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
         $errors['user'] = 'User not found';
     } else {
-        // Verify confirmation: password hash for password users, username for OAuth users
+        // Verify confirmation: password hash for password users, username or
+        // userId string for OAuth users (who may have NULL username)
         $valid = false;
         if (!empty($user['password'])) {
             // Password-based account: confirmation must match stored hash
             $valid = ($confirmation === $user['password']);
-        } else {
-            // OAuth account: confirmation must match username
+        } elseif (!empty($user['username'])) {
+            // Has username but no password: confirmation must match username
             $valid = ($confirmation === $user['username']);
+        } else {
+            // OAuth account with no username: confirmation must match userId
+            $valid = ($confirmation === (string) $user['id']);
         }
 
         if (!$valid) {
@@ -44,6 +44,10 @@ if (empty($errors)) {
         } else {
             // Orphan user's ballots so they remain accessible
             $sth = $dbh->prepare("UPDATE ballots SET createdBy = 'guest' WHERE createdBy = :userId");
+            $sth->execute([':userId' => $userId]);
+
+            // Delete social logins
+            $sth = $dbh->prepare("DELETE FROM social_logins WHERE user_id = :userId");
             $sth->execute([':userId' => $userId]);
 
             // Delete the user

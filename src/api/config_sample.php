@@ -9,6 +9,29 @@ define('DB', 'rcv_db');
 
 $adminPassword = 'b****************9';
 
+// Social sign-in (HybridAuth)
+// Google: https://console.cloud.google.com/apis/credentials
+// GitHub: https://github.com/settings/developers
+$socialAuth = [
+    'callback' => 'https://rankedchoices.com/api/auth-social.php',
+    'providers' => [
+        'Google' => [
+            'enabled' => true,
+            'keys' => [
+                'id' => 'your-google-client-id',
+                'secret' => 'your-google-client-secret'
+            ]
+        ],
+        'GitHub' => [
+            'enabled' => true,
+            'keys' => [
+                'id' => 'your-github-client-id',
+                'secret' => 'your-github-client-secret'
+            ]
+        ]
+    ]
+];
+
 ####	CONNECT TO THE DATABASE		######
 try {
 	$dbh = new PDO('mysql:host=' . SERVER . ';dbname=' . DB, USERNAME, PASSWORD, array(PDO::ATTR_PERSISTENT => true));

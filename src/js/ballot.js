@@ -219,6 +219,7 @@ export function initBallot(scope, http, sce, timeout) {
         if (banner) {
           $s.profileBanner = banner;
         }
+        if ($s.checkSocialLoginAlert) $s.checkSocialLoginAlert();
       });
 
       // Fetch user badges

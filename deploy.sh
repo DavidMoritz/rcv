@@ -289,6 +289,10 @@ else
     echo "Running tests..."
     npm test
 
+    # Install PHP dependencies
+    echo "Installing PHP dependencies..."
+    (cd src/api && php composer.phar install --no-dev --no-interaction 2>&1 | tail -1)
+
     # Build
     echo "Building production assets..."
     npm run build

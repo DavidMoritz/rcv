@@ -142,7 +142,6 @@ class DeleteUserTest extends ApiTestCase
 
         $this->assertNotEmpty($result['body']['errors']);
         $this->assertArrayHasKey('userId', $result['body']['errors']);
-        $this->assertArrayHasKey('username', $result['body']['errors']);
         $this->assertArrayHasKey('confirmation', $result['body']['errors']);
     }
 

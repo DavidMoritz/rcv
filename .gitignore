@@ -34,6 +34,8 @@ lib
 
 # Composer
 /vendor/
+src/api/vendor/
+src/api/composer.phar
 composer.lock
 
 # PHPUnit

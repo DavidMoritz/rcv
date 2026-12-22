@@ -82,6 +82,7 @@
                 <div class="stat-box">
                     <h2 id="statUsers">-</h2>
                     <p>Total Users</p>
+                    <p class="text-muted" style="margin: 0; font-size: 13px"><span id="statSocialLogins">-</span> with social sign-in</p>
                     <p class="stat-change" id="changeUsers"></p>
                 </div>
             </div>
@@ -354,6 +355,7 @@
                 document.getElementById('statBallots').textContent = stats.totalBallots.toLocaleString();
                 document.getElementById('statVotes').textContent = stats.totalVotes.toLocaleString();
                 document.getElementById('statUsers').textContent = stats.totalUsers.toLocaleString();
+                document.getElementById('statSocialLogins').textContent = (stats.totalSocialLogins || 0).toLocaleString();
                 document.getElementById('statBadges').textContent = stats.totalBadges.toLocaleString();
 
                 var prev = JSON.parse(localStorage.getItem('adminStats') || 'null');

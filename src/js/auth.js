@@ -1,13 +1,36 @@
-import { setCookie } from './utils/cookies.js';
+import { getCookie, setCookie } from './utils/cookies.js';
 import { trickVote } from './utils/helpers.js';
 
 var $s, $http, $loc, resetNav;
+
+/**
+ * Read and clear a one-time cookie (used for OAuth redirect messages).
+ */
+function consumeCookie(name) {
+  var val = getCookie(name);
+  if (val) {
+    setCookie({ name: name, value: '', days: -1 });
+    try { val = decodeURIComponent(val); } catch (e) {}
+  }
+  return val;
+}
 
 export function initAuth(scope, http, loc, resetNavFn) {
   $s = scope;
   $http = http;
   $loc = loc;
   resetNav = resetNavFn;
+
+  // Read one-time social auth feedback cookies
+  $s.socialError = consumeCookie('socialError');
+  $s.socialSuccess = consumeCookie('socialSuccess');
+
+  // Optimistically set linked flags from success cookie (before async fetch returns)
+  if ($s.socialSuccess && $s.user) {
+    if ($s.socialSuccess.indexOf('Google') !== -1) $s.user.hasGoogle = true;
+    if ($s.socialSuccess.indexOf('GitHub') !== -1) $s.user.hasGitHub = true;
+    if ($s.user.id) localStorage.setItem('dismissedSocialSignIn_' + $s.user.id, '1');
+  }
 
   // After page refresh, user is restored from cookies with only id/name.
   // Fetch rcvisInfo so graph features work without re-logging in.
@@ -20,6 +43,54 @@ export function initAuth(scope, http, loc, resetNavFn) {
   } else {
     // Already have rcvisInfo (fresh login) — resolve immediately
     $s.rcvisInfoReady = null;
+  }
+
+  $s.fetchLinkedProviders = function () {
+    if (!$s.user || !$s.user.id) return;
+    $http.get('/api/get-linked-providers.php?userId=' + $s.user.id + '&t=' + Date.now()).then(function (resp) {
+      if (resp.data && resp.data.data) {
+        var providers = resp.data.data.providers || [];
+        $s.user.hasGoogle = $s.user.hasGoogle || providers.indexOf('Google') !== -1;
+        $s.user.hasGitHub = $s.user.hasGitHub || providers.indexOf('GitHub') !== -1;
+        $s.user.hasPassword = resp.data.data.hasPassword;
+
+        // Auto-dismiss if they already have a social login linked
+        if ($s.user.hasGoogle || $s.user.hasGitHub) {
+          $s.dismissSocialLoginAlert();
+        }
+      }
+    });
+  };
+
+  // Show "new feature" alert for social sign-in if not auto-dismissed (per-user)
+  $s.showSocialLoginAlert = false;
+
+  function socialAlertKey() {
+    return 'dismissedSocialSignIn_' + ($s.user && $s.user.id);
+  }
+
+  $s.checkSocialLoginAlert = function () {
+    if (localStorage.getItem(socialAlertKey())) return;
+    if ($s.allBallots && $s.allBallots.length < 6) {
+      localStorage.setItem(socialAlertKey(), '1');
+      return;
+    }
+    $s.showSocialLoginAlert = true;
+  };
+
+  $s.dismissSocialLoginAlert = function () {
+    $s.showSocialLoginAlert = false;
+    localStorage.setItem(socialAlertKey(), '1');
+  };
+
+  $s.scrollToSignInMethods = function () {
+    var el = document.getElementById('sign-in-methods');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Fetch linked social providers for the profile page
+  if ($s.user && $s.user.id) {
+    $s.fetchLinkedProviders();
   }
 
   $s.loginForm = function () {
@@ -51,10 +122,10 @@ export function initAuth(scope, http, loc, resetNavFn) {
                 userId: loggedInUser.id
               })
               .then(function () {
-                setUser(loggedInUser, 'profile');
+                $s.updateUser(loggedInUser, 'profile');
               });
           } else {
-            setUser(loggedInUser, 'profile');
+            $s.updateUser(loggedInUser, 'profile');
           }
           var cookieDays = $s.login.remember ? 30 : undefined;
           setCookie({ days: cookieDays, name: 'loginId', value: resp.data[0].id });
@@ -103,10 +174,10 @@ export function initAuth(scope, http, loc, resetNavFn) {
                     userId: newUser.id
                   })
                   .then(function () {
-                    setUser(newUser, 'profile');
+                    $s.updateUser(newUser, 'profile');
                   });
               } else {
-                setUser(newUser, 'create');
+                $s.updateUser(newUser, 'create');
               }
             } else {
               alert('Registration failed: ' + (response.data.error || 'Unknown error'));
@@ -312,24 +383,33 @@ export function initAuth(scope, http, loc, resetNavFn) {
     $s.deleteAccountConfirmation = '';
     $s.deleteAccountError = null;
     $s.deleteAccountLoading = false;
-    $s.deleteAccountOAuthMode = false;
+    // Auto-detect OAuth mode: if user has no password, default to OAuth mode
+    $s.deleteAccountOAuthMode = !$s.user.hasPassword;
     $('#delete-account-modal').modal('show');
   };
 
   $s.deleteAccountSubmit = function () {
+    if ($s.deleteAccountOAuthMode && $s.deleteAccountConfirmation !== 'DELETE') {
+      $s.deleteAccountError = 'Please type DELETE to confirm.';
+      return;
+    }
+
     $s.deleteAccountLoading = true;
     $s.deleteAccountError = null;
 
-    var confirmation = $s.deleteAccountOAuthMode
-      ? $s.deleteAccountConfirmation
-      : ($s.deleteAccountConfirmation + 'My RCV salt').hashCode();
+    var confirmation;
+    if ($s.deleteAccountOAuthMode) {
+      // OAuth user: send userId as confirmation (server expects this)
+      confirmation = String($s.user.id);
+    } else {
+      confirmation = ($s.deleteAccountConfirmation + 'My RCV salt').hashCode();
+    }
 
     $http({
       method: 'POST',
       url: '/api/delete-users.php',
       data: {
         userId: $s.user.id,
-        username: $s.user.name,
         confirmation: String(confirmation)
       }
     }).then(
@@ -363,6 +443,9 @@ export function initAuth(scope, http, loc, resetNavFn) {
         }
       });
     }
+
+    // Fetch linked providers for profile page
+    $s.fetchLinkedProviders();
 
     if (nav) {
       $s.navigate(nav);

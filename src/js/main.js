@@ -32,6 +32,20 @@ import {
   isLegacyBallotPath
 } from './utils/ballot-links.js';
 
+/**
+ * Global setUser function — updates Angular scope with user data.
+ * Called from cookie-restore (.run block) and from auth.js login/register flows.
+ */
+function setUser(user, nav) {
+  if (window.$s) {
+    window.$s.updateUser(user, nav);
+  } else {
+    setTimeout(function () {
+      setUser(user, nav);
+    }, 500);
+  }
+}
+
 /* Iframe auto-resize: hosted pages can postMessage their height */
 window.addEventListener('message', function (e) {
   if (e.data && e.data.iframeHeight) {
@@ -67,30 +81,6 @@ mainApp.run([
   }
 ]);
 
-function onSignIn(googleUser) {
-  var profile = googleUser.getBasicProfile();
-  console.log('ID: ' + profile.getId()); // Do not send to your backend! Use an ID token instead.
-  console.log('Name: ' + profile.getName());
-  console.log('Image URL: ' + profile.getImageUrl());
-  console.log('Email: ' + profile.getEmail());
-  setUser({
-    id: profile.getId(),
-    name: profile.getName(),
-    email: profile.getEmail(),
-    image: profile.getImageUrl()
-  });
-}
-
-window.fbAsyncInit = function () {
-  FB.init({
-    appId: '916767641776363',
-    xfbml: true,
-    version: 'v2.5'
-  });
-  FB.getLoginStatus(function (response) {
-    statusChangeCallback(response);
-  });
-};
 
 $(document).on('click', '[data-delete-vote]', function () {
   if (
@@ -101,13 +91,6 @@ $(document).on('click', '[data-delete-vote]', function () {
   }
 });
 
-// (function(d, s, id){
-// 	var js, fjs = d.getElementsByTagName(s)[0];
-// 	if (d.getElementById(id)) {return;}
-// 	js = d.createElement(s); js.id = id;
-// 	js.src = '//connect.facebook.net/en_US/sdk.js';
-// 	fjs.parentNode.insertBefore(js, fjs);
-// }(document, 'script', 'facebook-jssdk'));
 mainApp.controller('MainCtrl', [
   '$scope',
   '$location',

@@ -17,6 +17,11 @@
            tooltip-trigger="'mouseenter'"></i>
       </span>
     </h3>
+    <div ng-show="showSocialLoginAlert" class="alert alert-info" style="margin-top: 15px">
+      <button type="button" class="close" ng-click="dismissSocialLoginAlert()">&times;</button>
+      <strong>New:</strong> <span style="margin-right: 6px">Social sign-in is here! Link your Google or GitHub account for faster, password-free access.</span>
+      <a href ng-click="scrollToSignInMethods()" style="white-space: nowrap">Link now <i class="fa fa-arrow-down"></i></a>
+    </div>
     <div ng-if="profileBanner" class="profile-trophy-banner">
       <div class="trophy-icon">
         <i class="fa fa-trophy"></i>
@@ -195,6 +200,36 @@
           <i class="fa fa-bar-chart"></i> Manage RCVis
         </a>
       </div>
+    </div>
+    <hr />
+    <h4 id="sign-in-methods">Sign-in Methods</h4>
+    <div style="margin-bottom: 15px">
+      <span ng-show="user.hasPassword" class="label label-success" style="margin-right: 10px">
+        <i class="fa fa-key"></i> Password
+      </span>
+      <span ng-show="user.hasGoogle" class="label label-success" style="margin-right: 10px">
+        <i class="fa fa-google"></i> Google linked
+      </span>
+      <a ng-hide="user.hasGoogle" target="_self" href="/api/auth-social.php?provider=Google&link={{user.id}}"
+         class="btn btn-default btn-sm" style="margin-right: 10px">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="14" height="14" style="vertical-align: text-bottom; margin-right: 4px" />
+        Link Google Account
+      </a>
+      <span ng-show="user.hasGitHub" class="label label-success" style="margin-right: 10px">
+        <i class="fa fa-github"></i> GitHub linked
+      </span>
+      <a ng-hide="user.hasGitHub" target="_self" href="/api/auth-social.php?provider=GitHub&link={{user.id}}"
+         class="btn btn-default btn-sm">
+        <i class="fa fa-github"></i> Link GitHub Account
+      </a>
+    </div>
+    <div ng-show="socialSuccess" class="alert alert-success" style="margin-bottom: 15px">
+      {{socialSuccess}}
+      <button type="button" class="close" ng-click="socialSuccess = null">&times;</button>
+    </div>
+    <div ng-show="socialError" class="alert alert-danger" style="margin-bottom: 15px">
+      {{socialError}}
+      <button type="button" class="close" ng-click="socialError = null">&times;</button>
     </div>
     <hr />
     <button class="btn btn-danger btn-sm" ng-click="showDeleteAccount()">Delete Account</button>

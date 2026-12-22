@@ -25,19 +25,19 @@
                 class="form-control"
                 placeholder="Your password"
               />
-              <!--<p class="help-block">
-                <a href ng-click="deleteAccountOAuthMode = true">I signed in with Google/Facebook</a>
-              </p>-->
+              <p ng-show="user.hasGoogle" class="help-block">
+                <a href ng-click="deleteAccountOAuthMode = true">I signed in with Google</a>
+              </p>
             </div>
             <div class="form-group" ng-show="deleteAccountOAuthMode">
-              <label>Enter your username to confirm</label>
+              <label>Type <strong>DELETE</strong> to confirm</label>
               <input
                 type="text"
                 ng-model="deleteAccountConfirmation"
                 class="form-control"
-                placeholder="Your username"
+                placeholder="DELETE"
               />
-              <p class="help-block">
+              <p ng-show="user.hasPassword" class="help-block">
                 <a href ng-click="deleteAccountOAuthMode = false">I have a password</a>
               </p>
             </div>

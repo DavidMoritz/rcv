@@ -84,18 +84,26 @@ CREATE INDEX ballot_management_token_ballot_id ON ballot_management_tokens (ball
 
 CREATE TABLE users (
   id bigint NOT NULL,
-  username varchar(64) NOT NULL,
+  username varchar(64) DEFAULT NULL,
   createdAt datetime DEFAULT NULL,
   email varchar(64) DEFAULT NULL,
   image varchar(256) DEFAULT NULL,
   role varchar(64) DEFAULT NULL,
   clearance smallint NOT NULL DEFAULT 0,
-  password varchar(64) NOT NULL DEFAULT '',
+  password varchar(64) DEFAULT NULL,
   rcvisInfo text DEFAULT NULL,
   badgesChecked datetime DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE (username)
 );
+
+CREATE TABLE social_logins (
+  user_id bigint NOT NULL,
+  provider varchar(32) NOT NULL,
+  provider_id varchar(128) NOT NULL,
+  PRIMARY KEY (provider, provider_id)
+);
+CREATE INDEX user_idx ON social_logins (user_id);
 
 CREATE TABLE user_badges (
   user_id bigint NOT NULL,
