@@ -69,14 +69,11 @@ mainApp.run([
   function ($rootScope) {
     $rootScope.mc = mc;
     if (getCookie('loginId')) {
-      setUser(
-        {
-          id: getCookie('loginId'),
-          name: getCookie('loginName'),
-          clearance: getCookie('loginClearance') || 0
-        },
-        'profile'
-      );
+      setUser({
+        id: getCookie('loginId'),
+        name: getCookie('loginName'),
+        clearance: getCookie('loginClearance') || 0
+      });
     }
   }
 ]);

@@ -218,7 +218,12 @@ export function initBallot(scope, http, sce, timeout) {
         var banner = PROFILE_BANNERS[$s.user.id];
         if (banner) {
           $s.profileBanner = banner;
+          $s.profileBannerDismissed = !!localStorage.getItem('dismissedProfileBanner_' + $s.user.id);
         }
+        $s.dismissProfileBanner = function () {
+          $s.profileBannerDismissed = true;
+          localStorage.setItem('dismissedProfileBanner_' + $s.user.id, '1');
+        };
         if ($s.checkSocialLoginAlert) $s.checkSocialLoginAlert();
       });
 

@@ -22,7 +22,8 @@
       <strong>New:</strong> <span style="margin-right: 6px">Social sign-in is here! Link your Google or GitHub account for faster, password-free access.</span>
       <a href ng-click="scrollToSignInMethods()" style="white-space: nowrap">Link now <i class="fa fa-arrow-down"></i></a>
     </div>
-    <div ng-if="profileBanner" class="profile-trophy-banner">
+    <div ng-if="profileBanner && !profileBannerDismissed" class="profile-trophy-banner" style="position: relative">
+      <button type="button" class="close" ng-click="dismissProfileBanner()" style="position: absolute; top: 8px; right: 12px">&times;</button>
       <div class="trophy-icon">
         <i class="fa fa-trophy"></i>
       </div>
