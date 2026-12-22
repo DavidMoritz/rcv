@@ -1,0 +1,1 @@
+ALTER TABLE ballots MODIFY COLUMN updatedAt datetime DEFAULT (UTC_TIMESTAMP());

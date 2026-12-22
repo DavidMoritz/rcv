@@ -40,12 +40,13 @@ if(!empty($voteId)) {
     $sth->bindValue(':voteId', $voteId, PDO::PARAM_INT);
     $sth->execute();
     $results=$sth->fetchAll(PDO::FETCH_ASSOC);
-  // Update graph.
+  // Update graph and clear cached results.
     $query2 = "
       UPDATE
         `ballots`
       SET
-        `graphUpdated` = NULL
+        `graphUpdated` = NULL,
+        `cachedResult` = NULL
       WHERE
         `key` = :ballotShortcode
 		AND NOT EXISTS (

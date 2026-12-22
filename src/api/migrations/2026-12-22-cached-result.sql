@@ -1,0 +1,1 @@
+ALTER TABLE ballots ADD COLUMN cachedResult TEXT DEFAULT NULL;

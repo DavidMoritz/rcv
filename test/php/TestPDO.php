@@ -35,6 +35,16 @@ class TestPDO extends PDO
             $query = preg_replace('/\s+ON\s+DUPLICATE\s+KEY\s+UPDATE\s+\w+\s*=\s*\w+/i', '', $query);
         }
 
+        // Rewrite TIMESTAMPDIFF(MINUTE, col, UTC_TIMESTAMP()) → (strftime('%s','now') - strftime('%s', col)) / 60
+        $query = preg_replace_callback(
+            '/TIMESTAMPDIFF\s*\(\s*MINUTE\s*,\s*(\w+)\s*,\s*UTC_TIMESTAMP\(\)\s*\)/i',
+            function ($m) {
+                $col = $m[1];
+                return "(strftime('%s','now') - strftime('%s', $col)) / 60";
+            },
+            $query
+        );
+
         // Rewrite DATE_SUB(NOW()|UTC_TIMESTAMP(), INTERVAL ...) → datetime('now', '-...')
         $query = preg_replace_callback(
             '/DATE_SUB\s*\(\s*(?:NOW|UTC_TIMESTAMP)\(\)\s*,\s*INTERVAL\s+(\d+)\s+(\w+)\s*\)/i',

@@ -140,8 +140,8 @@ if (!empty($errors)) {
 	}
 	$sth->execute();
 
-	// Update ballot's updatedAt timestamp for badge filtering
-	$dbh->prepare("UPDATE ballots SET updatedAt = UTC_TIMESTAMP() WHERE id = :id")
+	// Update ballot's updatedAt timestamp for badge filtering and clear cached results
+	$dbh->prepare("UPDATE ballots SET updatedAt = UTC_TIMESTAMP(), cachedResult = NULL WHERE id = :id")
 		->execute([':id' => $id]);
 }
 ?>

@@ -12,7 +12,8 @@ if(!empty($key)) {
 		SELECT
 			id, name AS 'ballotName', positions, register, resultsRelease, voteCutoff,
 			hideNames, hideDetails, privateResults, allowCustom, showGraph, tieBreak, graphUpdated,
-			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug
+			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug,
+			TIMESTAMPDIFF(MINUTE, updatedAt, UTC_TIMESTAMP()) AS minutesSinceUpdate, cachedResult
 		FROM ballots
 		WHERE `key` = :key
 	";
@@ -29,6 +30,19 @@ if(!empty($key)) {
 		}
 
 		$ballotId = $ballot['id'];
+		$fullData = isset($_GET['full']) && $_GET['full'] == '1';
+
+		// Return cached result if available and full data not requested
+		if (!$fullData && !empty($ballot['cachedResult'])) {
+			$cachedResult = json_decode($ballot['cachedResult'], true);
+			unset($ballot['cachedResult']);
+			print json_encode([
+				'ballot' => $ballot,
+				'cachedResult' => $cachedResult
+			]);
+			exit;
+		}
+		unset($ballot['cachedResult']);
 
 		// Fetch votes (vote data only, no ballot metadata on each row)
 		$voteQuery = "

@@ -9,6 +9,7 @@
 import { getCookie, getDeviceToken } from './utils/cookies.js';
 import { trickVote, truncateName } from './utils/helpers.js';
 import { computeBorda } from './utils/borda.js';
+import { shouldCacheResults } from './utils/cache-helpers.js';
 import { moveCandidate } from './utils/move-candidate.js';
 import mc from './utils/mc.js';
 import VoteFactory, { initScope } from './factories/vote-factory.js';
@@ -488,10 +489,10 @@ mainApp.controller('MainCtrl', [
       setTimeout(function () {
         const iframe = document.createElement('iframe');
         const cacheBust = $s.graphUpdated ? $s.graphUpdated.replace(/\D/g, '') : Date.now();
-        const listSize = $s.jsonObj.results.length
+        const listSize = $s.jsonObj && $s.jsonObj.results && $s.jsonObj.results.length
           ? Object.keys($s.jsonObj.results[0].tally).length
           : 0;
-        const dynamicHeight = listSize || $s.roundnum || $s.ids.length;
+        const dynamicHeight = listSize || $s.roundnum || ($s.ids && $s.ids.length) || 0;
         const house = document.getElementById('iframe-house');
 
         iframe.id = 'iframe-' + cacheBust;
@@ -592,9 +593,22 @@ mainApp.controller('MainCtrl', [
       $s.getResults();
     };
 
+    $s.loadFullDetails = function () {
+      var key = $s.shortcode || $s.ballot.key;
+      $s.loadingDetails = true;
+      $s._autoShowDetails = true;
+      $http.get('/api/get-votes.php?key=' + key + '&full=1&t=' + Date.now()).then(function (resp) {
+        $s.loadingDetails = false;
+        if (typeof resp.data == 'string' || !resp.data.votes) return;
+        $s._cachedMode = false;
+        $s._processFullResults(resp.data);
+      });
+    };
+
     $s.getResults = function () {
       var key = $s.shortcode || $s.ballot.key;
-      $http.get('/api/get-votes.php?key=' + key + '&t=' + Date.now()).then(function (resp) {
+      var fullParam = $s.patchRcvis ? '&full=1' : '';
+      $http.get('/api/get-votes.php?key=' + key + fullParam + '&t=' + Date.now()).then(function (resp) {
         if (typeof resp.data == 'string') {
           $s.errors.shortcode = resp.data;
 
@@ -605,9 +619,161 @@ mainApp.controller('MainCtrl', [
           $loc.path(canonicalResultsPath(key)).replace();
         }
 
-        var ballot = resp.data.ballot;
-        var voteRows = resp.data.votes;
-        var entryList = resp.data.entries;
+        // If cached result available, render summary immediately
+        if (resp.data.cachedResult) {
+          var ballot = resp.data.ballot;
+          var cached = resp.data.cachedResult;
+
+          if (ballot.createdBy && ballot.createdBy.indexOf('native:') === 0) {
+            ballot.createdBy = 'guest';
+          }
+
+          $s.ballotId = ballot.id;
+          $s.ballotCreatedBy = ballot.createdBy;
+          $s.ballotName = ballot.ballotName;
+          $s.seats = parseInt(ballot.positions);
+          $s.bordaActive = ballot.bordaActive == 1 || ballot.bordaActive == '1';
+          $s.bottomsUp = ballot.bottomsUp == 1 || ballot.bottomsUp == '1';
+          $s.tieBreak = ballot.tieBreak;
+          $s.register = ballot.register;
+          $s.rcvisSlug = ballot.rcvisSlug;
+          $s.rcvisId = ballot.rcvisId;
+          $s.showGraph = ballot.showGraph == '1';
+          $s.graphUpdated = ballot.graphUpdated;
+          $s.graphUpdatedLocal = ballot.graphUpdated
+            ? moment.utc(ballot.graphUpdated).local().format('MMM D, YYYY h:mm a')
+            : null;
+          $s.allowCustom = ballot.allowCustom;
+          $s.ballotIsSecure = ballot.isSecure == 1;
+
+          var now = moment();
+          var resultsDate = ballot.resultsRelease ? moment.tz(ballot.resultsRelease, 'Zulu') : null;
+          var voteCutoffDate = ballot.voteCutoff ? moment.tz(ballot.voteCutoff, 'Zulu') : null;
+          $s.voteClosed = !voteCutoffDate || voteCutoffDate < now;
+          var ownerParam = $loc.$$search.owner;
+          var loggedIn =
+            $s.user.id == ballot.createdBy ||
+            $s.user.clearance >= 1 ||
+            (ownerParam && ownerParam == ballot.createdBy);
+          $s.resultsNotReleased = resultsDate && resultsDate > now;
+          if (resultsDate && resultsDate > now) {
+            $s.errors.shortcode =
+              'The ballot you selected will not have the results released until ' +
+              resultsDate.tz(moment.tz.guess()).format('MMM Do YYYY, h:mm a') +
+              ' ' +
+              moment.tz.guess() +
+              ' Time';
+            if (!loggedIn) return;
+          }
+
+          $s.privateResults = ballot.privateResults == 1 && !loggedIn;
+          $s.hideDetails = (ballot.hideDetails == 1) && !loggedIn && !$s.ballotIsSecure;
+          $s.hidePromptResults = (ballot.hideDetails == 1) && !loggedIn;
+
+          $s.voteCount = cached.voteCount;
+          $s._cachedMode = true;
+
+          if (cached.type === 'borda' || $s.bordaActive) {
+            $s.bordaResults = {
+              winner: cached.tally && cached.tally[0] ? cached.tally[0] : null,
+              tally: cached.tally || [],
+              cap: cached.cap || 10,
+              tieBreakApplied: cached.tieBreakApplied || false
+            };
+            // Build Borda top graph from cached tally
+            var bordaN = $s.bordaResults.cap;
+            var rankColors = ['#1a5276', '#2980b9', '#5dade2', '#85c1e9', '#aed6f1'];
+            var rankColor = function (rank) {
+              return rankColors[(rank - 1) % rankColors.length];
+            };
+            var ordinal = function (k) {
+              var s = ['th', 'st', 'nd', 'rd'];
+              var v = k % 100;
+              return k + (s[(v - 20) % 10] || s[v] || s[0]);
+            };
+            var maxPts = $s.bordaResults.tally.length ? $s.bordaResults.tally[0].points : 1;
+            var html = '<div class="borda-legend">';
+            for (var r = 0; r < bordaN; r++) {
+              html +=
+                '<span><span class="borda-legend-swatch" style="background:' +
+                rankColor(r + 1) +
+                ';border:6px solid ' +
+                rankColor(r + 1) +
+                ';box-sizing:border-box"></span>' +
+                ordinal(r + 1) +
+                '</span>';
+            }
+            html += '</div>';
+            $s.bordaResults.tally.forEach(function (entry) {
+              var barScale = maxPts > 0 ? (entry.points / maxPts) * 100 : 0;
+              html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">';
+              html +=
+                '<span style="width:150px;flex-shrink:0;text-align:right;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' +
+                _.escape(entry.name) +
+                '">' +
+                _.escape(entry.name) +
+                '</span>';
+              html +=
+                '<div style="flex:1;background:#eee;border:1px solid #ddd;border-radius:3px;height:22px">';
+              html += '<div class="borda-rank-bar" style="width:' + barScale + '%">';
+              // Build segments
+              var pts = entry.points || 1;
+              for (var rank = 1; rank <= bordaN; rank++) {
+                var count = (entry.rankCounts && entry.rankCounts[rank]) || 0;
+                var contribution = count * (bordaN - rank);
+                if (contribution === 0) continue;
+                var widthPct = (contribution / pts) * 100;
+                var segColor = rankColor(rank);
+                html +=
+                  '<div class="borda-rank-seg" style="width:' +
+                  widthPct +
+                  '%;background:' +
+                  segColor +
+                  ';border:11px solid ' +
+                  segColor +
+                  ';box-sizing:border-box" title="' +
+                  count +
+                  ' vote' +
+                  (count !== 1 ? 's' : '') +
+                  ' ranked ' +
+                  ordinal(rank) +
+                  ' (' +
+                  contribution +
+                  ' pts)"></div>';
+              }
+              html += '</div></div>';
+              html +=
+                '<span style="min-width:80px;font-size:12px;color:#666">' +
+                entry.points +
+                ' pts (' +
+                entry.percent +
+                '%)</span>';
+              html += '</div>';
+            });
+            $s.bordaTopGraphHtml = $sce.trustAsHtml(html);
+          } else {
+            $s.elected = cached.elected || [];
+          }
+
+          $('.ballot-name').text(' for ' + ballot.ballotName);
+          $s.final = true;
+
+          // Show RCVis iframe if available (doesn't need vote data)
+          if ($s.showGraph && !$s.bordaActive && $s.rcvisSlug) {
+            $s.displayRcvisIframe();
+          }
+          return;
+        }
+
+        $s._processFullResults(resp.data);
+      });
+    };
+
+    $s._processFullResults = function (respData) {
+        var ballot = respData.ballot;
+        var voteRows = respData.votes;
+        var entryList = respData.entries;
+        var key = $s.shortcode || $s.ballot.key;
 
         // Build entry map: entry_id -> { name, image, color, hyperlink }
         $s.entryMap = {};
@@ -721,7 +887,7 @@ mainApp.controller('MainCtrl', [
 
         // Parse group data for grouped analysis
         $s.allowGrouping = ballot.allowGrouping == 1;
-        $s.resultGroupFields = resp.data.groupFields || [];
+        $s.resultGroupFields = respData.groupFields || [];
         $s.groupResults = {};
 
         if ($s.allowGrouping && $s.resultGroupFields.length) {
@@ -1291,6 +1457,8 @@ mainApp.controller('MainCtrl', [
         var teaserText = buildBordaTeaser();
         $s.bordaTeaser = teaserText ? $sce.trustAsHtml(teaserText) : null;
 
+        $s.voteCount = voteRows.length;
+        $s._cachedMode = false;
         $s.final = true;
 
         if ($s._autoShowDetails) {
@@ -1301,7 +1469,36 @@ mainApp.controller('MainCtrl', [
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           });
         }
-      });
+
+        // Cache computed results for future visitors
+        var quietMinutes = parseInt(ballot.minutesSinceUpdate) || 0;
+        var votingClosed = voteCutoffDate && voteCutoffDate < now;
+        if (shouldCacheResults({ voteCount: voteRows.length, votingClosed: !!votingClosed, quietMinutes: quietMinutes })) {
+          var cachePayload = { key: key, result: null };
+          if ($s.bordaActive) {
+            cachePayload.result = {
+              type: 'borda',
+              voteCount: voteRows.length,
+              elected: $s.bordaResults.tally.slice(0, $s.seats).map(function (e) {
+                return { id: e.id, name: e.name, image: e.image || '' };
+              }),
+              seats: $s.seats,
+              tally: $s.bordaResults.tally,
+              cap: $s.bordaResults.cap,
+              tieBreakApplied: $s.bordaResults.tieBreakApplied || false
+            };
+          } else {
+            cachePayload.result = {
+              type: 'rcv',
+              voteCount: voteRows.length,
+              elected: ($s.elected || []).map(function (e) {
+                return { id: e.id, name: e.name, image: e.image || '' };
+              }),
+              seats: $s.seats
+            };
+          }
+          $http.post('/api/save-cached-result.php', cachePayload);
+        }
     };
 
     $s.openBordaModal = function () {

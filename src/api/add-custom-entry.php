@@ -36,6 +36,10 @@ if(!empty($key)) {
     $sth->bindValue(':name', $entry, PDO::PARAM_STR);
     $sth->execute();
 
+    // Clear cached results
+    $dbh->prepare("UPDATE ballots SET cachedResult = NULL WHERE id = :ballotId")
+      ->execute([':ballotId' => $id]);
+
     // checking for blank values.
     $query2 = "
       SELECT

@@ -33,6 +33,10 @@ if(!empty($ballotId)) {
 	$sth = $dbh->prepare($query);
 	$sth->execute($params);
 	$results=$sth->fetchAll(PDO::FETCH_ASSOC);
+
+	// Clear cached results
+	$dbh->prepare("UPDATE ballots SET cachedResult = NULL WHERE id = :ballotId")
+		->execute([':ballotId' => $ballotId]);
 } else {
 	echo "failed to supply ballotId";
 }

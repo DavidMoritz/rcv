@@ -69,6 +69,10 @@ if ($_POST['withdraw']) {
 	$sth->execute();
 }
 
+// Clear cached results
+$dbh->prepare("UPDATE ballots SET cachedResult = NULL WHERE id = :ballotId")
+	->execute([':ballotId' => $_POST['ballotId']]);
+
 $data['success'] = true;
 echo json_encode(['data' => $data]);
 ?>

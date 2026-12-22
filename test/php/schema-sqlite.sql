@@ -18,6 +18,7 @@ CREATE TABLE ballots (
   resultsRelease datetime DEFAULT NULL,
   timeCreated datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt datetime DEFAULT CURRENT_TIMESTAMP,
+  cachedResult text DEFAULT NULL,
   register int DEFAULT 0,
   allowCustom tinyint NOT NULL DEFAULT 0,
   showGraph tinyint NOT NULL DEFAULT 0,

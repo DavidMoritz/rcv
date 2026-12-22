@@ -55,6 +55,10 @@ if (!empty($errors)) {
 	$descriptions = isset($_POST['descriptions']) ? $_POST['descriptions'] : array();
 	$hideDescs = isset($_POST['hideDescs']) ? $_POST['hideDescs'] : array();
 
+	// Clear cached results when entries change
+	$dbh->prepare("UPDATE ballots SET cachedResult = NULL WHERE id = :ballotId")
+		->execute([':ballotId' => $ballotId]);
+
 	if ($hasExisting) {
 		// Edit flow: upsert entries in-place to preserve entry_ids
 

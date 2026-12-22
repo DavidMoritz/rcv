@@ -85,6 +85,10 @@ if (isset($_POST['bubbleVoting']))
 if (isset($_POST['bottomsUp']))
 	$setParts[] = "bottomsUp = :bottomsUp";
 
+// Clear cached results when settings that affect computation change
+if (isset($_POST['positions']) || isset($_POST['tieBreak']) || isset($_POST['bordaActive']) || isset($_POST['bottomsUp']))
+	$setParts[] = "cachedResult = NULL";
+
 if (!empty($errors)) {
 	$data['errors']  = $errors;
 	$data['post'] = $_POST;

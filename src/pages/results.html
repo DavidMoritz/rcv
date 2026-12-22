@@ -197,8 +197,18 @@
           </div>
         </div>
       </div>
+      <p ng-show="voteCount >= 5" class="text-muted">{{voteCount}} votes cast</p>
       <div ng-show="!hideDetails" class="no-print">
-        <button ng-click="showText = !showText" class="btn btn-default">
+        <button
+          ng-show="_cachedMode && !showText"
+          ng-click="loadFullDetails()"
+          ng-disabled="loadingDetails"
+          class="btn btn-default"
+        >
+          <i ng-show="loadingDetails" class="fa fa-spinner fa-spin"></i>
+          {{loadingDetails ? 'Loading...' : 'Show details'}}
+        </button>
+        <button ng-show="!_cachedMode" ng-click="showText = !showText" class="btn btn-default">
           {{!showText ? "Show" : "Hide"}} details
         </button>
         <button ng-click="printResults()" class="btn btn-default" style="margin-left: 8px">
