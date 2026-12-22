@@ -6,6 +6,7 @@ define('SERVER', 'localhost:3306');
 define('USERNAME', 'rcv_user');
 define('PASSWORD', 'rcv_password');
 define('DB', 'rcv_db');
+define('APIKEY', '0****************0');
 
 $adminPassword = 'b****************9';
 

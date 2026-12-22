@@ -17,5 +17,8 @@
           </p>
           <div ng-if="!bordaActive" ng-bind-html="bodyText"></div>
           <div ng-if="bordaActive" ng-bind-html="bordaBodyText"></div>
+          <p class="text-muted no-print" style="margin-top: 15px">
+            <a href ng-click="downloadVotesCSV()">Download votes as CSV</a>
+          </p>
         </div>
       </div>

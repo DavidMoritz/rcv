@@ -651,7 +651,8 @@ export default function VoteFactory() {
     // Finish election and announce the winner(s).
     finishElection: function () {
       var model = this;
-      this.outputstring += '<p><b>The election is complete and the elected candidates are';
+      var single = this.elected.length === 1;
+      this.outputstring += '<p><b>The election is complete and the elected candidate' + (single ? ' is' : 's are');
       _.each(this.elected, function (winner) {
         model.outputstring += ' (' + _.escape(winner.name) + ')';
       });

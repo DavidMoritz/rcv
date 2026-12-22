@@ -1677,6 +1677,89 @@ mainApp.controller('MainCtrl', [
       });
     };
 
+    $s.downloadVotesCSV = function () {
+      var voteRows = window.rawVotes;
+      if (!voteRows || !voteRows.length) return;
+
+      var groupFields = $s.resultGroupFields || [];
+
+      // Build option map for select/checkbox fields
+      var optionMap = {};
+      groupFields.forEach(function (field) {
+        (field.options || []).forEach(function (opt) {
+          optionMap[opt.id] = opt.label;
+        });
+      });
+
+      // Determine max rank count
+      var maxRanks = 0;
+      voteRows.forEach(function (row) {
+        var ids = JSON.parse(row.voteIds || '[]');
+        if (ids.length > maxRanks) maxRanks = ids.length;
+      });
+
+      // CSV header
+      var headers = ['Display Name', 'Date'];
+      for (var r = 1; r <= maxRanks; r++) {
+        headers.push('Rank ' + r);
+      }
+      groupFields.forEach(function (field) {
+        headers.push(field.title ? displayTitle(field.title) : field.question_text);
+      });
+
+      function esc(val) {
+        val = String(val == null ? '' : val);
+        if (val.indexOf(',') !== -1 || val.indexOf('"') !== -1 || val.indexOf('\n') !== -1) {
+          return '"' + val.replace(/"/g, '""') + '"';
+        }
+        return val;
+      }
+
+      var lines = [headers.map(esc).join(',')];
+
+      voteRows.forEach(function (row) {
+        var cols = [row.name || '', row.date_created || ''];
+        var ids = JSON.parse(row.voteIds || '[]');
+        for (var i = 0; i < maxRanks; i++) {
+          var entry = ids[i] ? $s.entryMap[ids[i]] : null;
+          cols.push(entry ? entry.name : (ids[i] || ''));
+        }
+        // Group answers
+        var answers = {};
+        if (row.group_answers) {
+          try {
+            answers =
+              typeof row.group_answers === 'string'
+                ? JSON.parse(row.group_answers)
+                : row.group_answers;
+          } catch (e) {}
+        }
+        groupFields.forEach(function (field) {
+          var val = answers[field.id];
+          var type = field.type || 'select';
+          if (type === 'text') {
+            cols.push(val || '');
+          } else if (type === 'checkbox') {
+            cols.push(val ? 'true' : 'false');
+          } else {
+            cols.push(val ? optionMap[val] || val : '');
+          }
+        });
+        lines.push(cols.map(esc).join(','));
+      });
+
+      var csv = lines.join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = ($s.ballotName || 'ballot') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
     $s.addCustomCandidate = function () {
       const customEntry = $s.ballot.customEntry;
 
