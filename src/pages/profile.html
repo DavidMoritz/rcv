@@ -226,7 +226,7 @@
       <span ng-show="user.hasFacebook" class="label label-success" style="margin-right: 10px">
         <i class="fa fa-facebook"></i> Facebook linked
       </span>
-      <a ng-show="facebookLoginEnabled" ng-hide="user.hasFacebook" target="_self" href="/api/auth-social.php?provider=Facebook&link={{user.id}}"
+      <a ng-hide="user.hasFacebook" target="_self" href="/api/auth-social.php?provider=Facebook&link={{user.id}}"
          class="btn btn-default btn-sm">
         <i class="fa fa-facebook"></i> Link Facebook Account
       </a>
