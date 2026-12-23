@@ -225,6 +225,7 @@ export function initBallot(scope, http, sce, timeout) {
           localStorage.setItem('dismissedProfileBanner_' + $s.user.id, '1');
         };
         if ($s.checkSocialLoginAlert) $s.checkSocialLoginAlert();
+        $s.getMyVotes();
       });
 
       // Fetch user badges
@@ -264,6 +265,25 @@ export function initBallot(scope, http, sce, timeout) {
     } else {
       setTimeout($s.getBallots, 750);
     }
+  };
+
+  $s.getMyVotes = function () {
+    if (!$s.user.id) return;
+    $http.get('/api/get-my-votes.php?userId=' + $s.user.id).then(function (resp) {
+      $s.myVotes = ((resp.data && resp.data.data) || []).map(function (v) {
+        if (v.date_created) v.date_created = moment.utc(v.date_created).local().format('MMM D, YYYY h:mm a');
+        return v;
+      });
+    });
+  };
+
+  $s.abandonVote = function (vote) {
+    if (!confirm('Abandon your vote on "' + vote.ballotName + '"? Your ranking data will remain but your name will be removed.')) return;
+    $http.post('/api/abandon-vote.php', { voteId: vote.vote_id, userId: $s.user.id }).then(function (resp) {
+      if (resp.data && resp.data.data && resp.data.data.success) {
+        $s.myVotes = $s.myVotes.filter(function (v) { return v.vote_id !== vote.vote_id; });
+      }
+    });
   };
 
   $s.claimBallot = function () {

@@ -127,9 +127,12 @@ CREATE TABLE votes (
   group_answers text DEFAULT NULL,
   requestKey varchar(64) DEFAULT NULL,
   requestHash char(64) DEFAULT NULL,
+  userId bigint DEFAULT NULL,
+  abandoned tinyint NOT NULL DEFAULT 0,
   UNIQUE (ballotId, requestKey)
 );
 CREATE INDEX idx_ballot_fingerprint ON votes (ballotId, fingerprint);
+CREATE INDEX idx_votes_userId ON votes (userId);
 
 CREATE TABLE cached_info (
   `key` varchar(64) NOT NULL,

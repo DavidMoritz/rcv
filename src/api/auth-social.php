@@ -8,13 +8,22 @@ session_start();
 
 $provider = isset($_GET['provider']) ? $_GET['provider'] : null;
 $linkUserId = isset($_GET['link']) ? $_GET['link'] : null;
+$returnTo = isset($_GET['returnTo']) ? $_GET['returnTo'] : null;
 
-// On initial request, store provider and link ID in session.
+// On initial request, store provider, link ID, and returnTo in session.
 // On callback (no provider param), retrieve from session.
 if ($provider) {
     $_SESSION['social_provider'] = $provider;
     if ($linkUserId) {
         $_SESSION['social_link_user_id'] = $linkUserId;
+    }
+    if ($returnTo) {
+        // Validate: reject absolute URLs to prevent open redirect
+        if (strpos($returnTo, '://') !== false || strpos($returnTo, '//') === 0) {
+            $returnTo = null;
+        } else {
+            $_SESSION['social_return_to'] = $returnTo;
+        }
     }
 } else {
     $provider = isset($_SESSION['social_provider']) ? $_SESSION['social_provider'] : null;
@@ -48,8 +57,11 @@ try {
 
     // Clean up session
     $linkId = isset($_SESSION['social_link_user_id']) ? $_SESSION['social_link_user_id'] : null;
+    $returnToPath = isset($_SESSION['social_return_to']) ? $_SESSION['social_return_to'] : null;
     unset($_SESSION['social_provider']);
     unset($_SESSION['social_link_user_id']);
+    unset($_SESSION['social_return_to']);
+    $defaultRedirect = $returnToPath ? '/' . $returnToPath : '/profile';
 
     // Check if this social account is already linked
     $sth = $dbh->prepare("SELECT user_id FROM social_logins WHERE provider = :provider AND provider_id = :providerId");
@@ -60,7 +72,7 @@ try {
         // Linking mode: attach provider to existing account
         if ($existing && $existing['user_id'] != $linkId) {
             setcookie('socialError', 'This account is already linked to another user.', time() + 60, '/');
-            header('Location: ' . $appBase . '/#/profile');
+            header('Location: ' . $appBase . '/profile');
             exit;
         }
 
@@ -70,7 +82,7 @@ try {
         }
 
         setcookie('socialSuccess', $provider . ' account linked successfully.', time() + 60, '/');
-        header('Location: ' . $appBase . '/#/profile');
+        header('Location: ' . $appBase . '/profile');
         exit;
     }
 
@@ -87,7 +99,7 @@ try {
             setcookie('loginName', $name, time() + 86400 * 30, '/');
             setcookie('loginClearance', $user['clearance'] ?: '0', time() + 86400 * 30, '/');
             setcookie('loginProviderId', $providerId, time() + 86400 * 30, '/');
-            header('Location: ' . $appBase . '/#/profile');
+            header('Location: ' . $appBase . $defaultRedirect);
             exit;
         }
     }
@@ -104,7 +116,7 @@ try {
     setcookie('loginName', $displayName, time() + 86400 * 30, '/');
     setcookie('loginClearance', '0', time() + 86400 * 30, '/');
     setcookie('loginProviderId', $providerId, time() + 86400 * 30, '/');
-    header('Location: ' . $appBase . '/#/profile');
+    header('Location: ' . $appBase . $defaultRedirect);
     exit;
 
 } catch (\Exception $e) {
@@ -112,6 +124,6 @@ try {
     unset($_SESSION['social_link_user_id']);
     error_log('Social auth error: ' . $e->getMessage());
     setcookie('socialError', $e->getMessage(), time() + 60, '/');
-    header('Location: ' . $appBase . '/#/register');
+    header('Location: ' . $appBase . '/register');
     exit;
 }

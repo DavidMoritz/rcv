@@ -55,6 +55,28 @@
       </form>
     </div>
     <div
+      ng-if="candidates && ballot.requireSignIn && !user.id"
+      ng-hide="thanks || deviceAlreadyVoted"
+    >
+      <h1 data-testid="vote-ballot-title">Ballot: {{ballot.name}}</h1>
+      <h3>Sign in to vote</h3>
+      <p class="text-muted">This ballot requires a social sign-in to verify one vote per person.</p>
+      <div style="max-width: 320px; margin-top: 15px">
+        <a target="_self" href="/api/auth-social.php?provider=Google&returnTo=ballot/{{ballot.key}}" class="btn btn-default btn-block btn-social-google">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18" style="vertical-align: text-bottom; margin-right: 8px" />
+          Sign in with Google
+        </a>
+        <a target="_self" href="/api/auth-social.php?provider=GitHub&returnTo=ballot/{{ballot.key}}" class="btn btn-block btn-social-github">
+          <i class="fa fa-github" style="font-size: 18px; vertical-align: text-bottom; margin-right: 8px"></i>
+          Sign in with GitHub
+        </a>
+        <a target="_self" href="/api/auth-social.php?provider=Facebook&returnTo=ballot/{{ballot.key}}" class="btn btn-block btn-social-facebook">
+          <i class="fa fa-facebook" style="font-size: 18px; vertical-align: text-bottom; margin-right: 8px"></i>
+          Sign in with Facebook
+        </a>
+      </div>
+    </div>
+    <div
       ng-if="candidates && ballot.allowGrouping && !groupAnswersSubmitted && (!ballot.isSecure || secureCodeValid)"
       ng-hide="thanks || deviceAlreadyVoted"
     >
@@ -125,7 +147,7 @@
       </form>
     </div>
     <div
-      ng-if="candidates && (!ballot.isSecure || secureCodeValid) && (!ballot.allowGrouping || groupAnswersSubmitted)"
+      ng-if="candidates && (!ballot.requireSignIn || user.id) && (!ballot.isSecure || secureCodeValid) && (!ballot.allowGrouping || groupAnswersSubmitted)"
       ng-hide="thanks || deviceAlreadyVoted"
       data-testid="vote-ballot-form"
     >
@@ -139,7 +161,7 @@
       <div ng-if="voteCutoffMoment && cutoffSecondsLeft <= 0" class="alert alert-danger">
         Time is up. This vote is no longer valid.
       </div>
-      <div class="row" ng-hide="ballot.register == 2 || ballot.isSecure || ballot.allowGrouping">
+      <div class="row" ng-hide="ballot.register == 2 || ballot.isSecure || ballot.requireSignIn || ballot.allowGrouping">
         <label class="control-label col-sm-3 col-md-2"
           >Display Name<span ng-show="ballot.register == 1">*</span>:</label
         >
@@ -300,7 +322,8 @@
     </div>
     <div ng-show="thanks" data-testid="vote-thanks">
       <h1 data-testid="vote-ballot-title">Ballot: {{ballot.name}}</h1>
-      <h3>Thank you for voting!</h3>
+      <h3 ng-hide="voteReplaced">Thank you for voting!</h3>
+      <h3 ng-show="voteReplaced">Vote updated!</h3>
       <h4 ng-if="resultsReady && !ballot.privateResults">
         <a href="/results/{{shortcode}}" data-testid="results-link">View the results</a>
       </h4>

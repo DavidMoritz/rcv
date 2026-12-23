@@ -240,7 +240,7 @@ switch ($action) {
             $stmt = $dbh->prepare("
                 SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                     b.positions, b.voteCutoff,
-                    b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                    b.oneDeviceOneVote, b.requireSignIn, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                     COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     COUNT(v.vote_id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,
@@ -279,7 +279,7 @@ switch ($action) {
                 $stmt = $dbh->prepare("
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                         b.positions, b.voteCutoff,
-                        b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                        b.oneDeviceOneVote, b.requireSignIn, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                         COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
@@ -317,7 +317,7 @@ switch ($action) {
                 $stmt = $dbh->prepare("
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                         b.positions, b.voteCutoff,
-                        b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                        b.oneDeviceOneVote, b.requireSignIn, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                         COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
@@ -348,7 +348,7 @@ switch ($action) {
             $stmt = $dbh->query("
                 SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                     b.positions, b.register, b.voteCutoff, b.resultsRelease,
-                    b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
+                    b.oneDeviceOneVote, b.requireSignIn, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
                     COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     COUNT(v.vote_id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,

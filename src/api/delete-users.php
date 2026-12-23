@@ -46,6 +46,10 @@ if (empty($errors)) {
             $sth = $dbh->prepare("UPDATE ballots SET createdBy = 'guest' WHERE createdBy = :userId");
             $sth->execute([':userId' => $userId]);
 
+            // Sever vote links — keep vote data intact
+            $sth = $dbh->prepare("UPDATE votes SET userId = NULL WHERE userId = :userId");
+            $sth->execute([':userId' => $userId]);
+
             // Delete social logins
             $sth = $dbh->prepare("DELETE FROM social_logins WHERE user_id = :userId");
             $sth->execute([':userId' => $userId]);

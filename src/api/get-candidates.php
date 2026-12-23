@@ -12,7 +12,7 @@ if(!empty($key)) {
 		SELECT
 			b.id, b.key, b.name, b.positions, b.register, b.resultsRelease, b.voteCutoff,
 			b.hideNames, b.hideDetails, b.privateResults, b.allowCustom, b.showGraph, b.kickbackUrl, b.iframeUrl,
-			b.oneDeviceOneVote, b.isSecure, b.orderedEntries, b.bubbleVoting, b.allowGrouping, b.createdBy, b.externalVerifyUrl,
+			b.oneDeviceOneVote, b.isSecure, b.requireSignIn, b.orderedEntries, b.bubbleVoting, b.allowGrouping, b.createdBy, b.externalVerifyUrl,
 			CASE WHEN b.iframeUrl = 'custom' THEN CAST(b.customHtml AS CHAR) ELSE NULL END AS customHtml
 		FROM ballots b
 		WHERE b.key = :key

@@ -12,7 +12,7 @@ if(!empty($key)) {
 		SELECT
 			id, name AS 'ballotName', positions, register, resultsRelease, voteCutoff,
 			hideNames, hideDetails, privateResults, allowCustom, showGraph, tieBreak, graphUpdated,
-			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug, externalVerifyUrl,
+			isSecure, requireSignIn, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug, externalVerifyUrl,
 			TIMESTAMPDIFF(MINUTE, updatedAt, UTC_TIMESTAMP()) AS minutesSinceUpdate, cachedResult
 		FROM ballots
 		WHERE `key` = :key
@@ -46,7 +46,7 @@ if(!empty($key)) {
 
 		// Fetch votes (vote data only, no ballot metadata on each row)
 		$voteQuery = "
-			SELECT vote_id, voteIds, name, date_created, group_answers
+			SELECT vote_id, voteIds, name, date_created, group_answers, abandoned
 			FROM votes
 			WHERE ballotId = :ballotId
 			ORDER BY " . ($ballot['isSecure'] == 1 ? "name" : "vote_id") . " ASC

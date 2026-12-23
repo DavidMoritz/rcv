@@ -398,9 +398,13 @@ mainApp.controller('MainCtrl', [
           $s.ballot.showGraph = !!parseInt(ballot.showGraph);
           $s.ballot.oneDeviceOneVote = !!parseInt(ballot.oneDeviceOneVote);
           $s.ballot.isSecure = !!parseInt(ballot.isSecure);
+          $s.ballot.requireSignIn = !!parseInt(ballot.requireSignIn);
           $s.ballot.orderedEntries = !!parseInt(ballot.orderedEntries);
           $s.ballot.bubbleVoting = !!parseInt(ballot.bubbleVoting);
           $s.ballot.allowGrouping = !!parseInt(ballot.allowGrouping);
+          if ($s.ballot.requireSignIn && $s.user.id) {
+            $s.ballot.voterName = $s.user.name;
+          }
           if ($s.ballot.isSecure && $loc.$$search.code) {
             $s.secure.voterCode = $loc.$$search.code;
             $s.validateSecureCode();
@@ -697,7 +701,7 @@ mainApp.controller('MainCtrl', [
           var voteCutoffDate = ballot.voteCutoff ? moment.tz(ballot.voteCutoff, 'Zulu') : null;
           $s.voteClosed = voteCutoffDate && voteCutoffDate < now;
           var ownerParam = $loc.$$search.owner;
-          var loggedIn =
+          var isOwner =
             $s.user.id == ballot.createdBy ||
             $s.user.clearance >= 1 ||
             (ownerParam && ownerParam == ballot.createdBy);
@@ -709,12 +713,12 @@ mainApp.controller('MainCtrl', [
               ' ' +
               moment.tz.guess() +
               ' Time';
-            if (!loggedIn) return;
+            if (!isOwner) return;
           }
 
-          $s.privateResults = ballot.privateResults == 1 && !loggedIn;
-          $s.hideDetails = (ballot.hideDetails == 1) && !loggedIn && !$s.ballotIsSecure;
-          $s.hidePromptResults = (ballot.hideDetails == 1) && !loggedIn;
+          $s.privateResults = ballot.privateResults == 1 && !isOwner;
+          $s.hideDetails = (ballot.hideDetails == 1) && !isOwner && !$s.ballotIsSecure;
+          $s.hidePromptResults = (ballot.hideDetails == 1) && !isOwner;
 
           $s.voteCount = cached.voteCount;
           $s._cachedMode = true;
@@ -857,7 +861,7 @@ mainApp.controller('MainCtrl', [
         $s.ballotCreatedBy = createdBy;
         $s.ballotId = ballot.id;
         var ownerParam = $loc.$$search.owner;
-        var loggedIn =
+        var isOwner =
           $s.user.id == createdBy ||
           $s.user.clearance >= 1 ||
           (ownerParam && ownerParam == createdBy);
@@ -871,7 +875,7 @@ mainApp.controller('MainCtrl', [
             moment.tz.guess() +
             ' Time';
 
-          if (!loggedIn) {
+          if (!isOwner) {
             return;
           }
         }
@@ -893,9 +897,9 @@ mainApp.controller('MainCtrl', [
         $s.graphUpdatedLocal = ballot.graphUpdated
           ? moment.utc(ballot.graphUpdated).local().format('MMM D, YYYY h:mm a')
           : null;
-        $s.privateResults = ballot.privateResults == 1 && !loggedIn;
-        $s.hideDetails = hideDetails && !loggedIn && !$s.ballotIsSecure;
-        $s.hidePromptResults = hideDetails && !loggedIn;
+        $s.privateResults = ballot.privateResults == 1 && !isOwner;
+        $s.hideDetails = hideDetails && !isOwner && !$s.ballotIsSecure;
+        $s.hidePromptResults = hideDetails && !isOwner;
         $s.voterNames = [];
         $s.voterIds = [];
         let mostRecentVote = voteRows[0].date_created;
@@ -904,8 +908,8 @@ mainApp.controller('MainCtrl', [
           if (mostRecentVote < result.date_created) {
             mostRecentVote = result.date_created;
           }
-          if (!hideNames || loggedIn) {
-            $s.voterNames.push(result.name);
+          if (!hideNames || isOwner) {
+            $s.voterNames.push(result.abandoned == 1 && isOwner ? '(abandoned)' : result.name);
           }
           $s.voterIds.push(result.vote_id);
 
@@ -1147,11 +1151,11 @@ mainApp.controller('MainCtrl', [
             });
           }
         } else {
-          $s.showGraphTease = $s.votes.length > 3 && (loggedIn || createdBy == 'guest');
+          $s.showGraphTease = $s.votes.length > 3 && (isOwner || createdBy == 'guest');
         }
 
         $('.ballot-name').text(' for ' + ballot.ballotName);
-        $s.runTheCode(loggedIn);
+        $s.runTheCode(isOwner);
 
         // Prepend Round 0 showing withdrawn candidates with full vote table
         if ($s.withdrawnEntries.length && unfilteredVotes) {
@@ -1162,7 +1166,7 @@ mainApp.controller('MainCtrl', [
           };
 
           // Vote table matching Round N format
-          if (unfilteredVotes.length < 100 || loggedIn) {
+          if (unfilteredVotes.length < 100 || isOwner) {
             r0 += '<table class="table"><thead>Round 0 — withdrawn candidates</thead><tbody>';
             _.each(unfilteredVotes, function (vote, idx) {
               var dName = $s.voterNames[idx] || 'Vote ' + (idx + 1);
@@ -1346,13 +1350,13 @@ mainApp.controller('MainCtrl', [
             '<strong>Candidates: ' + $s.ids.length + ' | Votes: ' + totalVotes + '</strong><br>';
 
           // Vote table
-          if (totalVotes < 100 || loggedIn) {
+          if (totalVotes < 100 || isOwner) {
             html += '<table class="table"><thead>Full votes</thead><tbody>';
             bordaVotes.forEach(function (vote, idx) {
               var dName = $s.voterNames[idx] || 'Vote ' + (idx + 1);
               html += '<tr>';
               html += '<th class="vote-pin-left">';
-              if (loggedIn && !$s.ballotIsSecure) {
+              if (isOwner && !$s.ballotIsSecure) {
                 html +=
                   '<span class="delete-vote-btn" data-delete-vote=' +
                   $s.voterIds[idx] +
@@ -1487,13 +1491,13 @@ mainApp.controller('MainCtrl', [
         // Build Borda teaser text
         var buildBordaTeaser = function () {
           if ($s.bordaActive) {
-            if (loggedIn) {
+            if (isOwner) {
               return 'Currently showing Borda count results.';
             } else {
               return 'These results use the Borda counting method.';
             }
           } else {
-            if (loggedIn && $s.bordaResults && $s.bordaResults.winner) {
+            if (isOwner && $s.bordaResults && $s.bordaResults.winner) {
               var winnerName = truncateName($s.bordaResults.winner.name);
               return 'Under Borda count, <strong>' + _.escape(winnerName) + '</strong> would win.';
             }
@@ -1886,7 +1890,7 @@ mainApp.controller('MainCtrl', [
           ).replace(/"/g, ''),
           key: $s.ballot.key,
           id: $s.ballot.id,
-          name: $s.ballot.voterName,
+          name: $s.ballot.requireSignIn ? $s.user.name : $s.ballot.voterName,
           fingerprint: $s.deviceFingerprint || '',
           userId: $s.user.id || '',
           group_answers:
@@ -1907,6 +1911,7 @@ mainApp.controller('MainCtrl', [
           return;
         }
         $s.thanks = true;
+        $s.voteReplaced = resp && resp.replaced;
         console.log(resp);
       });
     };

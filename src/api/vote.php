@@ -42,7 +42,7 @@ if (!empty($errors)) {
 	}
 
 	// Fetch ballot settings
-	$ballotQuery = $dbh->prepare("SELECT oneDeviceOneVote, isSecure, createdBy, voteCutoff, externalVerifyUrl FROM ballots WHERE id = :id");
+	$ballotQuery = $dbh->prepare("SELECT oneDeviceOneVote, isSecure, requireSignIn, createdBy, voteCutoff, externalVerifyUrl FROM ballots WHERE id = :id");
 	$ballotQuery->bindValue(':id', $id, PDO::PARAM_INT);
 	$ballotQuery->execute();
 	$ballotRow = $ballotQuery->fetch(PDO::FETCH_ASSOC);
@@ -64,6 +64,23 @@ if (!empty($errors)) {
 				echo json_encode(['errors' => ['duplicate' => 'This device has already voted on this ballot.']]);
 				exit;
 			}
+		}
+	}
+
+	// Social-verified voting: require signed-in user with social login
+	$socialVerified = $ballotRow && $ballotRow['requireSignIn'];
+	if ($socialVerified) {
+		if (empty($userId)) {
+			echo json_encode(['errors' => ['signIn' => 'You must sign in with a social account to vote on this ballot.']]);
+			exit;
+		}
+		// Validate userId exists and has a social login
+		$userCheck = $dbh->prepare("SELECT u.id FROM users u INNER JOIN social_logins sl ON sl.user_id = u.id WHERE u.id = :userId LIMIT 1");
+		$userCheck->bindValue(':userId', $userId, PDO::PARAM_INT);
+		$userCheck->execute();
+		if (!$userCheck->fetch()) {
+			echo json_encode(['errors' => ['signIn' => 'A social login is required to vote on this ballot.']]);
+			exit;
 		}
 	}
 
@@ -143,12 +160,22 @@ if (!empty($errors)) {
 		$sanitizedName = substr(preg_replace(array('/[^a-zA-Z0-9-]/', '/ +/', '/^-|-$/'), array(' ', ' ', ''), $_POST['name']), 0, 40);
 	}
 
-	// External verify: check for existing vote to replace
+	// Check for existing vote to replace (external verify by code, or social-verified by userId)
 	$existingVoteId = null;
+	$replaced = false;
 	if ($useExternalVerify && !empty($sanitizedName)) {
 		$existQuery = $dbh->prepare("SELECT vote_id FROM votes WHERE ballotId = :ballotId AND name = :code LIMIT 1");
 		$existQuery->bindValue(':ballotId', $id, PDO::PARAM_INT);
 		$existQuery->bindValue(':code', $sanitizedName, PDO::PARAM_STR);
+		$existQuery->execute();
+		$existRow = $existQuery->fetch(PDO::FETCH_ASSOC);
+		if ($existRow) {
+			$existingVoteId = $existRow['vote_id'];
+		}
+	} else if ($socialVerified && !empty($userId)) {
+		$existQuery = $dbh->prepare("SELECT vote_id FROM votes WHERE ballotId = :ballotId AND userId = :userId LIMIT 1");
+		$existQuery->bindValue(':ballotId', $id, PDO::PARAM_INT);
+		$existQuery->bindValue(':userId', $userId, PDO::PARAM_INT);
 		$existQuery->execute();
 		$existRow = $existQuery->fetch(PDO::FETCH_ASSOC);
 		if ($existRow) {
@@ -159,26 +186,29 @@ if (!empty($errors)) {
 	if ($existingVoteId) {
 		// Replace existing vote
 		$sth = $dbh->prepare("
-			UPDATE votes SET vote = :vote, voteIds = :voteIds, date_created = UTC_TIMESTAMP(),
-				ipAddress = :ipAddress, fingerprint = :fingerprint, group_answers = :groupAnswers
+			UPDATE votes SET vote = :vote, voteIds = :voteIds, name = :name, date_created = UTC_TIMESTAMP(),
+				ipAddress = :ipAddress, fingerprint = :fingerprint, group_answers = :groupAnswers, abandoned = 0
 			WHERE vote_id = :voteId
 		");
 		$sth->bindValue(':vote', $_POST['vote'], PDO::PARAM_STR);
 		$sth->bindValue(':voteIds', $_POST['voteIds'], PDO::PARAM_STR);
+		$sth->bindValue(':name', $sanitizedName, PDO::PARAM_STR);
 		$sth->bindValue(':ipAddress', $_SERVER['REMOTE_ADDR'], PDO::PARAM_STR);
 		$sth->bindValue(':fingerprint', $fingerprint, PDO::PARAM_STR);
 		$sth->bindValue(':groupAnswers', $groupAnswers, ($groupAnswers === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
 		$sth->bindValue(':voteId', $existingVoteId, PDO::PARAM_INT);
 		$sth->execute();
+		$replaced = true;
 	} else {
 		// Insert new vote
 		$inFingerprint = ', `fingerprint`';
 		$inGroupAnswers = ', `group_answers`';
+		$inUserId = !empty($userId) ? ', `userId`' : '';
 		$query = "
 			INSERT INTO
-				votes (`ballotId`, `date_created`, `vote`, `voteIds`, `ipAddress`$inName$inFingerprint$inGroupAnswers)
+				votes (`ballotId`, `date_created`, `vote`, `voteIds`, `ipAddress`$inName$inFingerprint$inGroupAnswers$inUserId)
 			VALUES
-				(:ballotId, UTC_TIMESTAMP(), :vote, :voteIds, :ipAddress" . (empty($_POST['name']) ? "" : ", :name") . ", :fingerprint, :groupAnswers)
+				(:ballotId, UTC_TIMESTAMP(), :vote, :voteIds, :ipAddress" . (empty($_POST['name']) ? "" : ", :name") . ", :fingerprint, :groupAnswers" . (!empty($userId) ? ", :userId" : "") . ")
 		";
 		$sth = $dbh->prepare($query);
 		$sth->bindValue(':ballotId', $id, PDO::PARAM_INT);
@@ -189,6 +219,9 @@ if (!empty($errors)) {
 		$sth->bindValue(':groupAnswers', $groupAnswers, ($groupAnswers === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
 		if (!empty($sanitizedName)) {
 			$sth->bindValue(':name', $sanitizedName, PDO::PARAM_STR);
+		}
+		if (!empty($userId)) {
+			$sth->bindValue(':userId', $userId, PDO::PARAM_INT);
 		}
 		$sth->execute();
 	}
@@ -217,6 +250,10 @@ if (!empty($errors)) {
 			]
 		]);
 		@file_get_contents($notifyUrl, false, $notifyCtx);
+	}
+
+	if ($replaced) {
+		echo json_encode(['replaced' => true]);
 	}
 }
 ?>

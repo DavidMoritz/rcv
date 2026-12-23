@@ -46,16 +46,19 @@
       entering the shortcode on the <a href ng-click="navigate('results')">Results page</a>
       while logged in.
     </p>
-    <div ng-show="ballotsLoaded && allBallots.length">
+    <div ng-show="ballotsLoaded && (allBallots.length || myVotes.length)">
       <ul class="ballot-tabs" role="tablist">
-        <li role="tab" aria-selected="{{profileTab !== 'managed'}}" ng-class="{active: profileTab !== 'managed'}" ng-click="profileTab = 'standard'">
+        <li role="tab" aria-selected="{{profileTab === 'standard' || !profileTab}}" ng-class="{active: profileTab === 'standard' || !profileTab}" ng-click="profileTab = 'standard'">
           Standard Ballots
         </li>
         <li role="tab" aria-selected="{{profileTab === 'managed'}}" ng-class="{active: profileTab === 'managed'}" ng-click="profileTab = 'managed'">
           Managed Ballots
         </li>
+        <li ng-show="myVotes.length" role="tab" aria-selected="{{profileTab === 'myvotes'}}" ng-class="{active: profileTab === 'myvotes'}" ng-click="profileTab = 'myvotes'">
+          My Votes
+        </li>
       </ul>
-      <table class="table ballots" ng-show="profileTab !== 'managed'">
+      <table class="table ballots" ng-show="profileTab !== 'managed' && profileTab !== 'myvotes'">
         <thead>
           <tr>
             <th>Shortcode</th>
@@ -201,6 +204,32 @@
           <i class="fa fa-bar-chart"></i> Manage RCVis
         </a>
       </div>
+      <table class="table ballots" ng-show="profileTab === 'myvotes'">
+        <thead>
+          <tr>
+            <th>Ballot</th>
+            <th>Date Voted</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="vote in myVotes" ng-style="$odd && {'background-color': 'aliceblue'}">
+            <td>{{vote.ballotName}}</td>
+            <td>{{vote.date_created}}</td>
+            <td>
+              <a href="/results/{{vote.ballotKey}}" class="btn btn-default btn-sm">
+                <i class="fa fa-list-ol"></i> Results
+              </a>
+            </td>
+            <td>
+              <button class="btn btn-danger btn-sm" ng-click="abandonVote(vote)">
+                <i class="fa fa-times"></i> Abandon
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     <hr />
     <h4 id="sign-in-methods">Sign-in Methods</h4>

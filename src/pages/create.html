@@ -98,7 +98,13 @@
               class="form-control"
             /><span ng-show="errors.createdBy" class="text-danger" role="alert">{{errors.createdBy}}</span>
           </div>
-          <div class="form-group" ng-show="!ballot.isSecure">
+          <div ng-show="(user.hasGoogle || user.hasGitHub || user.hasFacebook) && !ballot.isSecure" class="form-group">
+            <label>
+              Require Social Sign-in to Vote
+              <input type="checkbox" ng-model="ballot.requireSignIn" />
+            </label>
+          </div>
+          <div class="form-group" ng-show="!ballot.isSecure && !ballot.requireSignIn">
             <label>Voters Names:</label>
             <div>
               <label title="Putting in names is optional" class="radio-inline">
@@ -135,6 +141,12 @@
                 />Code
               </label>
             </div>
+          </div>
+          <div class="form-group" ng-show="ballot.requireSignIn && !ballot.isSecure">
+            <label>Voter Names: <span class="text-muted">Supplied by social sign-in</span></label>
+            <p class="text-muted" style="margin-top: 5px">
+              Each person gets one vote (re-voting replaces the previous submission).
+            </p>
           </div>
           <div class="form-group">
             <span ng-show="errors.secureCutoff" class="text-danger" role="alert">{{errors.secureCutoff}}</span>
@@ -652,20 +664,6 @@
           <label>Created By {{user.name}}</label>
         </div>
 
-        <div ng-hide="true" class="form-group">
-          <label
-            >Require Voter Sign-in:<span ng-hide="ballot.requireSignIn">
-              (with either Google or Facebook)</span
-            >
-            <input type="checkbox" ng-model="ballot.requireSignIn" />
-          </label>
-          <div ng-show="ballot.requireSignIn">
-            <div class="input-group">
-              <span class="input-group-addon">Max votes per person</span>
-              <input type="number" ng-model="ballot.maxVotes" class="form-control" value="2" />
-            </div>
-          </div>
-        </div>
       </div>
       <input
         type="submit"

@@ -13,7 +13,7 @@ export default function VoteFactory() {
     roundnum: 0,
     elected: [],
 
-    runTheCode: function (loggedIn) {
+    runTheCode: function (isOwner) {
       const contest = $s.ballotName;
       this.bottomsUp = $s.bottomsUp && this.seats > 1;
       if (this.bottomsUp) {
@@ -39,14 +39,14 @@ export default function VoteFactory() {
         results: []
       };
       if (this.bottomsUp) {
-        this.runBottomsUp(loggedIn);
+        this.runBottomsUp(isOwner);
       } else {
-        this.anotherRound(loggedIn);
+        this.anotherRound(isOwner);
       }
     },
 
     // Iterative bottoms-up election to avoid stack overflow with many candidates
-    runBottomsUp: function (loggedIn) {
+    runBottomsUp: function (isOwner) {
       while (this.wincount < this.seats) {
         var model = this;
         var remaining = this.ids.filter(function (id) {
@@ -78,10 +78,10 @@ export default function VoteFactory() {
           tallyResults: [{}]
         });
 
-        if (this.votes.length < 100 || loggedIn) {
+        if (this.votes.length < 100 || isOwner) {
           this.outputstring +=
             '</p><table class="table"><thead>Round ' + newRoundNum + ' votes</thead>';
-          this.displayVotes(loggedIn);
+          this.displayVotes(isOwner);
         } else {
           this.outputstring += '</p><hr>Round ' + newRoundNum + ' Summary<hr>';
         }
@@ -260,7 +260,7 @@ export default function VoteFactory() {
       return this.voterIds[idx] || 0;
     },
 
-    displayVotes: function (loggedIn) {
+    displayVotes: function (isOwner) {
       var model = this;
       var displayItem = function (item) {
         if (typeof item === 'object' && item.decoration) {
@@ -283,7 +283,7 @@ export default function VoteFactory() {
 
         // Fixed left: vote label + first choice
         model.outputstring += '<th class="vote-pin-left">';
-        if (loggedIn && !$s.ballotIsSecure) {
+        if (isOwner && !$s.ballotIsSecure) {
           model.outputstring +=
             '<span class="delete-vote-btn" data-delete-vote=' +
             $s.voterIds[idx] +
@@ -354,7 +354,7 @@ export default function VoteFactory() {
     },
 
     // Check for 'end' conditions otherwise count votes again
-    anotherRound: function (loggedIn) {
+    anotherRound: function (isOwner) {
       if (this.wincount == this.seats) {
         this.finishElection();
       } else {
@@ -366,10 +366,10 @@ export default function VoteFactory() {
           tallyResults: [{}]
         });
 
-        if (this.votes.length < 100 || loggedIn) {
+        if (this.votes.length < 100 || isOwner) {
           this.outputstring +=
             '</p><table class="table"><thead>Round ' + newRoundNum + ' votes</thead>';
-          this.displayVotes(loggedIn);
+          this.displayVotes(isOwner);
         } else {
           this.outputstring += '</p><hr>Round ' + newRoundNum + ' Summary<hr>';
         }

@@ -195,17 +195,18 @@ abstract class ApiTestCase extends TestCase
     /**
      * Insert a vote and return its vote_id.
      */
-    protected function seedVote(int $ballotId, string $vote, string $voteIds = '', string $name = ''): int
+    protected function seedVote(int $ballotId, string $vote, string $voteIds = '', string $name = '', ?int $userId = null): int
     {
         $sth = $this->db->prepare("
-            INSERT INTO votes (ballotId, vote, voteIds, ipAddress, name, fingerprint)
-            VALUES (:ballotId, :vote, :voteIds, '127.0.0.1', :name, '')
+            INSERT INTO votes (ballotId, vote, voteIds, ipAddress, name, fingerprint, userId)
+            VALUES (:ballotId, :vote, :voteIds, '127.0.0.1', :name, '', :userId)
         ");
         $sth->execute([
             ':ballotId' => $ballotId,
             ':vote'     => $vote,
             ':voteIds'  => $voteIds,
             ':name'     => $name,
+            ':userId'   => $userId,
         ]);
         return (int) $this->db->lastInsertId();
     }

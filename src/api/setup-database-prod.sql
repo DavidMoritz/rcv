@@ -202,10 +202,13 @@ CREATE TABLE `votes` (
   `group_answers` json DEFAULT NULL,
   `requestKey` varchar(64) DEFAULT NULL,
   `requestHash` char(64) DEFAULT NULL,
+  `userId` bigint DEFAULT NULL,
+  `abandoned` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`vote_id`),
   UNIQUE KEY `NoDuplicates` (`ballotId`,`voteIds`(25),`name`,`ipAddress`,`date_created`),
   UNIQUE KEY `idx_ballot_request` (`ballotId`,`requestKey`),
-  KEY `idx_ballot_fingerprint` (`ballotId`,`fingerprint`)
+  KEY `idx_ballot_fingerprint` (`ballotId`,`fingerprint`),
+  KEY `idx_votes_userId` (`userId`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 
 

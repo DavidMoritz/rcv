@@ -118,6 +118,7 @@
                                     <th title="Multiple Positions">&#x1F3C6;</th>
                                     <th title="Voting Cutoff">&#x23F0;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
+                                    <th title="Require Social Sign-in">&#x1F465;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
                                     <th title="External Verify">&#x1F310;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
@@ -140,7 +141,7 @@
                                 </tr>
                             </thead>
                             <tbody id="recentActiveTableBody">
-                                <tr><td colspan="25" class="text-center">Loading...</td></tr>
+                                <tr><td colspan="26" class="text-center">Loading...</td></tr>
                             </tbody>
                         </table>
                         <div class="text-center" id="loadMoreContainer" style="display:none">
@@ -165,6 +166,7 @@
                                     <th title="Multiple Positions">&#x1F3C6;</th>
                                     <th title="Voting Cutoff">&#x23F0;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
+                                    <th title="Require Social Sign-in">&#x1F465;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
                                     <th title="External Verify">&#x1F310;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
@@ -187,7 +189,7 @@
                                 </tr>
                             </thead>
                             <tbody id="popularTableBody">
-                                <tr><td colspan="25" class="text-center">Loading...</td></tr>
+                                <tr><td colspan="26" class="text-center">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -483,7 +485,7 @@
     function renderRankedBallots(tbodyId, ballots, showRank) {
         var tbody = document.getElementById(tbodyId);
         if (ballots.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="25" class="text-center text-muted">No ballots found</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="26" class="text-center text-muted">No ballots found</td></tr>';
             return;
         }
         var green = '<span style="color:#5cb85c">\u2713</span>';
@@ -496,7 +498,7 @@
                 ? { month: 'short', day: 'numeric', year: 'numeric' }
                 : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
             var created = b.timeCreated ? new Date(b.timeCreated.replace(' ', 'T') + 'Z').toLocaleString([], dateOpts) : '-';
-            var bold = (b.voteCount || 0) >= 10 || b.isSecure == 1 || b.bottomsUp == 1 || b.bubbleVoting == 1 || b.kickbackUrl || b.iframeUrl || b.externalVerifyUrl;
+            var bold = (b.voteCount || 0) >= 10 || b.requireSignIn == 1 || b.isSecure == 1 || b.bottomsUp == 1 || b.bubbleVoting == 1 || b.kickbackUrl || b.iframeUrl || b.externalVerifyUrl;
             var o = bold ? '<strong>' : '';
             var c = bold ? '</strong>' : '';
             return '<tr>' +
@@ -507,6 +509,7 @@
                 '<td>' + (b.positions > 1 ? green : '') + '</td>' +
                 '<td>' + (b.voteCutoff ? green : '') + '</td>' +
                 '<td>' + (b.oneDeviceOneVote == 1 ? blue : '') + '</td>' +
+                '<td>' + (b.requireSignIn == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.isSecure == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.externalVerifyUrl ? red : '') + '</td>' +
                 '<td>' + (b.allowCustom == 1 ? blue : '') + '</td>' +
