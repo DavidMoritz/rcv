@@ -5,6 +5,7 @@ dist-clients/
 lib
 !src/lib
 .ai-workspace
+.claude
 
 # Extensions
 *.orig

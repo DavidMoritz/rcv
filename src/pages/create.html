@@ -78,7 +78,9 @@
               id="ballot-positions"
               ng-model="ballot.positions"
               class="form-control"
-            /><span ng-show="errors.positions" class="text-danger" role="alert">{{errors.positions}}</span>
+            /><span ng-show="errors.positions" class="text-danger" role="alert"
+              >{{errors.positions}}</span
+            >
           </div>
           <div ng-show="!user.name && ballot.createdBy == 'guest'" class="form-group">
             <label
@@ -96,16 +98,21 @@
               ng-model="ballot.createdBy"
               readonly
               class="form-control"
-            /><span ng-show="errors.createdBy" class="text-danger" role="alert">{{errors.createdBy}}</span>
+            /><span ng-show="errors.createdBy" class="text-danger" role="alert"
+              >{{errors.createdBy}}</span
+            >
           </div>
-          <div ng-show="(user.hasGoogle || user.hasGitHub || user.hasFacebook) && !ballot.isSecure" class="form-group">
+          <div
+            ng-show="(user.hasGoogle || user.hasGitHub || user.hasFacebook) && !ballot.isSecure"
+            class="form-group"
+          >
             <label>
               Require Social Sign-in to Vote
               <input type="checkbox" ng-model="ballot.requireSignIn" />
             </label>
           </div>
           <div class="form-group" ng-show="!ballot.isSecure && !ballot.requireSignIn">
-            <label>Voters Names:</label>
+            <label>Voter Names:</label>
             <div>
               <label title="Putting in names is optional" class="radio-inline">
                 <input
@@ -149,7 +156,9 @@
             </p>
           </div>
           <div class="form-group">
-            <span ng-show="errors.secureCutoff" class="text-danger" role="alert">{{errors.secureCutoff}}</span>
+            <span ng-show="errors.secureCutoff" class="text-danger" role="alert"
+              >{{errors.secureCutoff}}</span
+            >
             <label
               >Voting Cutoff:<span ng-hide="editTime"> never (check box for custom)</span>
               <input
@@ -655,7 +664,8 @@
               placeholder="https://your-org.com/api/verify-voter"
             />
             <small class="text-muted" ng-show="ballot.externalVerifyUrl">
-              Codes are managed by your organization. No codes will be generated here. Voters may re-vote to overwrite a previous submission.
+              Codes are managed by your organization. No codes will be generated here. Voters may
+              re-vote to overwrite a previous submission.
             </small>
           </div>
         </div>
@@ -663,7 +673,6 @@
         <div ng-show="user.name" class="form-group">
           <label>Created By {{user.name}}</label>
         </div>
-
       </div>
       <input
         type="submit"
@@ -724,7 +733,14 @@
             aria-label="Edit {{entry}}"
             style="margin-right: 5px"
           ></i
-          ><i ng-click="removeEntry($index)" ng-hide="editBallot" class="fa fa-close pointer" role="button" tabindex="0" aria-label="Remove {{entry}}"></i>
+          ><i
+            ng-click="removeEntry($index)"
+            ng-hide="editBallot"
+            class="fa fa-close pointer"
+            role="button"
+            tabindex="0"
+            aria-label="Remove {{entry}}"
+          ></i>
         </h5>
       </div>
     </div>
