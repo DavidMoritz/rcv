@@ -131,6 +131,7 @@ export function initAuth(scope, http, loc, resetNavFn) {
           setCookie({ days: cookieDays, name: 'loginId', value: resp.data[0].id });
           setCookie({ days: cookieDays, name: 'loginName', value: resp.data[0].username });
           setCookie({ days: cookieDays, name: 'loginClearance', value: resp.data[0].clearance || 0 });
+          setCookie({ name: 'loginProviderId', value: '', days: -1 });
         }
       },
       function () {
@@ -194,6 +195,7 @@ export function initAuth(scope, http, loc, resetNavFn) {
     setCookie({ name: 'loginId', value: '', days: -1 });
     setCookie({ name: 'loginName', value: '', days: -1 });
     setCookie({ name: 'loginClearance', value: '', days: -1 });
+    setCookie({ name: 'loginProviderId', value: '', days: -1 });
     $s.user = {};
     resetNav();
     $s.navigate('home');

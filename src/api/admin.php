@@ -74,7 +74,7 @@ switch ($action) {
 
         if (!empty($search)) {
             $stmt = $dbh->prepare("
-                SELECT b.*, u.username as ownerName,
+                SELECT b.*, COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     (SELECT COUNT(*) FROM votes v WHERE v.ballotId = b.id) as voteCount,
                     (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) as entryCount
                 FROM ballots b
@@ -90,7 +90,7 @@ switch ($action) {
             $stmt->execute();
         } else {
             $stmt = $dbh->prepare("
-                SELECT b.*, u.username as ownerName,
+                SELECT b.*, COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     (SELECT COUNT(*) FROM votes v WHERE v.ballotId = b.id) as voteCount,
                     (SELECT COUNT(*) FROM entries e WHERE e.ballotId = b.id) as entryCount
                 FROM ballots b
@@ -122,7 +122,9 @@ switch ($action) {
 
     case 'users':
         $stmt = $dbh->query("
-            SELECT u.id, u.username, u.email, u.role, u.clearance,
+            SELECT u.id,
+                COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as username,
+                u.email, u.role, u.clearance,
                 COUNT(b.id) as ballotCount
             FROM users u
             LEFT JOIN ballots b ON b.createdBy = u.id
@@ -239,7 +241,7 @@ switch ($action) {
                 SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                     b.positions, b.voteCutoff,
                     b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
-                    u.username as ownerName,
+                    COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     COUNT(v.vote_id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,
                     COALESCE(ec.hasImage, 0) as hasImage,
@@ -278,7 +280,7 @@ switch ($action) {
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                         b.positions, b.voteCutoff,
                         b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
-                        u.username as ownerName,
+                        COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
                         COALESCE(ec.hasImage, 0) as hasImage,
@@ -316,7 +318,7 @@ switch ($action) {
                     SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                         b.positions, b.voteCutoff,
                         b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.bubbleVoting, b.privateResults, b.bottomsUp, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
-                        u.username as ownerName,
+                        COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                         COUNT(v.vote_id) as voteCount,
                         COALESCE(ec.entryCount, 0) as entryCount,
                         COALESCE(ec.hasImage, 0) as hasImage,
@@ -347,7 +349,7 @@ switch ($action) {
                 SELECT b.id, b.name, b.`key`, b.createdBy, b.timeCreated,
                     b.positions, b.register, b.voteCutoff, b.resultsRelease,
                     b.oneDeviceOneVote, b.isSecure, b.externalVerifyUrl, b.allowCustom, b.allowGrouping, b.orderedEntries, b.kickbackUrl, b.iframeUrl, b.showGraph, b.bordaActive,
-                    u.username as ownerName,
+                    COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     COUNT(v.vote_id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,
                     COALESCE(ec.hasImage, 0) as hasImage,
@@ -388,7 +390,7 @@ switch ($action) {
         $limit = min(max((int)($_POST['limit'] ?? 50), 50), 500);
         $stmt = $dbh->prepare("
             SELECT * FROM (
-                SELECT b.*, u.username as ownerName,
+                SELECT b.*, COALESCE(u.username, CONCAT('social_', RIGHT(u.id, 4))) as ownerName,
                     (SELECT COUNT(*) FROM votes v WHERE v.ballotId = b.id) as voteCount,
                     COALESCE(ec.entryCount, 0) as entryCount,
                     COALESCE(ec.hasImage, 0) as hasImage,

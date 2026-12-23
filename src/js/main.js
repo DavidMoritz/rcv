@@ -73,7 +73,8 @@ mainApp.run([
       setUser({
         id: getCookie('loginId'),
         name: getCookie('loginName'),
-        clearance: getCookie('loginClearance') || 0
+        clearance: getCookie('loginClearance') || 0,
+        providerId: getCookie('loginProviderId') || ''
       });
     }
   }

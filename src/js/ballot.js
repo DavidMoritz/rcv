@@ -738,7 +738,8 @@ export function initBallot(scope, http, sce, timeout) {
         voteId: code.voteId,
         shortcode: $s.manageBallot.key,
         createdBy: $s.user.id,
-        username: $s.user.name
+        username: $s.user.name,
+        providerId: $s.user.providerId
       }
     }).success(function () {
       $s.loadBallotCodes($s.manageBallot);
@@ -1281,7 +1282,8 @@ export function initBallot(scope, http, sce, timeout) {
         voteId: voteId,
         createdBy: $s.user.id,
         shortcode: $s.shortcode,
-        username: $s.user.name
+        username: $s.user.name,
+        providerId: $s.user.providerId
       },
       'vote'
     );

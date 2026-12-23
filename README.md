@@ -50,7 +50,7 @@ This will automatically check:
 
 - ✓ Required tools (Node.js, npm, PHP, MySQL)
 - ✓ Service status (MySQL running)
-- ✓ Port availability (3000, 2461)
+- ✓ Port availability (2460, 2461)
 - ✓ Project files (config.php, node_modules)
 - ✓ Database connection
 
@@ -253,7 +253,7 @@ Before submitting a PR, please run the test suite:
 npm test
 ```
 
-This runs 115 automated tests (83 frontend via Vitest + 32 PHP API via PHPUnit) to make sure nothing breaks.
+This runs 500+ automated tests (frontend via Vitest + PHP API via PHPUnit) to make sure nothing breaks.
 
 ### Ideas for Contribution
 
@@ -290,7 +290,7 @@ This will diagnose common problems and provide specific fix commands.
 
 **Port already in use**
 
-- Change the Vite port in `vite.config.js` (default: 3000)
+- Change the Vite port in `vite.config.js` (default: 2460)
 - Change the PHP port: `php -S localhost:PORT` (default: 2461)
 
 **Build errors**
@@ -303,7 +303,7 @@ This will diagnose common problems and provide specific fix commands.
 - **Grunt → Vite**: Modern build system with hot module replacement and optimized production builds
 - **Modular codebase**: JS split into focused modules (auth, ballot, factories, utils)
 - **HTML partials**: UI split from a single index.html into page-level partials
-- **115 automated tests**: Frontend unit tests (Vitest) and PHP API integration tests (PHPUnit with SQLite)
+- **500+ automated tests**: Frontend unit tests (Vitest) and PHP API integration tests (PHPUnit with SQLite)
 - **Automated environment verification**: `verify-setup.sh` script for easier onboarding
 
 ## It's a Wrap!

@@ -86,6 +86,7 @@ try {
             setcookie('loginId', $user['id'], time() + 86400 * 30, '/');
             setcookie('loginName', $name, time() + 86400 * 30, '/');
             setcookie('loginClearance', $user['clearance'] ?: '0', time() + 86400 * 30, '/');
+            setcookie('loginProviderId', $providerId, time() + 86400 * 30, '/');
             header('Location: ' . $appBase . '/#/profile');
             exit;
         }
@@ -102,6 +103,7 @@ try {
     setcookie('loginId', $userId, time() + 86400 * 30, '/');
     setcookie('loginName', $displayName, time() + 86400 * 30, '/');
     setcookie('loginClearance', '0', time() + 86400 * 30, '/');
+    setcookie('loginProviderId', $providerId, time() + 86400 * 30, '/');
     header('Location: ' . $appBase . '/#/profile');
     exit;
 
