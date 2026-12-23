@@ -59,6 +59,13 @@
     }
     a { color: #1A43BF; }
     a:hover { color: #0F2E8A; }
+    pre {
+      background: #F0F1F5;
+      border-radius: 6px;
+      padding: 16px 20px;
+      font-size: 13px;
+      overflow-x: auto;
+    }
     @media (max-width: 600px) {
       .container { padding: 24px 16px 40px; }
       h1 { font-size: 24px; }
@@ -123,9 +130,42 @@
     Because codes are distributed randomly, the organizer has no way to trace a code back to a voter. The organizer can still verify that every vote used a legitimate code.
   </p>
 
+  <h4 id="external-verification">External Verification</h4>
+  <p>
+    For organizations that maintain their own member or resident databases, Ranked Choices supports delegating code verification to an external endpoint. Instead of generating codes on this site, you provide a verification URL and manage codes on your own system.
+  </p>
+
+  <h5>How It Works</h5>
+  <ol>
+    <li>Create a secure ballot and enter your <strong>External Code Verification URL</strong> in the integration settings.</li>
+    <li>No codes are generated on Ranked Choices &mdash; your organization manages all voter codes.</li>
+    <li>When a voter enters a code, the system sends a <strong>GET</strong> request to your URL with <code>?code=X</code>. Return any <strong>HTTP 2xx</strong> status (200, 204, etc.) to approve the code. Any other status (403, 404, 500, etc.) rejects it &mdash; the response body is not inspected.</li>
+    <li>After a vote is successfully cast, the system sends a <strong>POST</strong> request to your URL with <code>?code=X</code> and a JSON body:
+<pre>{
+  "event": "vote.cast",
+  "code": "ABC123",
+  "ballot_key": "my-election",
+  "vote": ["Alice", "Bob", "Charlie"],
+  "timestamp": "2026-12-22T19:30:00Z"
+}</pre>
+    </li>
+  </ol>
+
+  <h5>Re-voting</h5>
+  <p>
+    When external verification is active, voters may re-vote using the same code. The new vote replaces the previous one. This improves security: if a code is compromised, the rightful owner can overwrite the fraudulent vote by voting again.
+  </p>
+
+  <h5>Requirements</h5>
+  <ul>
+    <li>The verification URL must use <strong>HTTPS</strong></li>
+    <li>Codes can be up to <strong>40 characters</strong> (alphanumeric and hyphens)</li>
+    <li>GET requests must respond within <strong>5 seconds</strong></li>
+  </ul>
+
   <h4>Voter Experience</h4>
   <p>
-    When a voter visits a secure ballot, they are prompted to enter their code before seeing any candidates. If the code is valid and hasn't been used yet, they proceed to rank their choices and submit their vote. Each code can only be used once.
+    When a voter visits a secure ballot, they are prompted to enter their code before seeing any candidates. If the code is valid and hasn't been used yet, they proceed to rank their choices and submit their vote. Each code can only be used once (unless external verification is enabled, which allows re-voting).
   </p>
 </div>
 </body>

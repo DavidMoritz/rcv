@@ -71,6 +71,14 @@ if (!empty($_POST['iframeUrl']))
 else
 	$iframeUrl = null;
 
+if (!empty($_POST['externalVerifyUrl'])) {
+	if (strpos($_POST['externalVerifyUrl'], 'https://') !== 0 && strpos($_POST['externalVerifyUrl'], 'http://localhost') !== 0) {
+		$errors['externalVerifyUrl'] = 'External verification URL must use HTTPS.';
+	}
+	$externalVerifyUrl = $_POST['externalVerifyUrl'];
+} else
+	$externalVerifyUrl = null;
+
 if (!empty($_POST['oneDeviceOneVote']))
 	$oneDeviceOneVote = intval($_POST['oneDeviceOneVote']);
 else
@@ -127,9 +135,9 @@ if (!empty($errors)) {
 	$sth->execute();
 	$query = "
 		INSERT INTO
-			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `privateResults`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `bubbleVoting`, `allowGrouping`, `bordaActive`, `bottomsUp`)
+			ballots (`name`, `timeCreated`, `key`, `positions`, `createdBy`, `resultsRelease`, `voteCutoff`, `requireSignIn`, `tieBreak`, `register`, `allowCustom`, `hideNames`, `hideDetails`, `privateResults`, `showGraph`, `maxVotes`, `kickbackUrl`, `iframeUrl`, `oneDeviceOneVote`, `isSecure`, `orderedEntries`, `bubbleVoting`, `allowGrouping`, `bordaActive`, `bottomsUp`, `externalVerifyUrl`)
 		VALUES
-			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :privateResults, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :bubbleVoting, :allowGrouping, :bordaActive, :bottomsUp)";
+			(:name, UTC_TIMESTAMP(), :key, :positions, :createdBy, :resultsRelease, :voteCutoff, :requireSignIn, :tieBreak, :register, :allowCustom, :hideNames, :hideDetails, :privateResults, :showGraph, :maxVotes, :kickbackUrl, :iframeUrl, :oneDeviceOneVote, :isSecure, :orderedEntries, :bubbleVoting, :allowGrouping, :bordaActive, :bottomsUp, :externalVerifyUrl)";
 
 	$sth = $dbh->prepare($query);
 	$sth->bindValue(':name', $_POST['name'], PDO::PARAM_STR);
@@ -156,11 +164,12 @@ if (!empty($errors)) {
 	$sth->bindValue(':allowGrouping', $allowGrouping, PDO::PARAM_INT);
 	$sth->bindValue(':bordaActive', $bordaActive, PDO::PARAM_INT);
 	$sth->bindValue(':bottomsUp', $bottomsUp, PDO::PARAM_INT);
+	$sth->bindValue(':externalVerifyUrl', $externalVerifyUrl, ($externalVerifyUrl === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
 	$sth->execute();
 	$ballotId = $dbh->lastInsertId();
 
-	// Assign voter codes for secure ballots
-	if ($isSecure && $codeCount > 0) {
+	// Assign voter codes for secure ballots (skip when using external verification)
+	if ($isSecure && $codeCount > 0 && !$externalVerifyUrl) {
 		// Exclude codes used by any ballot created in the last 6 months
 		$codeSth = $dbh->prepare("
 			SELECT id FROM random_codes

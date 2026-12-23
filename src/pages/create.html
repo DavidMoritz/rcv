@@ -623,6 +623,29 @@
               placeholder="Review the instructions above."
             />
           </div>
+          <div class="form-group" ng-show="ballot.isSecure">
+            <label
+              >External Code Verification URL:
+              <i
+                class="fa fa-question-circle"
+                style="cursor: pointer; color: #1a43bf"
+                data-toggle="modal"
+                data-target="#external-verify-modal"
+                role="button"
+                tabindex="0"
+                aria-label="Learn more about external code verification"
+              ></i>
+            </label>
+            <input
+              type="url"
+              class="form-control"
+              ng-model="ballot.externalVerifyUrl"
+              placeholder="https://your-org.com/api/verify-voter"
+            />
+            <small class="text-muted" ng-show="ballot.externalVerifyUrl">
+              Codes are managed by your organization. No codes will be generated here. Voters may re-vote to overwrite a previous submission.
+            </small>
+          </div>
         </div>
 
         <div ng-show="user.name" class="form-group">

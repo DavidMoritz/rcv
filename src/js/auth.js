@@ -254,14 +254,17 @@ export function initAuth(scope, http, loc, resetNavFn) {
 
   $s.validateSecureCode = function () {
     $s.errors.secureCode = null;
-    var code = ($s.secure.voterCode || '')
-      .trim()
-      .toLowerCase()
-      .replace(/0/g, 'o')
-      .replace(/1/g, 'i');
+    var raw = ($s.secure.voterCode || '').trim();
+    var code = $s.ballot.externalVerifyUrl
+      ? raw
+      : raw.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i');
 
-    if (code.length < 6) {
+    if (!$s.ballot.externalVerifyUrl && code.length < 6) {
       $s.errors.secureCode = 'Please enter a 6-character code';
+      return;
+    }
+    if ($s.ballot.externalVerifyUrl && code.length < 1) {
+      $s.errors.secureCode = 'Please enter your code';
       return;
     }
 

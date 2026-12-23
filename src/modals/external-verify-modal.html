@@ -1,0 +1,52 @@
+    <div class="modal" id="external-verify-modal" tabindex="-1" role="dialog"
+         aria-modal="true" aria-labelledby="external-verify-modal-title">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+            <h2 class="modal-title" id="external-verify-modal-title">External Code Verification</h2>
+          </div>
+          <div class="modal-body">
+            <p>
+              For organizations that maintain their own voter databases.
+              Instead of generating codes here, you provide an HTTPS endpoint
+              that validates codes from your system.
+            </p>
+            <h4>How it works</h4>
+            <p>
+              When a voter enters a code, we send a <strong>GET</strong> request
+              to your URL with <code>?code=X</code>.
+            </p>
+            <ul>
+              <li><strong>HTTP 2xx</strong> &mdash; code is accepted, voter proceeds</li>
+              <li><strong>Any other status</strong> &mdash; code is rejected</li>
+            </ul>
+            <p>
+              After a vote is cast, we send a <strong>POST</strong> to the same URL
+              with <code>?code=X</code> and a JSON body containing the code, ballot key,
+              vote rankings, and timestamp.
+            </p>
+            <h4>Re-voting</h4>
+            <p>
+              Voters may vote again with the same code &mdash; the new vote replaces the
+              previous one. If you want to prevent re-voting, have your endpoint return
+              a non-2xx status when a code has already been used.
+            </p>
+            <h4>Requirements</h4>
+            <ul>
+              <li>The URL must use <strong>https://</strong></li>
+              <li>GET requests must respond within 5 seconds</li>
+            </ul>
+            <p>
+              See the <a href="/secure-elections-instructions.html#external-verification"
+              target="_blank">full documentation</a> for details.
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-dismiss="modal">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>

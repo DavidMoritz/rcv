@@ -609,7 +609,7 @@ mainApp.controller('MainCtrl', [
     $s.lookupVote = function () {
       var lookup = $s.voterLookup;
       var code = (lookup.code || '').trim();
-      if (code.length !== 6) {
+      if (!$s.ballot.externalVerifyUrl && code.length !== 6) {
         lookup.error = 'Please enter a 6-character voter code.';
         return;
       }

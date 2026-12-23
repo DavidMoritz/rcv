@@ -42,7 +42,7 @@ if (!empty($errors)) {
 	}
 
 	// Fetch ballot settings
-	$ballotQuery = $dbh->prepare("SELECT oneDeviceOneVote, isSecure, createdBy, voteCutoff FROM ballots WHERE id = :id");
+	$ballotQuery = $dbh->prepare("SELECT oneDeviceOneVote, isSecure, createdBy, voteCutoff, externalVerifyUrl FROM ballots WHERE id = :id");
 	$ballotQuery->bindValue(':id', $id, PDO::PARAM_INT);
 	$ballotQuery->execute();
 	$ballotRow = $ballotQuery->fetch(PDO::FETCH_ASSOC);
@@ -68,12 +68,32 @@ if (!empty($errors)) {
 	}
 
 	// Secure ballot: validate voter code server-side
+	$useExternalVerify = $ballotRow && !empty($ballotRow['externalVerifyUrl']);
 	if ($ballotRow && $ballotRow['isSecure']) {
-		$voterCode = isset($_POST['name']) ? strtolower(strtr(trim($_POST['name']), '01', 'oi')) : '';
+		if ($useExternalVerify) {
+			$voterCode = isset($_POST['name']) ? trim($_POST['name']) : '';
+		} else {
+			$voterCode = isset($_POST['name']) ? strtolower(strtr(trim($_POST['name']), '01', 'oi')) : '';
+		}
 		$codeValid = false;
 
-		if (strlen($voterCode) === 6) {
-			// Look up code in random_codes
+		if ($useExternalVerify) {
+			// External verification: GET the external URL with the code
+			$extUrl = $ballotRow['externalVerifyUrl'] . '?code=' . urlencode($voterCode);
+			$ctx = stream_context_create(['http' => ['timeout' => 5, 'ignore_errors' => true]]);
+			$resp = @file_get_contents($extUrl, false, $ctx);
+			// Only accept HTTP 2xx responses
+			$httpOk = false;
+			if (isset($http_response_header)) {
+				foreach ($http_response_header as $h) {
+					if (preg_match('/^HTTP\/\S+\s+2\d\d/', $h)) { $httpOk = true; break; }
+				}
+			}
+			if ($resp !== false && $httpOk) {
+				$codeValid = true;
+			}
+		} else if (strlen($voterCode) === 6) {
+			// Local validation: look up code in random_codes
 			$codeQuery = $dbh->prepare("SELECT id FROM random_codes WHERE code = :code");
 			$codeQuery->bindValue(':code', $voterCode, PDO::PARAM_STR);
 			$codeQuery->execute();
@@ -118,30 +138,85 @@ if (!empty($errors)) {
 		}
 	}
 
-	$inFingerprint = ', `fingerprint`';
-	$inGroupAnswers = ', `group_answers`';
-	$query = "
-		INSERT INTO
-			votes (`ballotId`, `date_created`, `vote`, `voteIds`, `ipAddress`$inName$inFingerprint$inGroupAnswers)
-		VALUES
-			(:ballotId, UTC_TIMESTAMP(), :vote, :voteIds, :ipAddress" . (empty($_POST['name']) ? "" : ", :name") . ", :fingerprint, :groupAnswers)
-    ;
-  ";
-	$sth = $dbh->prepare($query);
-	$sth->bindValue(':ballotId', $id, PDO::PARAM_INT);
-	$sth->bindValue(':vote', $_POST['vote'], PDO::PARAM_STR);
-	$sth->bindValue(':voteIds', $_POST['voteIds'], PDO::PARAM_STR);
-	$sth->bindValue(':ipAddress', $_SERVER['REMOTE_ADDR'], PDO::PARAM_STR);
-	$sth->bindValue(':fingerprint', $fingerprint, PDO::PARAM_STR);
-	$sth->bindValue(':groupAnswers', $groupAnswers, ($groupAnswers === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
+	$sanitizedName = '';
 	if (!empty($_POST['name'])) {
 		$sanitizedName = substr(preg_replace(array('/[^a-zA-Z0-9-]/', '/ +/', '/^-|-$/'), array(' ', ' ', ''), $_POST['name']), 0, 40);
-		$sth->bindValue(':name', $sanitizedName, PDO::PARAM_STR);
 	}
-	$sth->execute();
+
+	// External verify: check for existing vote to replace
+	$existingVoteId = null;
+	if ($useExternalVerify && !empty($sanitizedName)) {
+		$existQuery = $dbh->prepare("SELECT vote_id FROM votes WHERE ballotId = :ballotId AND name = :code LIMIT 1");
+		$existQuery->bindValue(':ballotId', $id, PDO::PARAM_INT);
+		$existQuery->bindValue(':code', $sanitizedName, PDO::PARAM_STR);
+		$existQuery->execute();
+		$existRow = $existQuery->fetch(PDO::FETCH_ASSOC);
+		if ($existRow) {
+			$existingVoteId = $existRow['vote_id'];
+		}
+	}
+
+	if ($existingVoteId) {
+		// Replace existing vote
+		$sth = $dbh->prepare("
+			UPDATE votes SET vote = :vote, voteIds = :voteIds, date_created = UTC_TIMESTAMP(),
+				ipAddress = :ipAddress, fingerprint = :fingerprint, group_answers = :groupAnswers
+			WHERE vote_id = :voteId
+		");
+		$sth->bindValue(':vote', $_POST['vote'], PDO::PARAM_STR);
+		$sth->bindValue(':voteIds', $_POST['voteIds'], PDO::PARAM_STR);
+		$sth->bindValue(':ipAddress', $_SERVER['REMOTE_ADDR'], PDO::PARAM_STR);
+		$sth->bindValue(':fingerprint', $fingerprint, PDO::PARAM_STR);
+		$sth->bindValue(':groupAnswers', $groupAnswers, ($groupAnswers === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
+		$sth->bindValue(':voteId', $existingVoteId, PDO::PARAM_INT);
+		$sth->execute();
+	} else {
+		// Insert new vote
+		$inFingerprint = ', `fingerprint`';
+		$inGroupAnswers = ', `group_answers`';
+		$query = "
+			INSERT INTO
+				votes (`ballotId`, `date_created`, `vote`, `voteIds`, `ipAddress`$inName$inFingerprint$inGroupAnswers)
+			VALUES
+				(:ballotId, UTC_TIMESTAMP(), :vote, :voteIds, :ipAddress" . (empty($_POST['name']) ? "" : ", :name") . ", :fingerprint, :groupAnswers)
+		";
+		$sth = $dbh->prepare($query);
+		$sth->bindValue(':ballotId', $id, PDO::PARAM_INT);
+		$sth->bindValue(':vote', $_POST['vote'], PDO::PARAM_STR);
+		$sth->bindValue(':voteIds', $_POST['voteIds'], PDO::PARAM_STR);
+		$sth->bindValue(':ipAddress', $_SERVER['REMOTE_ADDR'], PDO::PARAM_STR);
+		$sth->bindValue(':fingerprint', $fingerprint, PDO::PARAM_STR);
+		$sth->bindValue(':groupAnswers', $groupAnswers, ($groupAnswers === null ? PDO::PARAM_NULL : PDO::PARAM_STR));
+		if (!empty($sanitizedName)) {
+			$sth->bindValue(':name', $sanitizedName, PDO::PARAM_STR);
+		}
+		$sth->execute();
+	}
 
 	// Update ballot's updatedAt timestamp for badge filtering and clear cached results
 	$dbh->prepare("UPDATE ballots SET updatedAt = UTC_TIMESTAMP(), cachedResult = NULL WHERE id = :id")
 		->execute([':id' => $id]);
+
+	// External verify: POST notification (fire-and-forget)
+	if ($useExternalVerify && !empty($sanitizedName)) {
+		$notifyUrl = $ballotRow['externalVerifyUrl'] . '?code=' . urlencode($sanitizedName);
+		$notifyBody = json_encode([
+			'event'      => 'vote.cast',
+			'code'       => $sanitizedName,
+			'ballot_key' => $key,
+			'vote'       => json_decode($_POST['vote']) ?: explode(',', $_POST['vote']),
+			'timestamp'  => gmdate('Y-m-d\TH:i:s\Z'),
+		]);
+		$notifyCtx = stream_context_create([
+			'http' => [
+				'method'  => 'POST',
+				'timeout' => 3,
+				'ignore_errors' => true,
+				'header'  => "Content-Type: application/json\r\nContent-Length: " . strlen($notifyBody),
+				'content' => $notifyBody,
+			]
+		]);
+		@file_get_contents($notifyUrl, false, $notifyCtx);
+	}
 }
 ?>

@@ -12,7 +12,7 @@ if(!empty($key)) {
 		SELECT
 			id, name AS 'ballotName', positions, register, resultsRelease, voteCutoff,
 			hideNames, hideDetails, privateResults, allowCustom, showGraph, tieBreak, graphUpdated,
-			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug,
+			isSecure, allowGrouping, bordaActive, bottomsUp, createdBy, rcvisId, rcvisSlug, externalVerifyUrl,
 			TIMESTAMPDIFF(MINUTE, updatedAt, UTC_TIMESTAMP()) AS minutesSinceUpdate, cachedResult
 		FROM ballots
 		WHERE `key` = :key

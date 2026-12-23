@@ -119,6 +119,7 @@
                                     <th title="Voting Cutoff">&#x23F0;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
+                                    <th title="External Verify">&#x1F310;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
                                     <th title="Voter Grouping">&#x1F4CB;</th>
                                     <th title="Bubble Grid Voting">&#x26AB;</th>
@@ -165,6 +166,7 @@
                                     <th title="Voting Cutoff">&#x23F0;</th>
                                     <th title="One Device One Vote">&#x1F4F1;</th>
                                     <th title="Secure Ballot">&#x1F512;</th>
+                                    <th title="External Verify">&#x1F310;</th>
                                     <th title="Allow Custom Entries">&#x270F;</th>
                                     <th title="Voter Grouping">&#x1F4CB;</th>
                                     <th title="Bubble Grid Voting">&#x26AB;</th>
@@ -494,7 +496,7 @@
                 ? { month: 'short', day: 'numeric', year: 'numeric' }
                 : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
             var created = b.timeCreated ? new Date(b.timeCreated.replace(' ', 'T') + 'Z').toLocaleString([], dateOpts) : '-';
-            var bold = (b.voteCount || 0) >= 10 || b.isSecure == 1 || b.bottomsUp == 1 || b.bubbleVoting == 1 || b.kickbackUrl || b.iframeUrl;
+            var bold = (b.voteCount || 0) >= 10 || b.isSecure == 1 || b.bottomsUp == 1 || b.bubbleVoting == 1 || b.kickbackUrl || b.iframeUrl || b.externalVerifyUrl;
             var o = bold ? '<strong>' : '';
             var c = bold ? '</strong>' : '';
             return '<tr>' +
@@ -506,6 +508,7 @@
                 '<td>' + (b.voteCutoff ? green : '') + '</td>' +
                 '<td>' + (b.oneDeviceOneVote == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.isSecure == 1 ? blue : '') + '</td>' +
+                '<td>' + (b.externalVerifyUrl ? red : '') + '</td>' +
                 '<td>' + (b.allowCustom == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.allowGrouping == 1 ? blue : '') + '</td>' +
                 '<td>' + (b.bubbleVoting == 1 ? blue : '') + '</td>' +

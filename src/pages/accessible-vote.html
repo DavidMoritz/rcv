@@ -34,10 +34,10 @@
             aria-label="Voter code"
             ng-model="secure.voterCode"
             class="form-control voter-code"
-            placeholder="ABC123"
-            maxlength="6"
+            placeholder="{{ballot.externalVerifyUrl ? 'Enter code' : 'ABC123'}}"
+            maxlength="{{ballot.externalVerifyUrl ? 40 : 6}}"
             autocomplete="off"
-            style="font-size: 24px; text-align: center; letter-spacing: 4px"
+            style="font-size: 24px; text-align: center; letter-spacing: {{ballot.externalVerifyUrl ? '0' : '4px'}}"
           />
           <span ng-show="errors.secureCode" class="text-danger" role="alert">{{errors.secureCode}}</span>
         </div>

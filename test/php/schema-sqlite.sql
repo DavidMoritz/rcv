@@ -33,6 +33,7 @@ CREATE TABLE ballots (
   bordaActive tinyint NOT NULL DEFAULT 0,
   bottomsUp tinyint NOT NULL DEFAULT 0,
   customHtml text DEFAULT NULL,
+  externalVerifyUrl varchar(2048) DEFAULT NULL,
   UNIQUE (key)
 );
 

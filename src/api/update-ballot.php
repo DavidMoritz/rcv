@@ -85,6 +85,12 @@ if (isset($_POST['bubbleVoting']))
 if (isset($_POST['bottomsUp']))
 	$setParts[] = "bottomsUp = :bottomsUp";
 
+if (isset($_POST['externalVerifyUrl'])) {
+	if (!empty($_POST['externalVerifyUrl']) && strpos($_POST['externalVerifyUrl'], 'https://') !== 0 && strpos($_POST['externalVerifyUrl'], 'http://localhost') !== 0)
+		$errors['externalVerifyUrl'] = 'External verification URL must use HTTPS.';
+	$setParts[] = "externalVerifyUrl = :externalVerifyUrl";
+}
+
 // Clear cached results when settings that affect computation change
 if (isset($_POST['positions']) || isset($_POST['tieBreak']) || isset($_POST['bordaActive']) || isset($_POST['bottomsUp']))
 	$setParts[] = "cachedResult = NULL";
@@ -166,6 +172,9 @@ if (!empty($errors)) {
 
 	if (isset($_POST['bottomsUp']))
 		$sth->bindValue(':bottomsUp', intval($_POST['bottomsUp']), PDO::PARAM_INT);
+
+	if (isset($_POST['externalVerifyUrl']))
+		$sth->bindValue(':externalVerifyUrl', empty($_POST['externalVerifyUrl']) ? null : $_POST['externalVerifyUrl'], empty($_POST['externalVerifyUrl']) ? PDO::PARAM_NULL : PDO::PARAM_STR);
 
 	$sth->bindValue(':createdBy', $_POST['createdBy'], PDO::PARAM_STR);
 	$sth->bindValue(':id', $_POST['id'], PDO::PARAM_INT);

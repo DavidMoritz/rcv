@@ -319,9 +319,10 @@ export function initBallot(scope, http, sce, timeout) {
     $s.ballot.orderedEntries = ballot.orderedEntries == 1;
     $s.ballot.bubbleVoting = ballot.bubbleVoting == 1;
     $s.ballot.kickbackUrl = ballot.kickbackUrl || '';
+    $s.ballot.externalVerifyUrl = ballot.externalVerifyUrl || '';
     $s.ballot.useCustomHtml = (ballot.iframeUrl === 'custom');
     $s.ballot.iframeUrl = ballot.iframeUrl || '';
-    $s.showIntegrationOptions = !!(ballot.kickbackUrl || ballot.iframeUrl);
+    $s.showIntegrationOptions = !!(ballot.kickbackUrl || ballot.iframeUrl || ballot.externalVerifyUrl);
     $s.ballot.bordaActive = ballot.bordaActive == 1 ? '1' : '0';
     $s.ballot.bottomsUp = ballot.bottomsUp == 1 ? '1' : '0';
     $s.ballot.allowGrouping = ballot.allowGrouping == 1;
@@ -1157,8 +1158,8 @@ export function initBallot(scope, http, sce, timeout) {
     $s.dupBallot = _.clone(ballot);
     $s.success.key = null;
     $s.errors.key = $s.dupBallot.key + ' is already in use';
-    // For secure ballots, generate the same number of new codes
-    if (ballot.isSecure == 1 && $s.manageCodes) {
+    // For secure ballots without external verification, generate the same number of new codes
+    if (ballot.isSecure == 1 && $s.manageCodes && !ballot.externalVerifyUrl) {
       $s.dupBallot.codeCount = $s.manageCodes.length;
     }
     $('#dup-ballot-modal').modal('show');

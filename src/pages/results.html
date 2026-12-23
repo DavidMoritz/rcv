@@ -228,8 +228,8 @@
             ng-model="voterLookup.code"
             ng-change="clearVoterLookup()"
             ng-keypress="$event.keyCode === 13 && lookupVote()"
-            placeholder="Enter your 6-character code"
-            maxlength="6"
+            placeholder="{{ballot.externalVerifyUrl ? 'Enter your code' : 'Enter your 6-character code'}}"
+            maxlength="{{ballot.externalVerifyUrl ? 40 : 6}}"
             style="max-width: 240px"
           />
           <button class="btn btn-default" ng-click="lookupVote()" ng-disabled="voterLookup.loading">

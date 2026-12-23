@@ -57,6 +57,7 @@ CREATE TABLE `ballots` (
   `bordaActive` tinyint(1) NOT NULL DEFAULT '0',
   `bottomsUp` tinyint(1) NOT NULL DEFAULT '0',
   `customHtml` mediumtext DEFAULT NULL,
+  `externalVerifyUrl` varchar(2048) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `key` (`key`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
