@@ -29,6 +29,7 @@ export function initAuth(scope, http, loc, resetNavFn) {
   if ($s.socialSuccess && $s.user) {
     if ($s.socialSuccess.indexOf('Google') !== -1) $s.user.hasGoogle = true;
     if ($s.socialSuccess.indexOf('GitHub') !== -1) $s.user.hasGitHub = true;
+    if ($s.socialSuccess.indexOf('Facebook') !== -1) $s.user.hasFacebook = true;
     if ($s.user.id) localStorage.setItem('dismissedSocialSignIn_' + $s.user.id, '1');
   }
 
@@ -52,10 +53,11 @@ export function initAuth(scope, http, loc, resetNavFn) {
         var providers = resp.data.data.providers || [];
         $s.user.hasGoogle = $s.user.hasGoogle || providers.indexOf('Google') !== -1;
         $s.user.hasGitHub = $s.user.hasGitHub || providers.indexOf('GitHub') !== -1;
+        $s.user.hasFacebook = $s.user.hasFacebook || providers.indexOf('Facebook') !== -1;
         $s.user.hasPassword = resp.data.data.hasPassword;
 
         // Auto-dismiss if they already have a social login linked
-        if ($s.user.hasGoogle || $s.user.hasGitHub) {
+        if ($s.user.hasGoogle || $s.user.hasGitHub || $s.user.hasFacebook) {
           $s.dismissSocialLoginAlert();
         }
       }

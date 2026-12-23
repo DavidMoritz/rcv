@@ -220,8 +220,15 @@
         <i class="fa fa-github"></i> GitHub linked
       </span>
       <a ng-hide="user.hasGitHub" target="_self" href="/api/auth-social.php?provider=GitHub&link={{user.id}}"
-         class="btn btn-default btn-sm">
+         class="btn btn-default btn-sm" style="margin-right: 10px">
         <i class="fa fa-github"></i> Link GitHub Account
+      </a>
+      <span ng-show="user.hasFacebook" class="label label-success" style="margin-right: 10px">
+        <i class="fa fa-facebook"></i> Facebook linked
+      </span>
+      <a ng-show="facebookLoginEnabled" ng-hide="user.hasFacebook" target="_self" href="/api/auth-social.php?provider=Facebook&link={{user.id}}"
+         class="btn btn-default btn-sm">
+        <i class="fa fa-facebook"></i> Link Facebook Account
       </a>
     </div>
     <div ng-show="socialSuccess" class="alert alert-success" style="margin-bottom: 15px">

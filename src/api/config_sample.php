@@ -13,6 +13,7 @@ $adminPassword = 'b****************9';
 // Social sign-in (HybridAuth)
 // Google: https://console.cloud.google.com/apis/credentials
 // GitHub: https://github.com/settings/developers
+// Facebook: https://developers.facebook.com/apps
 $socialAuth = [
     'callback' => 'https://rankedchoices.com/api/auth-social.php',
     'providers' => [
@@ -28,6 +29,13 @@ $socialAuth = [
             'keys' => [
                 'id' => 'your-github-client-id',
                 'secret' => 'your-github-client-secret'
+            ]
+        ],
+        'Facebook' => [
+            'enabled' => true,
+            'keys' => [
+                'id' => 'your-facebook-app-id',
+                'secret' => 'your-facebook-app-secret'
             ]
         ]
     ]
