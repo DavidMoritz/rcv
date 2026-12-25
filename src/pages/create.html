@@ -111,6 +111,16 @@
               <input type="checkbox" ng-model="ballot.requireSignIn" />
             </label>
           </div>
+          <div
+            ng-show="!(user.hasGoogle || user.hasGitHub || user.hasFacebook) && !ballot.isSecure"
+            class="form-group text-muted"
+          >
+            <label style="cursor: default">
+              Require Social Sign-in to Vote
+              <input type="checkbox" disabled />
+            </label>
+            <small><a href="register">Sign in</a> with Google, GitHub, or Facebook to enable this feature.</small>
+          </div>
           <div class="form-group" ng-show="!ballot.isSecure && !ballot.requireSignIn">
             <label>Voter Names:</label>
             <div>

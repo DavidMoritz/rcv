@@ -196,7 +196,7 @@ describe('updateUser', () => {
     expect($s.navigate).toHaveBeenCalledWith('profile');
   });
 
-  it('POSTs to add-user when no nav param given', () => {
+  it('does not POST to add-user when no nav param given (cookie-restore)', () => {
     var $s = createMockScope();
     var $http = createMockHttp();
     initAuth($s, $http, { $$search: {} }, vi.fn());
@@ -204,10 +204,86 @@ describe('updateUser', () => {
     $s.updateUser({ id: '5', name: 'bob' });
 
     expect($s.navigate).not.toHaveBeenCalled();
+    expect($http).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: '/api/add-user.php'
+      })
+    );
+  });
+
+  it('does not POST to add-user even with social login cookies (the duplicate-user bug)', () => {
+    // Simulates: auth-social.php creates user, sets cookies, redirects.
+    // Page loads, cookie-restore calls updateUser with no nav.
+    // Bug was: this called add-user.php, creating a second orphaned user.
+    var $s = createMockScope();
+    var $http = createMockHttp();
+    initAuth($s, $http, { $$search: {} }, vi.fn());
+
+    $s.updateUser({
+      id: '740907769',
+      name: 'Caden White',
+      clearance: 0,
+      providerId: 'google_12345'
+    });
+
+    // Should NOT call add-user.php — user already exists from auth-social.php
+    var allCalls = $http.mock.calls.map(function (c) { return c[0]; });
+    var addUserCalls = allCalls.filter(function (arg) {
+      return arg && arg.url === '/api/add-user.php';
+    });
+    expect(addUserCalls).toHaveLength(0);
+  });
+});
+
+describe('createNewAccount', () => {
+  it('calls add-user.php during registration (the only valid path)', () => {
+    var $s = createMockScope();
+    $s.newAccount = { username: 'alice', password: 'secret123' };
+    var $http = createMockHttp({ id: '999' });
+    // check-user returns empty (username available)
+    $http.get = vi.fn(function () {
+      return {
+        then: function (fn) {
+          fn({ data: [] });
+          return { catch: vi.fn() };
+        },
+        catch: vi.fn()
+      };
+    });
+    initAuth($s, $http, { $$search: {} }, vi.fn());
+
+    $s.createNewAccount();
+
+    // add-user.php should be called from createNewAccount, not from updateUser
     expect($http).toHaveBeenCalledWith(
       expect.objectContaining({
         url: '/api/add-user.php'
       })
     );
+  });
+
+  it('calls updateUser with nav param after successful registration', () => {
+    var $s = createMockScope();
+    $s.newAccount = { username: 'alice', password: 'secret123' };
+    var navigateSpy = vi.fn();
+    $s.navigate = navigateSpy;
+
+    // Mock $http: POST returns { id: '999' }, then updateUser navigates
+    var $http = createMockHttp({ id: '999' });
+    $http.get = vi.fn(function () {
+      return {
+        then: function (fn) {
+          fn({ data: [] });
+          return { catch: vi.fn() };
+        },
+        catch: vi.fn()
+      };
+    });
+    initAuth($s, $http, { $$search: {} }, vi.fn());
+
+    $s.createNewAccount();
+
+    // updateUser should navigate to 'create' (not fall through to no-nav branch)
+    expect(navigateSpy).toHaveBeenCalledWith('create');
   });
 });

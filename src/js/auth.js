@@ -456,13 +456,6 @@ export function initAuth(scope, http, loc, resetNavFn) {
 
     if (nav) {
       $s.navigate(nav);
-    } else {
-      $http({
-        method: 'POST',
-        url: '/api/add-user.php',
-        data: $s.user,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-      });
     }
   };
 }
