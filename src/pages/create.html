@@ -82,26 +82,6 @@
               >{{errors.positions}}</span
             >
           </div>
-          <div ng-show="!user.name && ballot.createdBy == 'guest'" class="form-group">
-            <label
-              >Created By<small class="text-muted">
-                using default "guest" will restrict future editing. Please&nbsp;<a
-                  href="register"
-                  class="btn-link"
-                  >Sign in</a
-                >
-                to allow future editing.</small
-              ></label
-            >
-            <input
-              name="createdBy"
-              ng-model="ballot.createdBy"
-              readonly
-              class="form-control"
-            /><span ng-show="errors.createdBy" class="text-danger" role="alert"
-              >{{errors.createdBy}}</span
-            >
-          </div>
           <div
             ng-show="(user.hasGoogle || user.hasGitHub || user.hasFacebook) && !ballot.isSecure"
             class="form-group"
@@ -582,6 +562,26 @@
                 />Bottoms-Up
               </label>
             </div>
+          </div>
+          <div ng-show="!user.name && ballot.createdBy == 'guest'" class="form-group">
+            <label
+              >Created By<small class="text-muted">
+                using default "guest" will restrict future editing. Please&nbsp;<a
+                  href="register"
+                  class="btn-link"
+                  >Sign in</a
+                >
+                to allow future editing.</small
+              ></label
+            >
+            <input
+              name="createdBy"
+              ng-model="ballot.createdBy"
+              readonly
+              class="form-control"
+            /><span ng-show="errors.createdBy" class="text-danger" role="alert"
+              >{{errors.createdBy}}</span
+            >
           </div>
         </div>
 
