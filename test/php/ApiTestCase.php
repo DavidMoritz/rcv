@@ -23,7 +23,7 @@ abstract class ApiTestCase extends TestCase
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         // Clean all tables for test isolation
-        foreach (['votes', 'entries', 'ballot_codes', 'ballot_management_tokens', 'random_codes', 'voter_group_options', 'voter_group_fields', 'social_logins', 'ballots', 'users', 'contributions', 'cached_info'] as $table) {
+        foreach (['votes', 'entries', 'ballot_codes', 'ballot_management_tokens', 'random_codes', 'voter_group_options', 'voter_group_fields', 'social_logins', 'auth_tokens', 'ballots', 'users', 'contributions', 'cached_info'] as $table) {
             $this->db->exec("DELETE FROM $table");
         }
     }
@@ -36,7 +36,16 @@ abstract class ApiTestCase extends TestCase
      * @param array  $getData   Data sent via env → $_GET
      * @return array{status: int, body: mixed, raw: string}
      */
-    protected function callApi(string $endpoint, array $postData = [], array $getData = []): array
+    /**
+     * Call a PHP API endpoint as a subprocess.
+     *
+     * @param string $endpoint  Filename in src/api/ (e.g. "login.php")
+     * @param array  $postData  Data sent as JSON on stdin → $_POST
+     * @param array  $getData   Data sent via env → $_GET
+     * @param array  $features  Feature flags to enable (e.g. ['strictPasswords' => true])
+     * @return array{status: int, body: mixed, raw: string}
+     */
+    protected function callApi(string $endpoint, array $postData = [], array $getData = [], array $features = []): array
     {
         $prepend = realpath(__DIR__ . '/prepend.php');
         $script  = realpath(__DIR__ . '/../../src/api/' . $endpoint);
@@ -48,14 +57,16 @@ abstract class ApiTestCase extends TestCase
         $dbPath  = getenv('RCV_TEST_DB');
         $jsonIn  = json_encode($postData);
         $getStr  = http_build_query($getData);
+        $featStr = !empty($features) ? json_encode($features) : '';
 
         // Run endpoint as subprocess.
         // -d display_errors=stderr keeps PHP warnings/errors out of stdout.
         $cmd = sprintf(
-            'echo %s | RCV_TEST_DB=%s TEST_GET_PARAMS=%s php -d display_errors=stderr -d auto_prepend_file=%s %s 2>/dev/null',
+            'echo %s | RCV_TEST_DB=%s TEST_GET_PARAMS=%s TEST_FEATURES=%s php -d display_errors=stderr -d auto_prepend_file=%s %s 2>/dev/null',
             escapeshellarg($jsonIn),
             escapeshellarg($dbPath),
             escapeshellarg($getStr),
+            escapeshellarg($featStr),
             escapeshellarg($prepend),
             escapeshellarg($script)
         );

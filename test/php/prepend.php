@@ -165,3 +165,11 @@ if ($getParams) {
 
 // Set a fake IP address
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+
+// Parse TEST_FEATURES env → $features array (used by feature-check.php)
+$testFeatures = getenv('TEST_FEATURES');
+if ($testFeatures) {
+    $features = json_decode($testFeatures, true) ?: [];
+} else {
+    $features = [];
+}
