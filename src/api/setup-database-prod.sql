@@ -151,9 +151,16 @@ CREATE TABLE `users` (
   `image` varchar(256) DEFAULT NULL,
   `role` varchar(64) DEFAULT NULL,
   `clearance` smallint NOT NULL DEFAULT '0',
-  `password` varchar(64) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
   `rcvisInfo` text DEFAULT NULL,
   `badgesChecked` datetime DEFAULT NULL,
+  `password_migrated` tinyint NOT NULL DEFAULT 0,
+  `password_changed_at` datetime DEFAULT NULL,
+  `password_history` text DEFAULT NULL,
+  `must_change_password` tinyint NOT NULL DEFAULT 0,
+  `totp_secret` varchar(255) DEFAULT NULL,
+  `totp_enabled` tinyint NOT NULL DEFAULT 0,
+  `totp_recovery_codes` text DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `id` (`id`)
@@ -170,6 +177,23 @@ CREATE TABLE `social_logins` (
   `provider_id` varchar(128) NOT NULL,
   PRIMARY KEY (`provider`, `provider_id`),
   KEY `user_idx` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
+# Dump of table auth_tokens
+# ------------------------------------------------------------
+
+CREATE TABLE `auth_tokens` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` bigint NOT NULL,
+  `token_type` varchar(16) NOT NULL,
+  `token_digest` char(64) NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  `used_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token_digest` (`token_digest`),
+  KEY `user_id_token_type` (`user_id`, `token_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -255,6 +279,40 @@ CREATE TABLE `voter_group_options` (
   PRIMARY KEY (`id`),
   KEY `idx_field` (`field_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
+# Dump of table schema_migrations
+# ------------------------------------------------------------
+
+CREATE TABLE `schema_migrations` (
+  `filename` varchar(255) NOT NULL,
+  `applied_at` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  PRIMARY KEY (`filename`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Pre-populate with all existing migrations so fresh installs
+-- don't try to re-run them.
+INSERT INTO `schema_migrations` (`filename`) VALUES
+  ('2026-08-16-vote-idempotency.sql'),
+  ('2026-09-06-ballot-management-tokens.sql'),
+  ('2026-09-14-candidate-withdrawal.sql'),
+  ('2026-11-09-users-created-at.sql'),
+  ('2026-11-13-cached-info.sql'),
+  ('2026-12-13-user-badges.sql'),
+  ('2026-12-16-bottoms-up.sql'),
+  ('2026-12-18-entry-description.sql'),
+  ('2026-12-18-entry-hide-desc.sql'),
+  ('2026-12-21-private-results.sql'),
+  ('2026-12-21-bubble-voting.sql'),
+  ('2026-12-21-social-logins.sql'),
+  ('2026-12-22-cached-result.sql'),
+  ('2026-12-22-updatedAt-datetime.sql'),
+  ('2026-12-22-external-verify-url.sql'),
+  ('2026-12-23-votes-userId.sql'),
+  ('2026-12-23-votes-abandoned.sql'),
+  ('2026-12-25-ballots-requireSignIn.sql'),
+  ('2026-12-28-password-bcrypt.sql');
 
 
 

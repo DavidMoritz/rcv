@@ -92,9 +92,16 @@ CREATE TABLE users (
   image varchar(256) DEFAULT NULL,
   role varchar(64) DEFAULT NULL,
   clearance smallint NOT NULL DEFAULT 0,
-  password varchar(64) DEFAULT NULL,
+  password varchar(255) DEFAULT NULL,
   rcvisInfo text DEFAULT NULL,
   badgesChecked datetime DEFAULT NULL,
+  password_migrated tinyint NOT NULL DEFAULT 0,
+  password_changed_at datetime DEFAULT NULL,
+  password_history text DEFAULT NULL,
+  must_change_password tinyint NOT NULL DEFAULT 0,
+  totp_secret varchar(255) DEFAULT NULL,
+  totp_enabled tinyint NOT NULL DEFAULT 0,
+  totp_recovery_codes text DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE (username)
 );
@@ -134,6 +141,17 @@ CREATE TABLE votes (
 CREATE INDEX idx_ballot_fingerprint ON votes (ballotId, fingerprint);
 CREATE INDEX idx_votes_userId ON votes (userId);
 
+CREATE TABLE auth_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id bigint NOT NULL,
+  token_type varchar(16) NOT NULL,
+  token_digest char(64) NOT NULL,
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  used_at datetime DEFAULT NULL,
+  UNIQUE (token_digest)
+);
+CREATE INDEX idx_auth_tokens_user_type ON auth_tokens (user_id, token_type);
+
 CREATE TABLE cached_info (
   `key` varchar(64) NOT NULL,
   value text NOT NULL DEFAULT '{}',
@@ -159,3 +177,9 @@ CREATE TABLE voter_group_options (
   sort_order int NOT NULL DEFAULT 0
 );
 CREATE INDEX idx_vgo_field ON voter_group_options (field_id);
+
+CREATE TABLE schema_migrations (
+  filename varchar(255) NOT NULL,
+  applied_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (filename)
+);

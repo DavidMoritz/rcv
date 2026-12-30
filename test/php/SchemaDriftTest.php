@@ -110,6 +110,7 @@ class SchemaDriftTest extends TestCase
      * added or removed in setup-database-prod.sql.
      */
     private const EXPECTED_PROD_TABLES = [
+        'auth_tokens',
         'ballots',
         'cached_info',
         'contributions',
@@ -117,6 +118,7 @@ class SchemaDriftTest extends TestCase
         'random_codes',
         'ballot_codes',
         'ballot_management_tokens',
+        'schema_migrations',
         'social_logins',
         'user_badges',
         'users',
