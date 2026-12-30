@@ -60,6 +60,25 @@ class LoginTest extends ApiTestCase
         $this->assertArrayHasKey('password', $result['body']['errors']);
     }
 
+    public function testNumericHashLoginWorks(): void
+    {
+        // The browser sends hashCode() as a JSON number (int), but the DB stores it as a string.
+        // This test ensures the legacy comparison handles the type mismatch.
+        $this->seedUser([
+            'id'       => 1003,
+            'username' => 'charlie',
+            'password' => '1028448454',
+        ]);
+
+        $result = $this->callApi('login.php', [
+            'username' => 'charlie',
+            'password' => 1028448454,  // int, as JSON would decode it
+        ]);
+
+        $this->assertIsArray($result['body']);
+        $this->assertEquals('charlie', $result['body'][0]['username']);
+    }
+
     public function testUnknownUserReturnsError(): void
     {
         $result = $this->callApi('login.php', [
