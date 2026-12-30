@@ -176,6 +176,35 @@ mainApp.controller('MainCtrl', [
     };
 
     initAuth($s, $http, $loc, resetNav);
+
+    // Fetch deployment feature flags (strict passwords, MFA, etc.)
+    // Cached in localStorage for 24 hours; force refresh with ?refreshFeatures
+    $s.features = {};
+    var featureCache = null;
+    var forceRefresh = window.location.search.indexOf('refreshFeatures') !== -1;
+    try {
+      var raw = localStorage.getItem('rcv_features');
+      if (raw && !forceRefresh) {
+        var parsed = JSON.parse(raw);
+        if (parsed.ts && Date.now() - parsed.ts < 86400000) {
+          featureCache = parsed.data;
+        }
+      }
+    } catch (e) {}
+
+    if (featureCache) {
+      $s.features = featureCache;
+    } else {
+      $http.get('/api/get-features.php').then(function (resp) {
+        if (resp.data && resp.data.data) {
+          $s.features = resp.data.data;
+          try {
+            localStorage.setItem('rcv_features', JSON.stringify({ data: resp.data.data, ts: Date.now() }));
+          } catch (e) {}
+        }
+      });
+    }
+
     initBallot($s, $http, $sce, $timeout);
 
     $s.$watch(function () {
@@ -273,12 +302,20 @@ mainApp.controller('MainCtrl', [
     _.extend($s, VF);
 
     $s.navigate = function (link, shortcode) {
+      // Block navigation when user is forced to change password
+      if ($s.forcePasswordChange && link !== 'register') {
+        return;
+      }
+
       var found = _.find($s.navItems, { link: link });
       var title = found ? found.text : 'no_title';
       $s.activeLink = link;
 
       // Clean up any stale tooltips appended to body
       $('.tooltip').remove();
+
+      // Reset profile footer to default state
+      $s.profileFooter = null;
 
       if ($('.navbar-collapse').hasClass('in')) {
         $('.navbar-collapse').collapse('hide');
@@ -297,8 +334,16 @@ mainApp.controller('MainCtrl', [
           });
           $s.congrats = false;
           break;
+        case 'register':
+          // Handle password reset token from URL (?resetToken=...)
+          if ($loc.$$search.resetToken) {
+            $s.resetPasswordToken = $loc.$$search.resetToken;
+            $s.resetPasswordForm = {};
+          }
+          break;
         case 'profile':
           $s.getBallots();
+          if ($s.user && $s.user.id) $s.fetchLinkedProviders();
           break;
         case 'code':
           $s.codeKey = $loc.$$search.key;

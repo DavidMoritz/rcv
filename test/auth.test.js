@@ -11,6 +11,7 @@ function createMockScope() {
     ballot: {},
     login: {},
     secure: {},
+    features: {},
     zipCode: '',
     uniqueCode: '',
     uniqueCodeValid: false,

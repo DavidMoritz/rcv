@@ -1,7 +1,7 @@
       <div ng-show="activeLink == 'register'" class="panel panel-default" data-testid="register-view">
         <div class="panel-body">
           <h1>Register</h1>
-          <div ng-hide="user.id">
+          <div ng-hide="user.id || resetPasswordToken">
             <a target="_self" href="/api/auth-social.php?provider=Google" class="btn btn-default btn-block btn-social-google" data-testid="google-sign-in">
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18" style="vertical-align: text-bottom; margin-right: 8px" />
               Sign in with Google
@@ -28,7 +28,22 @@
               </li>
             </ul>
             <div ng-show="registerTab !== 'create'" role="tabpanel" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
-              <form class="reg-login col-md-7" ng-submit="loginForm()" data-testid="login-form">
+
+              <!-- MFA challenge step -->
+              <div ng-if="mfaChallenge" class="reg-login col-md-7">
+                <h4>Two-Factor Authentication</h4>
+                <p>Enter the code from your authenticator app.</p>
+                <div class="form-group">
+                  <label for="mfa-code">Authentication Code</label>
+                  <input class="form-control" id="mfa-code" ng-model="mfaCode" placeholder="6-digit code" maxlength="6" autocomplete="one-time-code" />
+                </div>
+                <div class="alert alert-danger" ng-show="mfaError">{{mfaError}}</div>
+                <button class="btn btn-primary" ng-click="mfaVerify()">Verify</button>
+                <button class="btn btn-default" ng-click="mfaChallenge = null" style="margin-left: 8px">Cancel</button>
+              </div>
+
+              <!-- Normal login form -->
+              <form ng-hide="mfaChallenge" class="reg-login col-md-7" ng-submit="loginForm()" data-testid="login-form">
                 <div class="form-group">
                   <label for="login-username">Username</label>
                   <input
@@ -53,24 +68,51 @@
                 <div class="alert alert-danger" ng-show="loginError" data-testid="login-error">
                   Incorrect username and/or password.
                 </div>
+                <div class="alert alert-success" ng-show="passwordResetToast">
+                  Password reset successfully. Log in with your new password.
+                </div>
                 <div class="form-group">
                   <label>
                     Remember me (30 days) <input type="checkbox" ng-model="login.remember" data-testid="login-remember-input" />
                   </label>
                 </div>
                 <button type="submit" class="btn btn-primary" data-testid="login-submit">Login</button>
+                <a ng-show="features.passwordRecovery" href ng-click="registerTab = 'forgot'" style="margin-left: 15px">Forgot username/password?</a>
               </form>
             </div>
+
+            <!-- Forgot password panel -->
+            <div ng-show="registerTab === 'forgot'" role="tabpanel" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
+              <div class="reg-login col-md-7">
+                <h4>Reset Password</h4>
+                <p>Enter your recovery email address and we'll send you a reset link.</p>
+                <div class="form-group">
+                  <label for="forgot-email">Email</label>
+                  <input class="form-control" id="forgot-email" type="email" ng-model="forgotPasswordEmail" />
+                </div>
+                <div class="alert alert-danger" ng-show="forgotPasswordError">{{forgotPasswordError}}</div>
+                <div class="alert alert-success" ng-show="forgotPasswordSuccess">
+                  If an account with that email exists, a reset link has been sent.
+                </div>
+                <button class="btn btn-primary" ng-click="forgotPasswordSubmit()" ng-hide="forgotPasswordSuccess">Send Reset Link</button>
+              </div>
+            </div>
+
             <div ng-show="registerTab === 'create'" role="tabpanel" style="border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; overflow: hidden">
               <div class="reg-login col-md-7" data-testid="register-form">
                 <div class="form-group">
                   <label for="create-username">Username</label>
                   <input class="form-control" id="create-username" data-testid="register-username-input" ng-model="newAccount.username" required />
                 </div>
+                <div class="form-group" ng-show="features.requireEmail">
+                  <label for="create-email">Email</label>
+                  <input class="form-control" id="create-email" type="email" ng-model="newAccount.email" required />
+                </div>
                 <div class="form-group">
                   <label for="create-password"
-                    >Password <br /><small
-                      >(no password recovery at this time,<br />so don't forget)</small
+                    >Password
+                    <br ng-hide="features.strictPasswords" /><small ng-hide="features.strictPasswords"
+                      >(secret and strong)</small
                     >
                   </label>
                   <input
@@ -79,12 +121,67 @@
                     data-testid="register-password-input"
                     type="password"
                     ng-model="newAccount.password"
+                    ng-change="checkPasswordPolicy()"
                   />
+                  <!-- Password strength indicator (strict mode) -->
+                  <div ng-show="features.strictPasswords && newAccount.password" style="margin-top: 8px">
+                    <ul class="list-unstyled" style="font-size: 13px; margin-bottom: 0">
+                      <li ng-repeat="check in passwordPolicyCheck.checks" ng-class="{'text-success': check.passed, 'text-muted': !check.passed}">
+                        <i class="fa" ng-class="{'fa-check': check.passed, 'fa-circle-o': !check.passed}"></i>
+                        {{check.label}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div ng-show="registerPolicyErrors" class="alert alert-warning" style="margin-top: 8px">
+                    <div ng-repeat="err in registerPolicyErrors">{{err.label}}</div>
+                  </div>
                 </div>
                 <div class="btn btn-primary" ng-click="createNewAccount()" data-testid="register-submit">Create</div>
               </div>
             </div>
           </div>
-          <div ng-show="user.name" data-testid="signed-in-message">Thank you for signing in as {{user.name}}.</div>
+
+          <!-- Force password change overlay -->
+          <div ng-show="forcePasswordChange && user.id" style="margin-top: 20px">
+            <div class="alert alert-warning">
+              <strong>{{forcePasswordChangeReason}}</strong>
+            </div>
+            <div class="col-md-7" style="padding: 0">
+              <div class="form-group">
+                <label>Current Password</label>
+                <input class="form-control" type="password" ng-model="changePasswordForm.currentPassword" />
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input class="form-control" type="password" ng-model="changePasswordForm.newPassword" ng-change="checkPasswordPolicy()" />
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input class="form-control" type="password" ng-model="changePasswordForm.confirmPassword" />
+              </div>
+              <div class="alert alert-danger" ng-show="changePasswordError">{{changePasswordError}}</div>
+              <div class="alert alert-success" ng-show="changePasswordSuccess">Password changed successfully.</div>
+              <button class="btn btn-primary" ng-click="changePasswordSubmit()">Change Password</button>
+            </div>
+          </div>
+
+          <!-- Reset password view (from emailed link) -->
+          <div ng-show="resetPasswordToken && !user.id" style="margin-top: 20px">
+            <h3>Set New Password</h3>
+            <div class="col-md-7" style="padding: 0">
+              <div class="form-group">
+                <label>New Password</label>
+                <input class="form-control" type="password" ng-model="resetPasswordForm.newPassword" />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password</label>
+                <input class="form-control" type="password" ng-model="resetPasswordForm.confirmPassword" />
+              </div>
+              <div class="alert alert-danger" ng-show="resetPasswordError">{{resetPasswordError}}</div>
+              <button class="btn btn-primary" ng-click="resetPasswordSubmit()">Reset Password</button>
+            </div>
+          </div>
+
+          <div ng-show="user.name && !forcePasswordChange" data-testid="signed-in-message">Thank you for signing in as {{user.name}}.</div>
         </div>
       </div>

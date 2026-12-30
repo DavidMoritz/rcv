@@ -234,30 +234,38 @@
     <hr />
     <h4 id="sign-in-methods">Sign-in Methods</h4>
     <div style="margin-bottom: 15px">
-      <span ng-show="user.hasPassword" class="label label-success" style="margin-right: 10px">
+      <!-- Green badges (linked items) -->
+      <a ng-show="user.hasPassword" href ng-click="profileFooter = profileFooter === 'password' ? null : 'password'" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-key"></i> Password
-      </span>
-      <span ng-show="user.hasGoogle" class="label label-success" style="margin-right: 10px">
+      </a>
+      <a ng-show="user.hasGoogle" href ng-click="profileFooter = profileFooter === 'google' ? null : 'google'" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-google"></i> Google linked
-      </span>
+      </a>
+      <a ng-show="user.hasGitHub" href ng-click="profileFooter = profileFooter === 'github' ? null : 'github'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+        <i class="fa fa-github"></i> GitHub linked
+      </a>
+      <a ng-show="user.hasFacebook" href ng-click="profileFooter = profileFooter === 'facebook' ? null : 'facebook'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+        <i class="fa fa-facebook"></i> Facebook linked
+      </a>
+      <a ng-show="features.passwordRecovery && user.email" href ng-click="profileFooter = profileFooter === 'email' ? null : 'email'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+        <i class="fa fa-envelope"></i> Email recovery
+      </a>
+      <!-- Link buttons (unlinked items) -->
       <a ng-hide="user.hasGoogle" target="_self" href="/api/auth-social.php?provider=Google&link={{user.id}}"
          class="btn btn-default btn-sm" style="margin-right: 10px">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="14" height="14" style="vertical-align: text-bottom; margin-right: 4px" />
-        Link Google Account
+        Link Google
       </a>
-      <span ng-show="user.hasGitHub" class="label label-success" style="margin-right: 10px">
-        <i class="fa fa-github"></i> GitHub linked
-      </span>
       <a ng-hide="user.hasGitHub" target="_self" href="/api/auth-social.php?provider=GitHub&link={{user.id}}"
          class="btn btn-default btn-sm" style="margin-right: 10px">
-        <i class="fa fa-github"></i> Link GitHub Account
+        <i class="fa fa-github"></i> Link GitHub
       </a>
-      <span ng-show="user.hasFacebook" class="label label-success" style="margin-right: 10px">
-        <i class="fa fa-facebook"></i> Facebook linked
-      </span>
       <a ng-hide="user.hasFacebook" target="_self" href="/api/auth-social.php?provider=Facebook&link={{user.id}}"
-         class="btn btn-default btn-sm">
-        <i class="fa fa-facebook"></i> Link Facebook Account
+         class="btn btn-default btn-sm" style="margin-right: 10px">
+        <i class="fa fa-facebook"></i> Link Facebook
+      </a>
+      <a ng-show="features.passwordRecovery && !user.email" href ng-click="profileFooter = 'email'; editingEmail = true; emailForm = { email: '' }" class="btn btn-default btn-sm">
+        <i class="fa fa-envelope"></i> Link email for recovery
       </a>
     </div>
     <div ng-show="socialSuccess" class="alert alert-success" style="margin-bottom: 15px">
@@ -268,7 +276,127 @@
       {{socialError}}
       <button type="button" class="close" ng-click="socialError = null">&times;</button>
     </div>
+
     <hr />
-    <button class="btn btn-danger btn-sm" ng-click="showDeleteAccount()">Delete Account</button>
+    <!-- Password section -->
+    <div ng-show="profileFooter === 'password'">
+      <h4>Change Password</h4>
+      <div class="col-md-6" style="padding: 0">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input class="form-control" type="password" ng-model="changePasswordForm.currentPassword" />
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input class="form-control" type="password" ng-model="changePasswordForm.newPassword" />
+        </div>
+        <div class="form-group" ng-if="features.strictPasswords">
+          <label>Confirm New Password</label>
+          <input class="form-control" type="password" ng-model="changePasswordForm.confirmPassword" />
+        </div>
+        <div class="alert alert-danger" ng-show="changePasswordError">{{changePasswordError}}</div>
+        <div class="alert alert-success" ng-show="changePasswordSuccess">Password changed successfully.</div>
+        <button class="btn btn-primary btn-sm" ng-click="changePasswordSubmit()">Change Password</button>
+        <button class="btn btn-default btn-sm" ng-click="profileFooter = null" style="margin-left: 8px">Cancel</button>
+      </div>
+      <div class="clearfix"></div>
+    </div>
+
+    <!-- Google section -->
+    <div ng-show="profileFooter === 'google'">
+      <h4><i class="fa fa-google"></i> Google</h4>
+      <p ng-show="user.hasGoogle" class="text-success">Your Google account is linked.</p>
+      <a ng-hide="user.hasGoogle" target="_self" href="/api/auth-social.php?provider=Google&link={{user.id}}"
+         class="btn btn-default btn-sm">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="14" height="14" style="vertical-align: text-bottom; margin-right: 4px" />
+        Link Google Account
+      </a>
+      <button ng-show="user.hasGoogle" class="btn btn-warning btn-sm" ng-click="unlinkSocial('Google')" style="margin-left: 8px">Unlink</button>
+    </div>
+
+    <!-- GitHub section -->
+    <div ng-show="profileFooter === 'github'">
+      <h4><i class="fa fa-github"></i> GitHub</h4>
+      <p ng-show="user.hasGitHub" class="text-success">Your GitHub account is linked.</p>
+      <a ng-hide="user.hasGitHub" target="_self" href="/api/auth-social.php?provider=GitHub&link={{user.id}}"
+         class="btn btn-default btn-sm">
+        <i class="fa fa-github"></i> Link GitHub Account
+      </a>
+      <button ng-show="user.hasGitHub" class="btn btn-warning btn-sm" ng-click="unlinkSocial('GitHub')" style="margin-left: 8px">Unlink</button>
+    </div>
+
+    <!-- Facebook section -->
+    <div ng-show="profileFooter === 'facebook'">
+      <h4><i class="fa fa-facebook"></i> Facebook</h4>
+      <p ng-show="user.hasFacebook" class="text-success">Your Facebook account is linked.</p>
+      <a ng-hide="user.hasFacebook" target="_self" href="/api/auth-social.php?provider=Facebook&link={{user.id}}"
+         class="btn btn-default btn-sm">
+        <i class="fa fa-facebook"></i> Link Facebook Account
+      </a>
+      <button ng-show="user.hasFacebook" class="btn btn-warning btn-sm" ng-click="unlinkSocial('Facebook')" style="margin-left: 8px">Unlink</button>
+    </div>
+
+    <!-- Recovery email section -->
+    <div ng-show="profileFooter === 'email'" id="recovery-email">
+      <h4>Recovery Email</h4>
+      <div ng-hide="editingEmail">
+        <p ng-show="user.email">
+          <span class="text-muted">{{user.email}}</span>
+          <a href ng-click="editingEmail = true; emailForm = { email: user.email }" style="margin-left: 10px">Change</a>
+        </p>
+        <p ng-hide="user.email">
+          <span class="text-muted">No recovery email set.</span>
+          <a href ng-click="editingEmail = true; emailForm = { email: '' }">Add Recovery Email</a>
+        </p>
+        <button class="btn btn-default btn-sm" ng-click="profileFooter = null">Close</button>
+      </div>
+      <div ng-show="editingEmail" class="col-md-6" style="padding: 0">
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" type="email" ng-model="emailForm.email" placeholder="you@example.com" />
+        </div>
+        <div class="alert alert-danger" ng-show="updateEmailError">{{updateEmailError}}</div>
+        <div class="alert alert-success" ng-show="updateEmailSuccess">Recovery email saved.</div>
+        <button class="btn btn-primary btn-sm" ng-click="updateEmail()">Save</button>
+        <button class="btn btn-default btn-sm" ng-click="profileFooter = null; editingEmail = false; updateEmailError = null; updateEmailSuccess = false" style="margin-left: 8px">Cancel</button>
+        <div class="clearfix"></div>
+      </div>
+    </div>
+
+    <!-- MFA section -->
+    <div ng-show="features.mfa">
+      <hr />
+      <h4>Two-Factor Authentication</h4>
+      <div ng-show="user.totpEnabled">
+        <p class="text-success"><i class="fa fa-shield"></i> Two-factor authentication is enabled.</p>
+        <button class="btn btn-warning btn-sm" ng-click="mfaDisable()">Disable 2FA</button>
+      </div>
+      <div ng-hide="user.totpEnabled">
+        <p class="text-muted">Add an extra layer of security to your account.</p>
+        <button class="btn btn-primary btn-sm" ng-click="mfaSetupStart()" ng-hide="mfaSetupData">
+          <i class="fa fa-shield"></i> Enable 2FA
+        </button>
+        <div ng-show="mfaSetupLoading"><i class="fa fa-spinner fa-spin"></i> Generating...</div>
+        <div ng-show="mfaSetupData" style="margin-top: 15px">
+          <p>Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):</p>
+          <div ng-bind-html="mfaSetupData.qrCodeHtml"></div>
+          <p style="margin-top: 10px"><small>Or enter this code manually: <code>{{mfaSetupData.secret}}</code></small></p>
+          <div class="form-group" style="margin-top: 15px; max-width: 300px">
+            <label>Enter the 6-digit code from your app:</label>
+            <input class="form-control" ng-model="mfaSetupCode" maxlength="6" placeholder="000000" />
+          </div>
+          <div class="alert alert-danger" ng-show="mfaSetupError">{{mfaSetupError}}</div>
+          <button class="btn btn-primary btn-sm" ng-click="mfaSetupVerify()">Verify & Enable</button>
+          <button class="btn btn-default btn-sm" ng-click="mfaSetupData = null" style="margin-left: 8px">Cancel</button>
+        </div>
+        <div ng-show="mfaRecoveryCodes" class="alert alert-warning" style="margin-top: 15px">
+          <strong>Save these recovery codes</strong> — they can be used if you lose access to your authenticator app. Each code can only be used once.
+          <pre style="margin-top: 10px">{{mfaRecoveryCodes.join('\n')}}</pre>
+        </div>
+      </div>
+    </div>
+    <div ng-hide="profileFooter">
+      <button class="btn btn-danger btn-sm" ng-click="showDeleteAccount()">Delete Account</button>
+    </div>
   </div>
 </div>
