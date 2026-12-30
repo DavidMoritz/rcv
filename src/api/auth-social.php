@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/config.php');
+require_once(__DIR__ . '/feature-check.php');
 require_once(__DIR__ . '/vendor/autoload.php');
 
 use Hybridauth\Hybridauth;
@@ -89,11 +90,29 @@ try {
     // Login/register mode
     if ($existing) {
         // Existing user — fetch their data
-        $sth = $dbh->prepare("SELECT id, username, clearance FROM users WHERE id = :id");
+        $sth = $dbh->prepare("SELECT id, username, clearance, totp_enabled FROM users WHERE id = :id");
         $sth->execute([':id' => $existing['user_id']]);
         $user = $sth->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
+            // Check if MFA is required for this user
+            if (featureEnabled('mfa') && !empty($user['totp_enabled'])) {
+                // Create MFA challenge and redirect to register page with challenge token
+                $challengeToken = bin2hex(random_bytes(32));
+                $tokenDigest = hash('sha256', $challengeToken);
+                $sth = $dbh->prepare("
+                    INSERT INTO auth_tokens (user_id, token_type, token_digest, created_at)
+                    VALUES (:userId, 'mfa_challenge', :token, UTC_TIMESTAMP())
+                ");
+                $sth->execute([':userId' => $user['id'], ':token' => $tokenDigest]);
+
+                // Store challenge info in cookies for the frontend to pick up
+                setcookie('mfaChallengeToken', $challengeToken, time() + 300, '/');
+                setcookie('mfaChallengeUserId', $user['id'], time() + 300, '/');
+                header('Location: ' . $appBase . '/register');
+                exit;
+            }
+
             $name = $user['username'] ?: $displayName;
             setcookie('loginId', $user['id'], time() + 86400 * 30, '/');
             setcookie('loginName', $name, time() + 86400 * 30, '/');

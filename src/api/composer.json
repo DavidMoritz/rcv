@@ -1,5 +1,6 @@
 {
     "require": {
-        "hybridauth/hybridauth": "^3"
+        "hybridauth/hybridauth": "^3",
+        "robthree/twofactorauth": "^3"
     }
 }
