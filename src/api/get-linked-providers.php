@@ -13,17 +13,24 @@ if (empty($userId)) {
 
 if (empty($errors)) {
     // Get linked social providers
-    $sth = $dbh->prepare("SELECT provider FROM social_logins WHERE user_id = :userId");
+    $sth = $dbh->prepare("SELECT provider, provider_id FROM social_logins WHERE user_id = :userId");
     $sth->execute([':userId' => $userId]);
-    $providers = $sth->fetchAll(PDO::FETCH_COLUMN);
+    $rows = $sth->fetchAll(PDO::FETCH_ASSOC);
+    $providers = array_column($rows, 'provider');
+    $providerIds = [];
+    foreach ($rows as $row) {
+        $providerIds[$row['provider']] = $row['provider_id'];
+    }
 
-    // Check if user has a password set
-    $sth = $dbh->prepare("SELECT password FROM users WHERE id = :userId");
+    // Check if user has a password and get email
+    $sth = $dbh->prepare("SELECT password, email FROM users WHERE id = :userId");
     $sth->execute([':userId' => $userId]);
-    $password = $sth->fetchColumn();
+    $user = $sth->fetch(PDO::FETCH_ASSOC);
 
     $data['providers'] = $providers;
-    $data['hasPassword'] = !empty($password);
+    $data['providerIds'] = $providerIds;
+    $data['hasPassword'] = !empty($user['password']);
+    $data['email'] = $user['email'] ?? null;
 }
 
 echo json_encode(['data' => $data, 'errors' => $errors]);
