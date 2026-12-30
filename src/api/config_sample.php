@@ -7,8 +7,17 @@ define('USERNAME', 'rcv_user');
 define('PASSWORD', 'rcv_password');
 define('DB', 'rcv_db');
 define('APIKEY', '0****************0');
+define('RECOVERY_API_KEY', 're_br***********************FS');
 
 $adminPassword = 'b****************9';
+
+// Feature flags — per-deployment toggles (all default false for main site)
+$features = [
+    'strictPasswords'  => false,  // Bcrypt + 12-char policy + history
+    'requireEmail'     => false,  // Email required at registration
+    'mfa'              => false,  // TOTP MFA (Google Authenticator)
+    'passwordRecovery' => false,  // Email-based password reset
+];
 
 // Social sign-in (HybridAuth)
 // Google: https://console.cloud.google.com/apis/credentials
