@@ -1,5 +1,7 @@
 <?php
 require_once("config.php");
+require_once("feature-check.php");
+require_once("legacy-hash.php");
 
 $_POST = json_decode(file_get_contents('php://input'), true);
 
@@ -18,19 +20,27 @@ if (empty($confirmation) && $confirmation !== '0') {
 
 if (empty($errors)) {
     // Verify user exists
-    $sth = $dbh->prepare("SELECT id, username, password FROM users WHERE id = :id LIMIT 1");
+    $sth = $dbh->prepare("SELECT id, username, password, password_migrated FROM users WHERE id = :id LIMIT 1");
     $sth->execute([':id' => $userId]);
     $user = $sth->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
         $errors['user'] = 'User not found';
     } else {
-        // Verify confirmation: password hash for password users, username or
-        // userId string for OAuth users (who may have NULL username)
         $valid = false;
+        $strict = featureEnabled('strictPasswords');
+
         if (!empty($user['password'])) {
-            // Password-based account: confirmation must match stored hash
-            $valid = ($confirmation === $user['password']);
+            if (!empty($user['password_migrated'])) {
+                // Bcrypt user: confirmation is plaintext password
+                $valid = password_verify($confirmation, $user['password']);
+            } elseif ($strict) {
+                // Legacy hash user in strict mode: client sends plaintext
+                $valid = (legacyHash($confirmation) === $user['password']);
+            } else {
+                // Legacy mode: client sends pre-hashed value
+                $valid = ($confirmation === $user['password']);
+            }
         } elseif (!empty($user['username'])) {
             // Has username but no password: confirmation must match username
             $valid = ($confirmation === $user['username']);
