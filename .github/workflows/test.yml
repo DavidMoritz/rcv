@@ -62,7 +62,10 @@ jobs:
           cache-dependency-path: apps/mobile/package-lock.json
 
       - name: Install mobile dependencies
-        run: npm ci
+        # npm ci fails with native bindings (rolldown) when lockfile was
+        # generated on a different platform. npm install resolves the
+        # correct platform-specific optional deps at install time.
+        run: npm install --no-audit --no-fund
 
       - name: Run mobile tests
         run: npm test
