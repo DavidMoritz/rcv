@@ -2,7 +2,7 @@ import { getCookie, setCookie } from './utils/cookies.js';
 import { trickVote } from './utils/helpers.js';
 import { validatePassword } from './utils/password-policy.js';
 
-var $s, $http, $loc, resetNav;
+var $s, $http, $loc, $timeout, resetNav;
 
 /**
  * Read and clear a one-time cookie (used for OAuth redirect messages).
@@ -16,10 +16,11 @@ function consumeCookie(name) {
   return val;
 }
 
-export function initAuth(scope, http, loc, resetNavFn) {
+export function initAuth(scope, http, loc, resetNavFn, timeout) {
   $s = scope;
   $http = http;
   $loc = loc;
+  $timeout = timeout;
   resetNav = resetNavFn;
 
   // Read one-time social auth feedback cookies
@@ -124,6 +125,16 @@ export function initAuth(scope, http, loc, resetNavFn) {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
     $s.editingEmail = true;
     $s.emailForm = { email: '' };
+  };
+
+  $s.setProfileFooter = function (section) {
+    $s.profileFooter = $s.profileFooter === section ? null : section;
+    if ($s.profileFooter) {
+      $timeout(function () {
+        var el = document.getElementById('profile-footer');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
   };
 
   // Fetch linked social providers only when visiting the profile page

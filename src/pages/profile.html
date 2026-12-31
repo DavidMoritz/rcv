@@ -235,19 +235,19 @@
     <h4 id="sign-in-methods">Sign-in Methods</h4>
     <div style="margin-bottom: 15px">
       <!-- Green badges (linked items) -->
-      <a ng-show="user.hasPassword" href ng-click="profileFooter = profileFooter === 'password' ? null : 'password'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+      <a ng-show="user.hasPassword" href ng-click="setProfileFooter('password')" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-key"></i> Password
       </a>
-      <a ng-show="user.hasGoogle" href ng-click="profileFooter = profileFooter === 'google' ? null : 'google'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+      <a ng-show="user.hasGoogle" href ng-click="setProfileFooter('google')" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-google"></i> Google linked
       </a>
-      <a ng-show="user.hasGitHub" href ng-click="profileFooter = profileFooter === 'github' ? null : 'github'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+      <a ng-show="user.hasGitHub" href ng-click="setProfileFooter('github')" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-github"></i> GitHub linked
       </a>
-      <a ng-show="user.hasFacebook" href ng-click="profileFooter = profileFooter === 'facebook' ? null : 'facebook'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+      <a ng-show="user.hasFacebook" href ng-click="setProfileFooter('facebook')" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-facebook"></i> Facebook linked
       </a>
-      <a ng-show="features.passwordRecovery && user.email" href ng-click="profileFooter = profileFooter === 'email' ? null : 'email'" class="label label-success" style="margin-right: 10px; cursor: pointer">
+      <a ng-show="features.passwordRecovery && user.email" href ng-click="setProfileFooter('email')" class="label label-success" style="margin-right: 10px; cursor: pointer">
         <i class="fa fa-envelope"></i> Email recovery
       </a>
       <!-- Link buttons (unlinked items) -->
@@ -264,7 +264,7 @@
          class="btn btn-default btn-sm" style="margin-right: 10px">
         <i class="fa fa-facebook"></i> Link Facebook
       </a>
-      <a ng-show="features.passwordRecovery && !user.email" href ng-click="profileFooter = 'email'; editingEmail = true; emailForm = { email: '' }" class="btn btn-default btn-sm">
+      <a ng-show="features.passwordRecovery && !user.email" href ng-click="setProfileFooter('email'); editingEmail = true; emailForm = { email: '' }" class="btn btn-default btn-sm">
         <i class="fa fa-envelope"></i> Link email for recovery
       </a>
     </div>
@@ -277,7 +277,7 @@
       <button type="button" class="close" ng-click="socialError = null">&times;</button>
     </div>
 
-    <hr />
+    <hr id="profile-footer" />
     <!-- Password section -->
     <div ng-show="profileFooter === 'password'">
       <h4>Change Password</h4>

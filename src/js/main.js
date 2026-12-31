@@ -175,7 +175,7 @@ mainApp.controller('MainCtrl', [
       });
     };
 
-    initAuth($s, $http, $loc, resetNav);
+    initAuth($s, $http, $loc, resetNav, $timeout);
 
     // Fetch deployment feature flags (strict passwords, MFA, etc.)
     // Cached in localStorage for 24 hours; force refresh with ?refreshFeatures

@@ -24,12 +24,12 @@ if (empty($email)) {
 // Always return success to prevent email enumeration
 $data['success'] = true;
 
-// Look up user by email
-$sth = $dbh->prepare("SELECT id, username, email FROM users WHERE email = :email LIMIT 1");
+// Look up all users with this email (multiple accounts may share one address)
+$sth = $dbh->prepare("SELECT id, username, email FROM users WHERE email = :email");
 $sth->execute([':email' => $email]);
-$user = $sth->fetch(PDO::FETCH_ASSOC);
+$users = $sth->fetchAll(PDO::FETCH_ASSOC);
 
-if ($user) {
+foreach ($users as $user) {
     // Rate limit: max 3 reset emails per hour per user
     $sth = $dbh->prepare("
         SELECT COUNT(*) FROM auth_tokens
@@ -38,9 +38,7 @@ if ($user) {
     ");
     $sth->execute([':userId' => $user['id']]);
     if ($sth->fetchColumn() >= 3) {
-        // Silently stop — still return success to prevent enumeration
-        echo json_encode(['data' => $data, 'errors' => $errors]);
-        exit;
+        continue;
     }
 
     // Generate a secure random token
