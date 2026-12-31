@@ -6,6 +6,7 @@ lib
 !src/lib
 .ai-workspace
 .claude
+.vscode
 
 # Extensions
 *.orig
